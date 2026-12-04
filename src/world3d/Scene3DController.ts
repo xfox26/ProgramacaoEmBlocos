@@ -234,17 +234,54 @@ export class Scene3DController {
       }
 
       if (this.builtLevel) {
+        const t = this.elapsedSeconds;
+
         for (const item of this.builtLevel.collectibles.values()) {
           if (!item.visible) continue;
           const baseY = typeof item.userData.baseY === 'number' ? item.userData.baseY : 0.34;
-          item.position.y = baseY + Math.sin(this.elapsedSeconds * 2.6) * 0.06;
+          item.position.y = baseY + Math.sin(t * 2.6) * 0.06;
           item.rotation.y += dt * 1.6;
+        }
+
+        // 1. Ondulação suave nos blocos de água
+        for (const water of this.builtLevel.waterMeshes) {
+          const baseY = typeof water.userData.baseY === 'number' ? water.userData.baseY : -0.22;
+          const phase =
+            typeof water.userData.phaseOffset === 'number' ? water.userData.phaseOffset : 0;
+          water.position.y = baseY + Math.sin(t * 2.2 + phase) * 0.032;
+          water.rotation.x = Math.sin(t * 1.8 + phase) * 0.024;
+          water.rotation.z = Math.cos(t * 1.6 + phase) * 0.024;
+        }
+
+        // 2. Gotas caindo e ondas expansivas leves nas poças
+        for (const ripple of this.builtLevel.puddleRipples) {
+          const cycle = (t * 0.75 + ripple.phaseOffset) % 1;
+          const ringMat = ripple.ring.material as THREE.MeshBasicMaterial;
+          if (cycle < 0.25) {
+            const dropProgress = cycle / 0.25;
+            ripple.droplet.visible = true;
+            ripple.droplet.position.y = 0.46 - dropProgress * dropProgress * 0.41;
+            ripple.ring.visible = false;
+          } else {
+            const waveProgress = (cycle - 0.25) / 0.75;
+            ripple.droplet.visible = false;
+            ripple.ring.visible = true;
+            const scale = 0.15 + waveProgress * 0.85;
+            ripple.ring.scale.set(scale, scale, 1);
+            ringMat.opacity = (1 - waveProgress) * 0.65;
+          }
+        }
+
+        // 3. Grama pequena ondulando ao vento nos blocos de grama
+        for (const tuft of this.builtLevel.grassTufts) {
+          tuft.group.rotation.z = Math.sin(t * 2.3 + tuft.phaseOffset) * 0.14;
+          tuft.group.rotation.x = Math.cos(t * 1.7 + tuft.phaseOffset) * 0.06;
         }
 
         const beacon = this.builtLevel.goalBeacon;
         const beaconBaseY =
           typeof beacon.userData.baseY === 'number' ? beacon.userData.baseY : 0.55;
-        beacon.position.y = beaconBaseY + Math.sin(this.elapsedSeconds * 3.1) * 0.07;
+        beacon.position.y = beaconBaseY + Math.sin(t * 3.1) * 0.07;
         beacon.rotation.y += dt * 1.4;
       }
 
