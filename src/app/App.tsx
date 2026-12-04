@@ -4,16 +4,14 @@ import type {
   ExecutionSpeed,
   ExecutionStatus,
   LoopIterationInfo,
-  PythonLine,
+  PythonProjection,
 } from '../types';
 import { LevelHeader, PythonPanel, SplitLayout, Toolbar } from '../ui';
 
-const PREVIEW_PYTHON_LINES: PythonLine[] = [
-  { lineNumber: 1, code: 'for i in range(3):', blockId: 'preview-loop' },
-  { lineNumber: 2, code: '    move_forward()', blockId: 'preview-move' },
-  { lineNumber: 3, code: '    pick_item()', blockId: 'preview-pick' },
-  { lineNumber: 4, code: 'turn_right()', blockId: 'preview-turn' },
-];
+const EMPTY_PROJECTION: PythonProjection = {
+  lines: [],
+  blockToLines: new Map(),
+};
 
 export function App() {
   const [status, setStatus] = useState<ExecutionStatus>('IDLE');
@@ -23,6 +21,7 @@ export function App() {
   const [activeLines, setActiveLines] = useState<number[]>([]);
   const [loopInfo, setLoopInfo] = useState<LoopIterationInfo | undefined>(undefined);
   const [blocksUsed, setBlocksUsed] = useState(0);
+  const [pythonProjection, setPythonProjection] = useState<PythonProjection>(EMPTY_PROJECTION);
 
   const blocklyContainerRef = useRef<HTMLDivElement | null>(null);
   const blocklyControllerRef = useRef<BlocklyController | null>(null);
@@ -31,13 +30,18 @@ export function App() {
     const container = blocklyContainerRef.current;
     if (!container) return;
 
+    const syncFromWorkspace = (ctrl: BlocklyController) => {
+      setBlocksUsed(ctrl.getConnectedBlockCount());
+      setPythonProjection(ctrl.getPythonProjection());
+    };
+
     const controller = new BlocklyController(container, {
       onWorkspaceChange: () => {
-        setBlocksUsed(controller.getConnectedBlockCount());
+        syncFromWorkspace(controller);
       },
     });
     blocklyControllerRef.current = controller;
-    setBlocksUsed(controller.getConnectedBlockCount());
+    syncFromWorkspace(controller);
 
     return () => {
       controller.dispose();
@@ -52,15 +56,19 @@ export function App() {
   const handleRunPreview = () => {
     setStatus('RUNNING');
     blocklyControllerRef.current?.setLocked(true);
-    setActiveLines([2]);
-    setLoopInfo({ blockId: 'preview-loop', current: 1, total: 3 });
+    const firstLine = pythonProjection.lines[0]?.lineNumber;
+    setActiveLines(firstLine ? [firstLine] : []);
+    setLoopInfo(undefined);
   };
 
   const handleStepPreview = () => {
+    if (pythonProjection.lines.length === 0) return;
     setStatus('STEP_PAUSED');
     blocklyControllerRef.current?.setLocked(true);
     setActiveLines((prev) => {
-      const next = prev.length === 0 ? 1 : (prev[0] % PREVIEW_PYTHON_LINES.length) + 1;
+      const next = prev.length === 0 ? 1 : (prev[0] % pythonProjection.lines.length) + 1;
+      const line = pythonProjection.lines[next - 1];
+      blocklyControllerRef.current?.highlightBlock(line?.blockId ?? null);
       return [next];
     });
   };
@@ -116,7 +124,7 @@ export function App() {
       }
       pythonPanel={
         <PythonPanel
-          lines={PREVIEW_PYTHON_LINES}
+          lines={pythonProjection.lines}
           activeLines={activeLines}
           isOpen={isPythonOpen}
           onToggle={() => setIsPythonOpen((prev) => !prev)}

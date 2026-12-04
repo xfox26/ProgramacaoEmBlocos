@@ -1,0 +1,136 @@
+import * as Blockly from 'blockly';
+import { describe, expect, it } from 'vitest';
+import { START_BLOCK_TYPE, registerMvpBlocks } from '../blocks';
+import {
+  generateExecutableJsFromWorkspace,
+  generatePythonFromWorkspace,
+  parseInstrumentedPython,
+  sanitizeRepeatCount,
+} from './index';
+
+describe('pythonMapper e sanitização', () => {
+  it('remove marcadores #@@BID:<id>@@ e mapeia blocos repetidos com precisão', () => {
+    const raw = [
+      'move_forward() #@@BID:b1@@',
+      'move_forward() #@@BID:b2@@',
+      'for i in range(3): #@@BID:loop1@@',
+      '    turn_right() #@@BID:b3@@',
+      '    move_forward() #@@BID:b4@@',
+    ].join('\n');
+
+    const projection = parseInstrumentedPython(raw);
+
+    expect(projection.lines).toEqual([
+      { lineNumber: 1, code: 'move_forward()', blockId: 'b1' },
+      { lineNumber: 2, code: 'move_forward()', blockId: 'b2' },
+      { lineNumber: 3, code: 'for i in range(3):', blockId: 'loop1' },
+      { lineNumber: 4, code: '    turn_right()', blockId: 'b3' },
+      { lineNumber: 5, code: '    move_forward()', blockId: 'b4' },
+    ]);
+
+    expect(projection.blockToLines.get('b1')).toEqual([1]);
+    expect(projection.blockToLines.get('b2')).toEqual([2]);
+    expect(projection.blockToLines.get('loop1')).toEqual([3]);
+    expect(projection.blockToLines.get('b3')).toEqual([4]);
+    expect(projection.blockToLines.get('b4')).toEqual([5]);
+  });
+
+  it('retorna projeção vazia quando o código é vazio', () => {
+    const projection = parseInstrumentedPython('   \n\n');
+    expect(projection.lines).toEqual([]);
+    expect(projection.blockToLines.size).toBe(0);
+  });
+
+  it('sanitiza valores numéricos inválidos ou fora do limite', () => {
+    expect(sanitizeRepeatCount(5, 20)).toBe(5);
+    expect(sanitizeRepeatCount('3.9', 20)).toBe(3);
+    expect(sanitizeRepeatCount(-4, 20)).toBe(0);
+    expect(sanitizeRepeatCount(999, 20)).toBe(20);
+    expect(sanitizeRepeatCount('alert(1)', 20)).toBe(1);
+  });
+});
+
+describe('Geradores Python e JS a partir de workspace headless', () => {
+  it('gera Python com funções em inglês, JS async e ignora blocos órfãos', () => {
+    registerMvpBlocks();
+    const workspace = new Blockly.Workspace();
+
+    try {
+      const start = workspace.newBlock(START_BLOCK_TYPE);
+      const move1 = workspace.newBlock('andar');
+      const loop = workspace.newBlock('repita');
+      loop.setFieldValue(3, 'TIMES');
+      const jump = workspace.newBlock('pular');
+      const pick = workspace.newBlock('pegar');
+      const turnLeft = workspace.newBlock('virar_esquerda');
+
+      // Conecta: start -> move1 -> loop { jump -> pick } -> turnLeft
+      start.nextConnection!.connect(move1.previousConnection!);
+      move1.nextConnection!.connect(loop.previousConnection!);
+      loop.getInput('DO')!.connection!.connect(jump.previousConnection!);
+      jump.nextConnection!.connect(pick.previousConnection!);
+      loop.nextConnection!.connect(turnLeft.previousConnection!);
+
+      // Bloco órfão que NÃO deve aparecer no código gerado
+      workspace.newBlock('virar_direita');
+
+      const projection = generatePythonFromWorkspace(workspace);
+      expect(projection.lines.map((l) => l.code)).toEqual([
+        'move_forward()',
+        'for i in range(3):',
+        '    jump()',
+        '    pick_item()',
+        'turn_left()',
+      ]);
+      expect(projection.blockToLines.get(move1.id)).toEqual([1]);
+      expect(projection.blockToLines.get(loop.id)).toEqual([2]);
+      expect(projection.blockToLines.get(jump.id)).toEqual([3]);
+      expect(projection.blockToLines.get(pick.id)).toEqual([4]);
+      expect(projection.blockToLines.get(turnLeft.id)).toEqual([5]);
+
+      const js = generateExecutableJsFromWorkspace(workspace);
+      expect(js).toContain(`await api.exec('MOVE_FORWARD', ${JSON.stringify(move1.id)});`);
+      expect(js).toContain(`await api.loopTick(${JSON.stringify(loop.id)},`);
+      expect(js).toContain(`await api.exec('JUMP', ${JSON.stringify(jump.id)});`);
+      expect(js).toContain(`await api.exec('PICK_ITEM', ${JSON.stringify(pick.id)});`);
+      expect(js).toContain(`await api.exec('TURN_LEFT', ${JSON.stringify(turnLeft.id)});`);
+      expect(js).not.toContain('TURN_RIGHT');
+    } finally {
+      workspace.dispose();
+    }
+  });
+
+  it('suporta laços aninhados sem colisão de variáveis no JS e com indentação Python correta', () => {
+    registerMvpBlocks();
+    const workspace = new Blockly.Workspace();
+
+    try {
+      const start = workspace.newBlock(START_BLOCK_TYPE);
+      const outer = workspace.newBlock('repita');
+      outer.setFieldValue(2, 'TIMES');
+      const inner = workspace.newBlock('repita');
+      inner.setFieldValue(4, 'TIMES');
+      const move = workspace.newBlock('andar');
+
+      start.nextConnection!.connect(outer.previousConnection!);
+      outer.getInput('DO')!.connection!.connect(inner.previousConnection!);
+      inner.getInput('DO')!.connection!.connect(move.previousConnection!);
+
+      const projection = generatePythonFromWorkspace(workspace);
+      expect(projection.lines.map((l) => l.code)).toEqual([
+        'for i in range(2):',
+        '    for i in range(4):',
+        '        move_forward()',
+      ]);
+
+      const js = generateExecutableJsFromWorkspace(workspace);
+      const outerVar = `__i_${outer.id.replace(/[^a-zA-Z0-9_]/g, '_')}`;
+      const innerVar = `__i_${inner.id.replace(/[^a-zA-Z0-9_]/g, '_')}`;
+      expect(outerVar).not.toBe(innerVar);
+      expect(js).toContain(`for (let ${outerVar} = 0; ${outerVar} < 2; ${outerVar}++)`);
+      expect(js).toContain(`for (let ${innerVar} = 0; ${innerVar} < 4; ${innerVar}++)`);
+    } finally {
+      workspace.dispose();
+    }
+  });
+});

@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { buildToolboxConfig } from './toolboxBuilder';
+
+describe('buildToolboxConfig', () => {
+  it('gera flyoutToolbox apenas com os blocos permitidos na fase', () => {
+    const toolbox = buildToolboxConfig(['andar', 'virar_esquerda', 'virar_direita']);
+
+    expect(toolbox.kind).toBe('flyoutToolbox');
+    expect(toolbox.contents).toEqual([
+      { kind: 'block', type: 'andar' },
+      { kind: 'block', type: 'virar_esquerda' },
+      { kind: 'block', type: 'virar_direita' },
+    ]);
+  });
+
+  it('remove duplicatas preservando a ordem original', () => {
+    const toolbox = buildToolboxConfig(['andar', 'pular', 'andar', 'pegar']);
+
+    expect(toolbox.contents).toEqual([
+      { kind: 'block', type: 'andar' },
+      { kind: 'block', type: 'pular' },
+      { kind: 'block', type: 'pegar' },
+    ]);
+  });
+});
