@@ -305,12 +305,52 @@ function createCollectibleMesh(
   group.userData.baseY = wy + 0.34;
 
   if (item.visual === 'yarn') {
-    const ball = new THREE.Mesh(
-      new THREE.SphereGeometry(0.2, 12, 12),
-      new THREE.MeshStandardMaterial({ color: '#ff6b9d', roughness: 0.6 }),
+    const coreMat = new THREE.MeshStandardMaterial({ color: '#ff6b9d', roughness: 0.75 });
+    const strandLightMat = new THREE.MeshStandardMaterial({
+      color: '#ff94ba',
+      roughness: 0.7,
+    });
+    const strandDarkMat = new THREE.MeshStandardMaterial({
+      color: '#e64980',
+      roughness: 0.72,
+    });
+
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 12), coreMat);
+    core.castShadow = true;
+    group.add(core);
+
+    // Fios enrolados em diferentes ângulos para dar aparência de novelo
+    const ringGeo = new THREE.TorusGeometry(0.148, 0.022, 6, 18);
+    const ringAngles: Array<[number, number, number]> = [
+      [0.35, 0.2, 0],
+      [1.25, -0.4, 0.5],
+      [-0.6, 1.1, 0.3],
+      [0.85, 1.8, -0.4],
+      [-1.1, -0.7, 0.8],
+    ];
+    ringAngles.forEach(([rx, ry, rz], idx) => {
+      const strand = new THREE.Mesh(
+        ringGeo,
+        idx % 2 === 0 ? strandLightMat : strandDarkMat,
+      );
+      strand.rotation.set(rx, ry, rz);
+      strand.castShadow = true;
+      group.add(strand);
+    });
+
+    // Fiozinho solto escapando do novelo em curva suave
+    const looseCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.12, -0.05, 0.06),
+      new THREE.Vector3(0.22, -0.14, 0.12),
+      new THREE.Vector3(0.28, -0.19, 0.02),
+      new THREE.Vector3(0.24, -0.22, -0.09),
+    ]);
+    const looseThread = new THREE.Mesh(
+      new THREE.TubeGeometry(looseCurve, 12, 0.016, 6, false),
+      strandLightMat,
     );
-    ball.castShadow = true;
-    group.add(ball);
+    looseThread.castShadow = true;
+    group.add(looseThread);
   } else if (item.visual === 'star') {
     const star = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.22, 0),
