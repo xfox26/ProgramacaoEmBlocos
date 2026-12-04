@@ -11,11 +11,24 @@ import {
   gridToWorldPosition,
 } from './gridCoordinates';
 
+export interface PuddleRippleEffect {
+  ring: THREE.Mesh;
+  droplet: THREE.Mesh;
+  phaseOffset: number;
+}
+
+export interface GrassTuftEffect {
+  group: THREE.Group;
+  phaseOffset: number;
+}
+
 export interface BuiltGridLevel {
   root: THREE.Group;
   center: [number, number, number];
   collectibles: Map<string, THREE.Group>;
   waterMeshes: THREE.Mesh[];
+  puddleRipples: PuddleRippleEffect[];
+  grassTufts: GrassTuftEffect[];
   goalBeacon: THREE.Object3D;
 }
 
@@ -107,15 +120,60 @@ function createWaterTile(
   const geo = new THREE.BoxGeometry(tileSize * 0.98, 0.28, tileSize * 0.98);
   const mat = new THREE.MeshStandardMaterial({
     color: palette.water,
-    roughness: 0.22,
-    metalness: 0.08,
+    roughness: 0.18,
+    metalness: 0.12,
     transparent: true,
     opacity: 0.88,
   });
   const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(x * tileSize, -0.22, z * tileSize);
+  const baseY = -0.22;
+  mesh.position.set(x * tileSize, baseY, z * tileSize);
+  mesh.userData.baseY = baseY;
+  mesh.userData.phaseOffset = x * 0.85 + z * 0.65;
   mesh.receiveShadow = true;
   return mesh;
+}
+
+function createGrassTuftsForTile(
+  wx: number,
+  wy: number,
+  wz: number,
+  palette: ThemePalette,
+): GrassTuftEffect[] {
+  const effects: GrassTuftEffect[] = [];
+  const bladeMat = new THREE.MeshStandardMaterial({
+    color: palette.grassLight,
+    roughness: 0.72,
+  });
+  const bladeGeo = new THREE.ConeGeometry(0.028, 0.13, 4);
+  bladeGeo.translate(0, 0.065, 0);
+
+  // Dois tufos pequenos nos cantos da célula para não atrapalhar o caminho do gatinho
+  const offsets: Array<[number, number]> = [
+    [-0.31, -0.29],
+    [0.29, 0.31],
+  ];
+
+  offsets.forEach(([ox, oz], idx) => {
+    const tuft = new THREE.Group();
+    tuft.position.set(wx + ox, wy + 0.01, wz + oz);
+
+    for (let b = 0; b < 3; b++) {
+      const blade = new THREE.Mesh(bladeGeo, bladeMat);
+      blade.position.set((b - 1) * 0.032, 0, (b % 2) * 0.022);
+      blade.rotation.z = (b - 1) * 0.18;
+      blade.scale.y = 0.85 + (b % 2) * 0.3;
+      blade.castShadow = true;
+      tuft.add(blade);
+    }
+
+    effects.push({
+      group: tuft,
+      phaseOffset: wx * 0.9 + wz * 0.7 + idx * 1.4,
+    });
+  });
+
+  return effects;
 }
 
 function createLowObstacleVisual(
@@ -123,9 +181,10 @@ function createLowObstacleVisual(
   wx: number,
   wy: number,
   wz: number,
-): THREE.Group {
+): { group: THREE.Group; ripples: PuddleRippleEffect[] } {
   const group = new THREE.Group();
   group.position.set(wx, wy, wz);
+  const ripples: PuddleRippleEffect[] = [];
 
   if (tile.visual === 'log') {
     const logGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.78, 10);
@@ -136,20 +195,54 @@ function createLowObstacleVisual(
     log.castShadow = true;
     group.add(log);
   } else {
-    // Poça de água brilhante pulável
+    // Poça de água brilhante pulável com ondas leves e gotinha caindo
     const puddleGeo = new THREE.CylinderGeometry(0.36, 0.4, 0.04, 16);
     const puddleMat = new THREE.MeshStandardMaterial({
       color: '#4fc3f7',
       roughness: 0.15,
-      metalness: 0.1,
+      metalness: 0.12,
     });
     const puddle = new THREE.Mesh(puddleGeo, puddleMat);
     puddle.position.y = 0.03;
     puddle.receiveShadow = true;
     group.add(puddle);
+
+    const ringGeo = new THREE.RingGeometry(0.24, 0.31, 20);
+    const dropletGeo = new THREE.SphereGeometry(0.036, 8, 8);
+
+    for (let i = 0; i < 2; i++) {
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: '#e0f7ff',
+        transparent: true,
+        opacity: 0.7,
+        side: THREE.DoubleSide,
+      });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.056;
+      group.add(ring);
+
+      const dropletMat = new THREE.MeshStandardMaterial({
+        color: '#b3ebff',
+        roughness: 0.1,
+        transparent: true,
+        opacity: 0.85,
+      });
+      const droplet = new THREE.Mesh(dropletGeo, dropletMat);
+      droplet.position.set((i === 0 ? -0.06 : 0.08), 0.35, (i === 0 ? 0.05 : -0.06));
+      ring.position.x = droplet.position.x;
+      ring.position.z = droplet.position.z;
+      group.add(droplet);
+
+      ripples.push({
+        ring,
+        droplet,
+        phaseOffset: wx * 0.5 + wz * 0.3 + i * 0.5,
+      });
+    }
   }
 
-  return group;
+  return { group, ripples };
 }
 
 function createHighObstacleVisual(
@@ -306,6 +399,8 @@ export function buildGridLevel3D(level: GridLevelDefinition): BuiltGridLevel {
   const root = new THREE.Group();
   const collectibles = new Map<string, THREE.Group>();
   const waterMeshes: THREE.Mesh[] = [];
+  const puddleRipples: PuddleRippleEffect[] = [];
+  const grassTufts: GrassTuftEffect[] = [];
 
   for (let gz = 0; gz < world.map.length; gz++) {
     const row = world.map[gz] ?? '';
@@ -335,8 +430,16 @@ export function buildGridLevel3D(level: GridLevelDefinition): BuiltGridLevel {
       );
 
       const pos = gridToWorldPosition(world, gx, gz, tile.height ?? 0);
-      if (tile.type === 'low_obstacle') {
-        root.add(createLowObstacleVisual(tile, pos.x, pos.y, pos.z));
+      if (tile.type === 'ground' && (!tile.visual || tile.visual === 'grass')) {
+        const tufts = createGrassTuftsForTile(pos.x, pos.y, pos.z, palette);
+        for (const tuft of tufts) {
+          grassTufts.push(tuft);
+          root.add(tuft.group);
+        }
+      } else if (tile.type === 'low_obstacle') {
+        const puddleBuilt = createLowObstacleVisual(tile, pos.x, pos.y, pos.z);
+        puddleRipples.push(...puddleBuilt.ripples);
+        root.add(puddleBuilt.group);
       } else if (tile.type === 'obstacle') {
         root.add(createHighObstacleVisual(tile, pos.x, pos.y, pos.z));
       }
@@ -363,6 +466,8 @@ export function buildGridLevel3D(level: GridLevelDefinition): BuiltGridLevel {
     center: computeGridMapCenter(world),
     collectibles,
     waterMeshes,
+    puddleRipples,
+    grassTufts,
     goalBeacon: goalBed.beacon,
   };
 }
