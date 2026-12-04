@@ -1,0 +1,262 @@
+import * as Blockly from 'blockly';
+import * as ptBr from 'blockly/msg/pt-br';
+import type { BlockTypeId } from '../types';
+import { START_BLOCK_TYPE, registerMvpBlocks } from './blocks';
+
+const DEFAULT_ALLOWED_BLOCKS: BlockTypeId[] = [
+  'andar',
+  'virar_esquerda',
+  'virar_direita',
+  'pular',
+  'pegar',
+  'repita',
+];
+
+let localeConfigured = false;
+let catTheme: Blockly.Theme | null = null;
+
+function ensureBlocklySetup(): Blockly.Theme {
+  if (!localeConfigured) {
+    Blockly.setLocale(ptBr as unknown as Record<string, string>);
+    localeConfigured = true;
+  }
+
+  registerMvpBlocks();
+
+  if (!catTheme) {
+    catTheme = Blockly.Theme.defineTheme('gatinho_zelos', {
+      name: 'gatinho_zelos',
+      base: Blockly.Themes.Zelos,
+      componentStyles: {
+        workspaceBackgroundColour: '#fdf8f0',
+        toolboxBackgroundColour: '#f5efe4',
+        toolboxForegroundColour: '#2c2a29',
+        flyoutBackgroundColour: '#f5efe4',
+        flyoutForegroundColour: '#2c2a29',
+        flyoutOpacity: 0.96,
+        scrollbarColour: '#d5c7b2',
+        insertionMarkerColour: '#f28c38',
+        insertionMarkerOpacity: 0.35,
+      },
+      fontStyle: {
+        family: 'Nunito, system-ui, sans-serif',
+        weight: '700',
+        size: 12,
+      },
+    });
+  }
+
+  return catTheme;
+}
+
+function buildFlyoutToolbox(allowedBlocks: BlockTypeId[]): Blockly.utils.toolbox.ToolboxInfo {
+  return {
+    kind: 'flyoutToolbox',
+    contents: allowedBlocks.map((type) => ({
+      kind: 'block',
+      type,
+    })),
+  };
+}
+
+export interface BlocklyControllerOptions {
+  allowedBlocks?: BlockTypeId[];
+  onWorkspaceChange?: () => void;
+}
+
+/**
+ * Controlador TypeScript puro do workspace Blockly (zero dependência de React).
+ */
+export class BlocklyController {
+  private readonly workspace: Blockly.WorkspaceSvg;
+  private readonly resizeObserver: ResizeObserver;
+  private readonly changeListeners = new Set<() => void>();
+  private isLocked = false;
+  private isDisposed = false;
+
+  constructor(container: HTMLElement, options: BlocklyControllerOptions = {}) {
+    const theme = ensureBlocklySetup();
+    const allowed = options.allowedBlocks ?? DEFAULT_ALLOWED_BLOCKS;
+
+    if (options.onWorkspaceChange) {
+      this.changeListeners.add(options.onWorkspaceChange);
+    }
+
+    this.workspace = Blockly.inject(container, {
+      renderer: 'zelos',
+      theme,
+      toolbox: buildFlyoutToolbox(allowed),
+      trashcan: true,
+      sounds: false,
+      grid: {
+        spacing: 24,
+        length: 3,
+        colour: '#e9dfd0',
+        snap: true,
+      },
+      zoom: {
+        controls: true,
+        wheel: false,
+        startScale: 0.95,
+        maxScale: 1.4,
+        minScale: 0.65,
+        scaleSpeed: 1.15,
+      },
+      move: {
+        scrollbars: true,
+        drag: true,
+        wheel: true,
+      },
+    });
+
+    this.ensureStartBlock();
+
+    this.workspace.addChangeListener((event) => {
+      if (this.isDisposed) return;
+
+      // Mantém blocos soltos visualmente esmaecidos e fora da compilação.
+      Blockly.Events.disableOrphans(event);
+
+      // Garante que o bloco chapéu inicial nunca desapareça.
+      if (event.type === Blockly.Events.BLOCK_DELETE) {
+        this.ensureStartBlock();
+      }
+
+      if (!event.isUiEvent) {
+        for (const listener of this.changeListeners) {
+          listener();
+        }
+      }
+    });
+
+    this.resizeObserver = new ResizeObserver(() => {
+      this.resize();
+    });
+    this.resizeObserver.observe(container);
+  }
+
+  /**
+   * Atualiza a toolbox dinâmica conforme os blocos permitidos na fase.
+   */
+  public setAllowedBlocks(allowedBlocks: BlockTypeId[]): void {
+    if (this.isDisposed) return;
+    this.workspace.updateToolbox(buildFlyoutToolbox(allowedBlocks));
+  }
+
+  /**
+   * Destaca um bloco específico durante a execução sincronizada (ou limpa com null).
+   */
+  public highlightBlock(blockId: string | null): void {
+    if (this.isDisposed) return;
+    this.workspace.highlightBlock(blockId);
+  }
+
+  /**
+   * Trava ou destrava a edição dos blocos (ADR-003: travado enquanto RUNNING).
+   */
+  public setLocked(locked: boolean): void {
+    if (this.isDisposed || this.isLocked === locked) return;
+    this.isLocked = locked;
+
+    for (const block of this.workspace.getAllBlocks(false)) {
+      if (block.type === START_BLOCK_TYPE) {
+        block.setDeletable(false);
+        block.setMovable(!locked);
+      } else {
+        block.setMovable(!locked);
+        block.setDeletable(!locked);
+        block.setEditable(!locked);
+      }
+    }
+  }
+
+  /**
+   * Retorna o bloco chapéu inicial "Quando clicar em Executar".
+   */
+  public getStartBlock(): Blockly.Block | null {
+    const blocks = this.workspace.getBlocksByType(START_BLOCK_TYPE, false);
+    return blocks[0] ?? null;
+  }
+
+  /**
+   * Conta quantos blocos estão conectados abaixo do bloco chapéu inicial,
+   * excluindo o próprio bloco inicial e blocos soltos (órfãos).
+   */
+  public getConnectedBlockCount(): number {
+    const startBlock = this.getStartBlock();
+    if (!startBlock) return 0;
+
+    const firstChild = startBlock.getNextBlock();
+    if (!firstChild) return 0;
+
+    return firstChild.getDescendants(false).length;
+  }
+
+  /**
+   * Retorna o workspace subjacente para uso pelos geradores na Etapa 1.3.
+   */
+  public getWorkspace(): Blockly.WorkspaceSvg {
+    return this.workspace;
+  }
+
+  public getStateJson(): Record<string, unknown> {
+    return Blockly.serialization.workspaces.save(this.workspace);
+  }
+
+  public loadStateJson(state: Record<string, unknown>): void {
+    if (this.isDisposed) return;
+    Blockly.Events.disable();
+    try {
+      Blockly.serialization.workspaces.load(state, this.workspace);
+      this.ensureStartBlock();
+    } finally {
+      Blockly.Events.enable();
+    }
+    this.setLocked(this.isLocked);
+  }
+
+  public resetToStartBlock(): void {
+    if (this.isDisposed) return;
+    Blockly.Events.disable();
+    try {
+      this.workspace.clear();
+      this.ensureStartBlock();
+    } finally {
+      Blockly.Events.enable();
+    }
+  }
+
+  public onChange(listener: () => void): () => void {
+    this.changeListeners.add(listener);
+    return () => {
+      this.changeListeners.delete(listener);
+    };
+  }
+
+  public resize(): void {
+    if (this.isDisposed) return;
+    Blockly.svgResize(this.workspace);
+  }
+
+  public dispose(): void {
+    if (this.isDisposed) return;
+    this.isDisposed = true;
+    this.resizeObserver.disconnect();
+    this.changeListeners.clear();
+    this.workspace.dispose();
+  }
+
+  private ensureStartBlock(): void {
+    const existing = this.getStartBlock();
+    if (existing) {
+      existing.setDeletable(false);
+      return;
+    }
+
+    const startBlock = this.workspace.newBlock(START_BLOCK_TYPE);
+    startBlock.initSvg();
+    startBlock.render();
+    startBlock.moveBy(28, 28);
+    startBlock.setDeletable(false);
+  }
+}

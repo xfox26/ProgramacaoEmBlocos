@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { BlocklyController } from '../blockly';
 import type {
   ExecutionSpeed,
   ExecutionStatus,
@@ -21,16 +22,43 @@ export function App() {
   const [isPythonOpen, setIsPythonOpen] = useState(true);
   const [activeLines, setActiveLines] = useState<number[]>([]);
   const [loopInfo, setLoopInfo] = useState<LoopIterationInfo | undefined>(undefined);
-  const [hoveredBlockId, setHoveredBlockId] = useState<string | null>(null);
+  const [blocksUsed, setBlocksUsed] = useState(0);
+
+  const blocklyContainerRef = useRef<HTMLDivElement | null>(null);
+  const blocklyControllerRef = useRef<BlocklyController | null>(null);
+
+  useEffect(() => {
+    const container = blocklyContainerRef.current;
+    if (!container) return;
+
+    const controller = new BlocklyController(container, {
+      onWorkspaceChange: () => {
+        setBlocksUsed(controller.getConnectedBlockCount());
+      },
+    });
+    blocklyControllerRef.current = controller;
+    setBlocksUsed(controller.getConnectedBlockCount());
+
+    return () => {
+      controller.dispose();
+      blocklyControllerRef.current = null;
+    };
+  }, []);
+
+  const handlePaneResize = useCallback(() => {
+    blocklyControllerRef.current?.resize();
+  }, []);
 
   const handleRunPreview = () => {
     setStatus('RUNNING');
+    blocklyControllerRef.current?.setLocked(true);
     setActiveLines([2]);
     setLoopInfo({ blockId: 'preview-loop', current: 1, total: 3 });
   };
 
   const handleStepPreview = () => {
     setStatus('STEP_PAUSED');
+    blocklyControllerRef.current?.setLocked(true);
     setActiveLines((prev) => {
       const next = prev.length === 0 ? 1 : (prev[0] % PREVIEW_PYTHON_LINES.length) + 1;
       return [next];
@@ -39,18 +67,21 @@ export function App() {
 
   const handleResetPreview = () => {
     setStatus('IDLE');
+    blocklyControllerRef.current?.setLocked(false);
+    blocklyControllerRef.current?.highlightBlock(null);
     setActiveLines([]);
     setLoopInfo(undefined);
   };
 
   return (
     <SplitLayout
+      onPaneResize={handlePaneResize}
       header={
         <LevelHeader
           levelOrder={1}
           levelTitle="Gatinho Aventureiro 3D"
           levelSubtitle="Guie o gatinho pelos peixinhos até a caminha aconchegante!"
-          blocksUsed={4}
+          blocksUsed={blocksUsed}
           idealBlockCount={4}
           onOpenLevelSelect={() => undefined}
           onRequestHint={() => undefined}
@@ -71,17 +102,7 @@ export function App() {
           onTogglePython={() => setIsPythonOpen((prev) => !prev)}
         />
       }
-      leftPane={
-        <div className="pane-placeholder">
-          <div className="pane-placeholder-card">
-            <h2 className="pane-placeholder-title">Painel de Blocos (Etapa 1.2)</h2>
-            <p className="pane-placeholder-text">
-              O editor visual Google Blockly em PT-BR será montado aqui na próxima etapa.
-              {hoveredBlockId ? ` Bloco em destaque: ${hoveredBlockId}` : ''}
-            </p>
-          </div>
-        </div>
-      }
+      leftPane={<div ref={blocklyContainerRef} className="blockly-host" />}
       rightPane={
         <div className="pane-placeholder">
           <div className="pane-placeholder-card">
@@ -99,7 +120,9 @@ export function App() {
           activeLines={activeLines}
           isOpen={isPythonOpen}
           onToggle={() => setIsPythonOpen((prev) => !prev)}
-          onHoverBlock={setHoveredBlockId}
+          onHoverBlock={(blockId) => {
+            blocklyControllerRef.current?.highlightBlock(blockId);
+          }}
         />
       }
     />

@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import {
+  ALL_BLOCK_DEFINITIONS,
+  START_BLOCK_TYPE,
+  actionBlockDefinitions,
+  controlBlockDefinitions,
+  motionBlockDefinitions,
+  startBlockDefinition,
+} from './index';
+
+describe('Definições dos blocos Blockly em PT-BR (Etapa 1.2)', () => {
+  it('define o bloco chapéu inicial fixo sem conector anterior', () => {
+    expect(startBlockDefinition.type).toBe(START_BLOCK_TYPE);
+    expect(startBlockDefinition.message0).toContain('Quando clicar em Executar');
+    expect('previousStatement' in startBlockDefinition).toBe(false);
+    expect(startBlockDefinition.nextStatement).toBeNull();
+  });
+
+  it('inclui todos os blocos do MVP com rótulos em PT-BR e ícones visuais', () => {
+    const types = ALL_BLOCK_DEFINITIONS.map((block) => block.type);
+    expect(types).toEqual([
+      'quando_executar',
+      'andar',
+      'virar_esquerda',
+      'virar_direita',
+      'pular',
+      'pegar',
+      'repita',
+    ]);
+
+    const leftTurn = motionBlockDefinitions.find((b) => b.type === 'virar_esquerda');
+    const rightTurn = motionBlockDefinitions.find((b) => b.type === 'virar_direita');
+    expect(leftTurn?.message0).toContain('↺');
+    expect(rightTurn?.message0).toContain('↻');
+
+    const jump = actionBlockDefinitions.find((b) => b.type === 'pular');
+    const pick = actionBlockDefinitions.find((b) => b.type === 'pegar');
+    expect(jump?.message0).toContain('pular');
+    expect(pick?.message0).toContain('pegar');
+  });
+
+  it('configura o bloco repita com limite numérico seguro para crianças (1..20)', () => {
+    const repeatBlock = controlBlockDefinitions[0];
+    const numberField = repeatBlock.args0[0];
+    expect(repeatBlock.type).toBe('repita');
+    expect(numberField.type).toBe('field_number');
+    expect(numberField.value).toBe(3);
+    expect(numberField.min).toBe(1);
+    expect(numberField.max).toBe(20);
+  });
+});
