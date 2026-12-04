@@ -1,19 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BlocklyController } from '../blockly';
-import type {
-  ExecutionSpeed,
-  ExecutionStatus,
-  GridLevelDefinition,
-  LoopIterationInfo,
-  PythonProjection,
-} from '../types';
+import type { GridLevelDefinition } from '../types';
 import { LevelHeader, PythonPanel, SplitLayout, Toolbar } from '../ui';
-import { Scene3DController } from '../world3d';
-
-const EMPTY_PROJECTION: PythonProjection = {
-  lines: [],
-  blockToLines: new Map(),
-};
+import { GameSession, type GameSessionState } from './GameSession';
 
 const DEMO_LEVEL: GridLevelDefinition = {
   id: 'demo-preview',
@@ -52,115 +40,83 @@ const DEMO_LEVEL: GridLevelDefinition = {
 };
 
 export function App() {
-  const [status, setStatus] = useState<ExecutionStatus>('IDLE');
-  const [speed, setSpeed] = useState<ExecutionSpeed>('normal');
   const [isMuted, setIsMuted] = useState(false);
   const [isPythonOpen, setIsPythonOpen] = useState(true);
-  const [activeLines, setActiveLines] = useState<number[]>([]);
-  const [loopInfo, setLoopInfo] = useState<LoopIterationInfo | undefined>(undefined);
-  const [blocksUsed, setBlocksUsed] = useState(0);
-  const [pythonProjection, setPythonProjection] = useState<PythonProjection>(EMPTY_PROJECTION);
+  const [sessionState, setSessionState] = useState<GameSessionState>({
+    level: DEMO_LEVEL,
+    status: 'IDLE',
+    speed: 'normal',
+    blocksUsed: 0,
+    pythonProjection: { lines: [], blockToLines: new Map() },
+    activeLines: [],
+    loopInfo: undefined,
+    lastResult: null,
+    errorMessage: null,
+  });
 
   const blocklyContainerRef = useRef<HTMLDivElement | null>(null);
-  const blocklyControllerRef = useRef<BlocklyController | null>(null);
   const sceneContainerRef = useRef<HTMLDivElement | null>(null);
-  const sceneControllerRef = useRef<Scene3DController | null>(null);
+  const sessionRef = useRef<GameSession | null>(null);
 
   useEffect(() => {
-    const container = blocklyContainerRef.current;
-    if (!container) return;
+    const blocklyEl = blocklyContainerRef.current;
+    const sceneEl = sceneContainerRef.current;
+    if (!blocklyEl || !sceneEl) return;
 
-    const syncFromWorkspace = (ctrl: BlocklyController) => {
-      setBlocksUsed(ctrl.getConnectedBlockCount());
-      setPythonProjection(ctrl.getPythonProjection());
-    };
-
-    const controller = new BlocklyController(container, {
-      onWorkspaceChange: () => {
-        syncFromWorkspace(controller);
+    const session = new GameSession({
+      blocklyContainer: blocklyEl,
+      sceneContainer: sceneEl,
+      initialLevel: DEMO_LEVEL,
+      onStateChange: (nextState) => {
+        setSessionState(nextState);
       },
     });
-    blocklyControllerRef.current = controller;
-    syncFromWorkspace(controller);
+    sessionRef.current = session;
+    setSessionState(session.getState());
 
     return () => {
-      controller.dispose();
-      blocklyControllerRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    const container = sceneContainerRef.current;
-    if (!container) return;
-
-    const sceneController = new Scene3DController(container);
-    sceneController.loadGridLevel(DEMO_LEVEL);
-    sceneControllerRef.current = sceneController;
-
-    return () => {
-      sceneController.dispose();
-      sceneControllerRef.current = null;
+      session.dispose();
+      sessionRef.current = null;
     };
   }, []);
 
   const handlePaneResize = useCallback(() => {
-    blocklyControllerRef.current?.resize();
-    sceneControllerRef.current?.resize();
+    sessionRef.current?.resize();
   }, []);
 
-  const handleRunPreview = () => {
-    setStatus('RUNNING');
-    blocklyControllerRef.current?.setLocked(true);
-    const firstLine = pythonProjection.lines[0]?.lineNumber;
-    setActiveLines(firstLine ? [firstLine] : []);
-    setLoopInfo(undefined);
-  };
-
-  const handleStepPreview = () => {
-    if (pythonProjection.lines.length === 0) return;
-    setStatus('STEP_PAUSED');
-    blocklyControllerRef.current?.setLocked(true);
-    setActiveLines((prev) => {
-      const next = prev.length === 0 ? 1 : (prev[0] % pythonProjection.lines.length) + 1;
-      const line = pythonProjection.lines[next - 1];
-      blocklyControllerRef.current?.highlightBlock(line?.blockId ?? null);
-      return [next];
-    });
-  };
-
-  const handleResetPreview = () => {
-    setStatus('IDLE');
-    blocklyControllerRef.current?.setLocked(false);
-    blocklyControllerRef.current?.highlightBlock(null);
-    setActiveLines([]);
-    setLoopInfo(undefined);
-  };
+  const statusBannerText =
+    sessionState.errorMessage ??
+    (sessionState.lastResult
+      ? sessionState.lastResult.passed
+        ? `🎉 Parabéns! Você concluiu com ${sessionState.lastResult.stars} estrelas!`
+        : sessionState.lastResult.failureReason ?? 'Tente ajustar os blocos e rodar novamente!'
+      : null);
 
   return (
     <SplitLayout
       onPaneResize={handlePaneResize}
       header={
         <LevelHeader
-          levelOrder={1}
-          levelTitle="Gatinho Aventureiro 3D"
-          levelSubtitle="Guie o gatinho pelos peixinhos até a caminha aconchegante!"
-          blocksUsed={blocksUsed}
-          idealBlockCount={4}
+          levelOrder={sessionState.level.order}
+          levelTitle={sessionState.level.title}
+          levelSubtitle={sessionState.level.subtitle}
+          blocksUsed={sessionState.blocksUsed}
+          idealBlockCount={sessionState.level.pedagogy.idealBlockCount}
           onOpenLevelSelect={() => undefined}
           onRequestHint={() => undefined}
         />
       }
       toolbar={
         <Toolbar
-          status={status}
-          speed={speed}
+          status={sessionState.status}
+          speed={sessionState.speed}
           isMuted={isMuted}
           isPythonOpen={isPythonOpen}
-          loopInfo={loopInfo}
-          onRun={handleRunPreview}
-          onStep={handleStepPreview}
-          onReset={handleResetPreview}
-          onSpeedChange={setSpeed}
+          loopInfo={sessionState.loopInfo}
+          onRun={() => void sessionRef.current?.run()}
+          onStep={() => void sessionRef.current?.step()}
+          onReset={() => sessionRef.current?.reset()}
+          onSpeedChange={(nextSpeed) => sessionRef.current?.setSpeed(nextSpeed)}
           onToggleMute={() => setIsMuted((prev) => !prev)}
           onTogglePython={() => setIsPythonOpen((prev) => !prev)}
         />
@@ -174,7 +130,7 @@ export function App() {
               id="btn-cam-left"
               type="button"
               className="scene3d-cam-btn"
-              onClick={() => sceneControllerRef.current?.rotateCameraLeft()}
+              onClick={() => sessionRef.current?.rotateCameraLeft()}
               title="Girar câmera 90° para a esquerda"
             >
               ↺ 90°
@@ -183,22 +139,27 @@ export function App() {
               id="btn-cam-right"
               type="button"
               className="scene3d-cam-btn"
-              onClick={() => sceneControllerRef.current?.rotateCameraRight()}
+              onClick={() => sessionRef.current?.rotateCameraRight()}
               title="Girar câmera 90° para a direita"
             >
               ↻ 90°
             </button>
           </div>
+          {statusBannerText ? (
+            <div className="scene3d-status-banner" role="status" aria-live="polite">
+              {statusBannerText}
+            </div>
+          ) : null}
         </div>
       }
       pythonPanel={
         <PythonPanel
-          lines={pythonProjection.lines}
-          activeLines={activeLines}
+          lines={sessionState.pythonProjection.lines}
+          activeLines={sessionState.activeLines}
           isOpen={isPythonOpen}
           onToggle={() => setIsPythonOpen((prev) => !prev)}
           onHoverBlock={(blockId) => {
-            blocklyControllerRef.current?.highlightBlock(blockId);
+            sessionRef.current?.hoverBlockFromPython(blockId);
           }}
         />
       }
