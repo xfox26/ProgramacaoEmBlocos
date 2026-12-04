@@ -1,7 +1,12 @@
 import * as Blockly from 'blockly';
 import * as ptBr from 'blockly/msg/pt-br';
-import type { BlockTypeId } from '../types';
+import type { BlockTypeId, PythonProjection } from '../types';
 import { START_BLOCK_TYPE, registerMvpBlocks } from './blocks';
+import {
+  generateExecutableJsFromWorkspace,
+  generatePythonFromWorkspace,
+} from './generators';
+import { buildToolboxConfig } from './toolboxBuilder';
 
 const DEFAULT_ALLOWED_BLOCKS: BlockTypeId[] = [
   'andar',
@@ -49,16 +54,6 @@ function ensureBlocklySetup(): Blockly.Theme {
   return catTheme;
 }
 
-function buildFlyoutToolbox(allowedBlocks: BlockTypeId[]): Blockly.utils.toolbox.ToolboxInfo {
-  return {
-    kind: 'flyoutToolbox',
-    contents: allowedBlocks.map((type) => ({
-      kind: 'block',
-      type,
-    })),
-  };
-}
-
 export interface BlocklyControllerOptions {
   allowedBlocks?: BlockTypeId[];
   onWorkspaceChange?: () => void;
@@ -85,7 +80,7 @@ export class BlocklyController {
     this.workspace = Blockly.inject(container, {
       renderer: 'zelos',
       theme,
-      toolbox: buildFlyoutToolbox(allowed),
+      toolbox: buildToolboxConfig(allowed),
       trashcan: true,
       sounds: false,
       grid: {
@@ -140,7 +135,25 @@ export class BlocklyController {
    */
   public setAllowedBlocks(allowedBlocks: BlockTypeId[]): void {
     if (this.isDisposed) return;
-    this.workspace.updateToolbox(buildFlyoutToolbox(allowedBlocks));
+    this.workspace.updateToolbox(buildToolboxConfig(allowedBlocks));
+  }
+
+  /**
+   * Gera a projeção Python limpa e o mapeamento blockId -> linhas em tempo real.
+   */
+  public getPythonProjection(): PythonProjection {
+    if (this.isDisposed) {
+      return { lines: [], blockToLines: new Map() };
+    }
+    return generatePythonFromWorkspace(this.workspace);
+  }
+
+  /**
+   * Gera o código JavaScript assíncrono executável para o ExecutionEngine.
+   */
+  public getExecutableJs(): string {
+    if (this.isDisposed) return '';
+    return generateExecutableJsFromWorkspace(this.workspace);
   }
 
   /**

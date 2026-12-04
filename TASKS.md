@@ -1,6 +1,6 @@
 # Checklist de Tarefas — Gatinho Aventureiro 3D
 
-> **Próxima tarefa imediata:** **Etapa 1.3** (Geradores `javascript.ts`, `python.ts` com funções em inglês, `pythonMapper.ts` e `toolboxBuilder.ts` + testes Vitest).
+> **Próxima tarefa imediata:** **Etapa 2.1** (`Scene3DController` com câmera isométrica + giro de 90°, iluminação, sombras, `ResizeObserver` e `dispose()`).
 
 ---
 
@@ -16,7 +16,7 @@
 ## Etapa 1 — Layout Dividido, Blockly (PT-BR) e Painel Python (Inglês)
 - [x] **1.1** Implementar casca UI (`SplitLayout`, `LevelHeader`, `Toolbar`, `PythonPanel` recolhível).
 - [x] **1.2** Implementar `BlocklyController` (`Zelos`, `pt-br`, `disableOrphans`, `dispose()`) e blocos em PT-BR (`Quando clicar em Executar`, `andar`, `virar_esquerda`, `virar_direita`, `pular`, `pegar`, `repita N vezes`) com ícones visuais.
-- [ ] **1.3** Implementar geradores (`javascript.ts`, `python.ts` com funções em inglês, `pythonMapper.ts`), `toolboxBuilder.ts` e testes unitários Vitest.
+- [x] **1.3** Implementar geradores (`javascript.ts`, `python.ts` com funções em inglês, `pythonMapper.ts`), `toolboxBuilder.ts` e testes unitários Vitest.
 
 ---
 
