@@ -1,0 +1,39 @@
+{
+  "id": "level-01",
+  "order": 1,
+  "title": "Primeiros Passos",
+  "subtitle": "Ajude o gatinho a andar em linha reta até a caminha aconchegante!",
+  "hint": "Encaixe 3 blocos de 'andar para frente' abaixo de 'Quando clicar em Executar'.",
+  "progressiveHints": [
+    "Conte quantas casas existem entre o gatinho e a caminha rosa.",
+    "São 3 passinhos para frente! Use 3 blocos 'andar para frente'."
+  ],
+  "movementMode": "grid",
+  "theme": "meadow",
+  "pedagogy": {
+    "concept": "sequencia_basica",
+    "allowedBlocks": ["andar"],
+    "idealBlockCount": 3,
+    "requireAllCollectibles": false
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" }
+    },
+    "map": [
+      "WWWWWWW",
+      "WGGGGGW",
+      "WWWWWWW"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 4, "z": 1 },
+    "collectibles": []
+  },
+  "camera": {
+    "offset": [0, 7.2, 7.2],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

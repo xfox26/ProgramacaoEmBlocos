@@ -1,6 +1,6 @@
 # Checklist de Tarefas — Gatinho Aventureiro 3D
 
-> **Próxima tarefa imediata:** **Etapa 4.1** (Criar `level-01.json` a `level-05.json`, validador `levels/index.ts` e teste automatizado de solubilidade no Vitest).
+> **Próxima tarefa imediata:** **Etapa 4.2** (FeedbackOverlay com 2★/3★ e mensagens gentis + LevelSelectModal).
 
 ---
 
@@ -36,7 +36,7 @@
 ---
 
 ## Etapa 4 — As 5 Fases do MVP, Estrelas, Dicas, Áudio e Persistência
-- [ ] **4.1** Criar `level-01.json` a `level-05.json`, validador `levels/index.ts` e teste automatizado de solubilidade (provando 3★ em todas as fases).
+- [x] **4.1** Criar `level-01.json` a `level-05.json`, validador `levels/index.ts` e teste automatizado de solubilidade (provando 3★ em todas as fases).
 - [ ] **4.2** Ativar toolbox dinâmica, contador ao vivo `Blocos: X / Y ⭐`, `FeedbackOverlay` (2★/3★ e erros amigáveis) e `LevelSelectModal`.
 - [ ] **4.3** Implementar dicas progressivas sem punição, `SoundManager` (Web Audio API + mudo) e `ProgressStore` (`localStorage`).
 - [ ] **4.4** Realizar verificação ponta a ponta (testes automatizados, build e inspeção visual interativa no navegador).

@@ -1,0 +1,47 @@
+{
+  "id": "level-03",
+  "order": 3,
+  "title": "Pulo e Tesouro!",
+  "subtitle": "Pule a poça de água, pegue o peixinho dourado e suba o degrau até a caminha!",
+  "hint": "Use Pular para passar por cima da poça, Pegar em cima do peixinho e Pular de novo para subir o degrau.",
+  "progressiveHints": [
+    "Use 'andar' 1 vez e depois 'pular' para atravessar a poça de água.",
+    "Em cima do peixinho dourado, use 'pegar item' e depois 'pular' para subir na caminha!"
+  ],
+  "movementMode": "grid",
+  "theme": "meadow",
+  "pedagogy": {
+    "concept": "acoes_extras",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "pular", "pegar"],
+    "idealBlockCount": 4,
+    "requireAllCollectibles": true
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "H": { "type": "ground", "height": 1, "visual": "grass" },
+      "P": { "type": "low_obstacle", "height": 0, "visual": "puddle", "jumpable": true },
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" },
+      "R": { "type": "obstacle", "height": 0, "visual": "rock" }
+    },
+    "map": [
+      "WWWWWWW",
+      "WTGGGTW",
+      "WGGPGHW",
+      "WGRGGHW",
+      "WWWWWWW"
+    ],
+    "start": { "x": 1, "z": 2, "yawDeg": 90 },
+    "goal": { "x": 5, "z": 2 },
+    "collectibles": [
+      { "id": "fish-1", "x": 4, "z": 2, "visual": "fish" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 7.5, 7.5],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

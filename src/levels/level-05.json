@@ -1,0 +1,46 @@
+{
+  "id": "level-05",
+  "order": 5,
+  "title": "Volta na Praça",
+  "subtitle": "Pegue os 3 novelos pela praça usando um laço com vários comandos dentro!",
+  "hint": "O caminho se repete 3 vezes: andar 2 casas, pegar o novelo e virar à direita.",
+  "progressiveHints": [
+    "Cada lado da praça tem 2 passos, 1 novelo para pegar e 1 curva à direita.",
+    "Use 'repita 3 vezes' com: andar, andar, pegar item e virar à direita!"
+  ],
+  "movementMode": "grid",
+  "theme": "park",
+  "pedagogy": {
+    "concept": "laco_composto",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "pular", "pegar", "repita"],
+    "idealBlockCount": 5,
+    "requireAllCollectibles": true
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" }
+    },
+    "map": [
+      "WWWWW",
+      "WGGGW",
+      "WGTGW",
+      "WGGGW",
+      "WWWWW"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 1, "z": 3 },
+    "collectibles": [
+      { "id": "yarn-1", "x": 3, "z": 1, "visual": "yarn" },
+      { "id": "yarn-2", "x": 3, "z": 3, "visual": "yarn" },
+      { "id": "yarn-3", "x": 1, "z": 3, "visual": "yarn" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 6.8, 6.8],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "level-04",
+  "order": 4,
+  "title": "A Ponte Comprida",
+  "subtitle": "Atravesse a ponte de madeira usando o bloco 'repita' para ganhar 3 estrelas!",
+  "hint": "Em vez de usar 5 blocos 'andar', coloque 1 'andar' dentro de 'repita 5 vezes'.",
+  "progressiveHints": [
+    "Você pode atravessar andando 5 vezes, mas com o bloco 'repita' você usa só 2 blocos!",
+    "Encaixe 'repita 5 vezes' e coloque 'andar para frente' dentro dele."
+  ],
+  "movementMode": "grid",
+  "theme": "beach",
+  "pedagogy": {
+    "concept": "introducao_lacos",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "pular", "pegar", "repita"],
+    "idealBlockCount": 2,
+    "requireAllCollectibles": false
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "B": { "type": "ground", "height": 0, "visual": "wood" }
+    },
+    "map": [
+      "WWWWWWWW",
+      "WBBBBBBW",
+      "WWWWWWWW"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 6, "z": 1 },
+    "collectibles": []
+  },
+  "camera": {
+    "offset": [0, 7.8, 7.8],
+    "lookAtOffset": [0, 0, 0]
+  }
+}
