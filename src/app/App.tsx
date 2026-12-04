@@ -3,6 +3,7 @@ import { BlocklyController } from '../blockly';
 import type {
   ExecutionSpeed,
   ExecutionStatus,
+  GridLevelDefinition,
   LoopIterationInfo,
   PythonProjection,
 } from '../types';
@@ -12,6 +13,42 @@ import { Scene3DController } from '../world3d';
 const EMPTY_PROJECTION: PythonProjection = {
   lines: [],
   blockToLines: new Map(),
+};
+
+const DEMO_LEVEL: GridLevelDefinition = {
+  id: 'demo-preview',
+  order: 1,
+  title: 'Gatinho Aventureiro 3D',
+  subtitle: 'Guie o gatinho pelos peixinhos até a caminha aconchegante!',
+  hint: 'Use Pular para passar por cima da poça e Pegar quando estiver sobre o peixinho.',
+  movementMode: 'grid',
+  theme: 'meadow',
+  pedagogy: {
+    concept: 'preview',
+    allowedBlocks: ['andar', 'virar_esquerda', 'virar_direita', 'pular', 'pegar', 'repita'],
+    idealBlockCount: 5,
+    requireAllCollectibles: true,
+  },
+  world: {
+    tileSize: 1,
+    elevationStep: 0.5,
+    legend: {
+      W: { type: 'water', visual: 'water' },
+      G: { type: 'ground', height: 0, visual: 'grass' },
+      H: { type: 'ground', height: 1, visual: 'grass' },
+      P: { type: 'low_obstacle', height: 0, visual: 'puddle', jumpable: true },
+      T: { type: 'obstacle', height: 0, visual: 'tree' },
+      R: { type: 'obstacle', height: 0, visual: 'rock' },
+    },
+    map: ['WWWWWWW', 'WTGGGTW', 'WGGPGHW', 'WGRGGHW', 'WWWWWWW'],
+    start: { x: 1, z: 2, yawDeg: 90 },
+    goal: { x: 5, z: 2 },
+    collectibles: [{ id: 'fish-1', x: 4, z: 2, visual: 'fish' }],
+  },
+  camera: {
+    offset: [0, 7.5, 7.5],
+    lookAtOffset: [0, 0, 0],
+  },
 };
 
 export function App() {
@@ -57,6 +94,7 @@ export function App() {
     if (!container) return;
 
     const sceneController = new Scene3DController(container);
+    sceneController.loadGridLevel(DEMO_LEVEL);
     sceneControllerRef.current = sceneController;
 
     return () => {
