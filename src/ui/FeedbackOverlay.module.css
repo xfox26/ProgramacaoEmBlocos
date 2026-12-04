@@ -1,0 +1,198 @@
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(30, 36, 48, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 20;
+  animation: fadeIn 0.18s ease-out;
+}
+
+.victoryCard {
+  width: 100%;
+  max-width: 400px;
+  background-color: var(--color-surface);
+  border: 3px solid var(--color-star-gold);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 18px 40px rgba(30, 36, 48, 0.25);
+  padding: 24px 26px;
+  text-align: center;
+  animation: popIn 0.22s ease-out;
+}
+
+.starsRow {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 2.3rem;
+  line-height: 1;
+}
+
+.starFilled {
+  color: var(--color-star-gold);
+  text-shadow: 0 2px 6px rgba(245, 183, 0, 0.4);
+}
+
+.starEmpty {
+  color: #dcd3c4;
+}
+
+.victoryTitle {
+  margin: 0 0 8px;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--color-meadow-green-dark);
+}
+
+.victoryText {
+  margin: 0 0 14px;
+  font-size: 0.96rem;
+  color: var(--color-text-main);
+  line-height: 1.45;
+}
+
+.statsPill {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background-color: var(--color-surface-soft);
+  border: 1px solid var(--color-border-warm);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--color-text-muted);
+  margin-bottom: 18px;
+}
+
+.victoryActions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btnPrimary {
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--color-meadow-green-dark);
+  background-color: var(--color-meadow-green);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btnPrimary:hover {
+  filter: brightness(0.96);
+}
+
+.btnSecondary {
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--color-border-warm);
+  background-color: var(--color-surface-soft);
+  color: var(--color-text-main);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btnSecondary:hover {
+  background-color: #ebe2d3;
+}
+
+.toast {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 2px solid var(--color-cat-orange);
+  box-shadow: var(--shadow-soft);
+  z-index: 15;
+  animation: slideUp 0.18s ease-out;
+}
+
+.toastHint {
+  border-color: var(--color-sky-blue);
+}
+
+.toastContent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.toastIcon {
+  font-size: 1.35rem;
+  flex: 0 0 auto;
+}
+
+.toastText {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--color-text-main);
+  line-height: 1.35;
+}
+
+.toastBtn {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--color-cat-orange);
+  background-color: #fff3e4;
+  color: var(--color-cat-orange-dark);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.toastHint .toastBtn {
+  border-color: var(--color-sky-blue);
+  background-color: #e8f4fd;
+  color: #1c5f94;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

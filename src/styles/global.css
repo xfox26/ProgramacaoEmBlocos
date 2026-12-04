@@ -73,20 +73,3 @@ body,
 .scene3d-cam-btn:active {
   transform: translateY(0);
 }
-
-.scene3d-status-banner {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 14px;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  background-color: rgba(255, 255, 255, 0.94);
-  border: 2px solid var(--color-cat-orange);
-  color: var(--color-text-main);
-  font-size: 0.94rem;
-  font-weight: 800;
-  text-align: center;
-  box-shadow: var(--shadow-soft);
-  z-index: 5;
-}
