@@ -1,51 +1,107 @@
-import * as Blockly from 'blockly';
-import * as THREE from 'three';
-import { PYTHON_FUNCTION_NAMES, SPEED_MULTIPLIERS } from '../types';
+import { useState } from 'react';
+import type {
+  ExecutionSpeed,
+  ExecutionStatus,
+  LoopIterationInfo,
+  PythonLine,
+} from '../types';
+import { LevelHeader, PythonPanel, SplitLayout, Toolbar } from '../ui';
+
+const PREVIEW_PYTHON_LINES: PythonLine[] = [
+  { lineNumber: 1, code: 'for i in range(3):', blockId: 'preview-loop' },
+  { lineNumber: 2, code: '    move_forward()', blockId: 'preview-move' },
+  { lineNumber: 3, code: '    pick_item()', blockId: 'preview-pick' },
+  { lineNumber: 4, code: 'turn_right()', blockId: 'preview-turn' },
+];
 
 export function App() {
-  const blocklyVersion = Blockly.VERSION;
-  const threeRevision = THREE.REVISION;
-  const speedLabels = Object.keys(SPEED_MULTIPLIERS).join(', ');
-  const pythonFns = Object.values(PYTHON_FUNCTION_NAMES).join('(), ') + '()';
+  const [status, setStatus] = useState<ExecutionStatus>('IDLE');
+  const [speed, setSpeed] = useState<ExecutionSpeed>('normal');
+  const [isMuted, setIsMuted] = useState(false);
+  const [isPythonOpen, setIsPythonOpen] = useState(true);
+  const [activeLines, setActiveLines] = useState<number[]>([]);
+  const [loopInfo, setLoopInfo] = useState<LoopIterationInfo | undefined>(undefined);
+  const [hoveredBlockId, setHoveredBlockId] = useState<string | null>(null);
+
+  const handleRunPreview = () => {
+    setStatus('RUNNING');
+    setActiveLines([2]);
+    setLoopInfo({ blockId: 'preview-loop', current: 1, total: 3 });
+  };
+
+  const handleStepPreview = () => {
+    setStatus('STEP_PAUSED');
+    setActiveLines((prev) => {
+      const next = prev.length === 0 ? 1 : (prev[0] % PREVIEW_PYTHON_LINES.length) + 1;
+      return [next];
+    });
+  };
+
+  const handleResetPreview = () => {
+    setStatus('IDLE');
+    setActiveLines([]);
+    setLoopInfo(undefined);
+  };
 
   return (
-    <main className="stage0-shell">
-      <section className="stage0-card" aria-label="Status da Etapa 0">
-        <h1 className="stage0-title">Gatinho Aventureiro 3D</h1>
-        <p className="stage0-subtitle">
-          Fundação técnica configurada (Etapa 0). Bibliotecas carregadas e contratos prontos para
-          iniciar a Etapa 1.
-        </p>
-
-        <div className="stage0-badges">
-          <span className="stage0-badge">Blockly: {blocklyVersion}</span>
-          <span className="stage0-badge">Three.js: r{threeRevision}</span>
-          <span className="stage0-badge">Velocidades: {speedLabels}</span>
+    <SplitLayout
+      header={
+        <LevelHeader
+          levelOrder={1}
+          levelTitle="Gatinho Aventureiro 3D"
+          levelSubtitle="Guie o gatinho pelos peixinhos até a caminha aconchegante!"
+          blocksUsed={4}
+          idealBlockCount={4}
+          onOpenLevelSelect={() => undefined}
+          onRequestHint={() => undefined}
+        />
+      }
+      toolbar={
+        <Toolbar
+          status={status}
+          speed={speed}
+          isMuted={isMuted}
+          isPythonOpen={isPythonOpen}
+          loopInfo={loopInfo}
+          onRun={handleRunPreview}
+          onStep={handleStepPreview}
+          onReset={handleResetPreview}
+          onSpeedChange={setSpeed}
+          onToggleMute={() => setIsMuted((prev) => !prev)}
+          onTogglePython={() => setIsPythonOpen((prev) => !prev)}
+        />
+      }
+      leftPane={
+        <div className="pane-placeholder">
+          <div className="pane-placeholder-card">
+            <h2 className="pane-placeholder-title">Painel de Blocos (Etapa 1.2)</h2>
+            <p className="pane-placeholder-text">
+              O editor visual Google Blockly em PT-BR será montado aqui na próxima etapa.
+              {hoveredBlockId ? ` Bloco em destaque: ${hoveredBlockId}` : ''}
+            </p>
+          </div>
         </div>
-
-        <p className="stage0-subtitle">
-          Funções Python configuradas: <code>{pythonFns}</code>
-        </p>
-
-        <ol className="stage0-roadmap">
-          <li>
-            <strong>Etapa 1:</strong> Layout dividido, editor Blockly (PT-BR / Zelos) e painel
-            Python sincronizado.
-          </li>
-          <li>
-            <strong>Etapa 2:</strong> Mundo 3D em grade, cenários coloridos e Gatinho Aventureiro
-            animado.
-          </li>
-          <li>
-            <strong>Etapa 3:</strong> Simulação pura, motor assíncrono e controles Executar / Passo
-            a Passo / Resetar.
-          </li>
-          <li>
-            <strong>Etapa 4:</strong> 5 fases iniciais do MVP, estrelas, dicas, áudio procedural e
-            salvamento local.
-          </li>
-        </ol>
-      </section>
-    </main>
+      }
+      rightPane={
+        <div className="pane-placeholder">
+          <div className="pane-placeholder-card">
+            <h2 className="pane-placeholder-title">Mundo 3D do Gatinho (Etapa 2)</h2>
+            <p className="pane-placeholder-text">
+              O cenário Three.js com grade, peixinhos e o Gatinho Aventureiro será renderizado
+              nesta área.
+            </p>
+          </div>
+        </div>
+      }
+      pythonPanel={
+        <PythonPanel
+          lines={PREVIEW_PYTHON_LINES}
+          activeLines={activeLines}
+          isOpen={isPythonOpen}
+          onToggle={() => setIsPythonOpen((prev) => !prev)}
+          onHoverBlock={setHoveredBlockId}
+        />
+      }
+    />
   );
 }
