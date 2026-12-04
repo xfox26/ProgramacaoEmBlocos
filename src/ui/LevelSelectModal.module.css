@@ -1,0 +1,132 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(30, 36, 48, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 50;
+}
+
+.modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 86dvh;
+  overflow-y: auto;
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-border-warm);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 44px rgba(30, 36, 48, 0.25);
+  padding: 22px 24px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--color-cat-orange-dark);
+}
+
+.closeBtn {
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--color-border-warm);
+  background-color: var(--color-surface-soft);
+  color: var(--color-text-main);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.closeBtn:hover {
+  background-color: #ebe2d3;
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+}
+
+.card {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 16px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--color-border-warm);
+  background-color: var(--color-bg-cream);
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.card:hover {
+  transform: translateY(-1px);
+  border-color: var(--color-cat-orange);
+  background-color: #fff6e9;
+}
+
+.cardCurrent {
+  border-color: var(--color-cat-orange);
+  background-color: #fff3e4;
+}
+
+.cardMain {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.orderBadge {
+  flex: 0 0 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: var(--color-cat-orange);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--color-text-main);
+}
+
+.cardSub {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+}
+
+.stars {
+  flex: 0 0 auto;
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+}
+
+.starFilled {
+  color: var(--color-star-gold);
+}
+
+.starEmpty {
+  color: #dcd3c4;
+}
