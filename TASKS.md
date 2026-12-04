@@ -1,6 +1,6 @@
 # Checklist de Tarefas — Gatinho Aventureiro 3D
 
-> **Próxima tarefa imediata:** **Etapa 3.3** (`GameSession` conectando UI, Blockly, Engine, Simulação e Three.js com destaque sincronizado, bloqueio e auto-reset).
+> **Próxima tarefa imediata:** **Etapa 4.1** (Criar `level-01.json` a `level-05.json`, validador `levels/index.ts` e teste automatizado de solubilidade no Vitest).
 
 ---
 
@@ -31,7 +31,7 @@
 ## Etapa 3 — Simulação Pura e Motor de Execução Sincronizado
 - [x] **3.1** Implementar `MovementStrategy`, `GridMovementStrategy` e `WorldSimulation` em TS puro + suíte de testes Vitest.
 - [x] **3.2** Implementar `ExecutionErrors`, `StepGate` e `ExecutionEngine` (`AsyncFunction`, `RunToken`, `AbortController`, guarda `MAX_STEPS`, selo `Volta X de Y`) + testes Vitest.
-- [ ] **3.3** Implementar `GameSession` conectando UI, Blockly, Engine, Simulação e Three.js (Executar, Passo a Passo, Parar/Resetar, Velocidade, destaque sincronizado e bidirecional, bloqueio durante `RUNNING` e auto-reset ao editar depois).
+- [x] **3.3** Implementar `GameSession` conectando UI, Blockly, Engine, Simulação e Three.js (Executar, Passo a Passo, Parar/Resetar, Velocidade, destaque sincronizado e bidirecional, bloqueio durante `RUNNING` e auto-reset ao editar depois).
 
 ---
 
