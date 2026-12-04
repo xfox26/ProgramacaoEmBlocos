@@ -1,0 +1,41 @@
+{
+  "id": "level-02",
+  "order": 2,
+  "title": "A Curva do Caminho",
+  "subtitle": "Desvie das árvores fazendo curvas para a direita e para a esquerda!",
+  "hint": "Ande 2 casas, vire à direita, dê 1 passo, vire à esquerda e ande mais 2 casas.",
+  "progressiveHints": [
+    "Olhe para a seta amarela no chão para saber qual é a direita e a esquerda do gatinho.",
+    "Depois de andar 2 vezes, use 'virar à direita' para descer pelo caminho."
+  ],
+  "movementMode": "grid",
+  "theme": "park",
+  "pedagogy": {
+    "concept": "curvas_direcao",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita"],
+    "idealBlockCount": 7,
+    "requireAllCollectibles": false
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" }
+    },
+    "map": [
+      "WWWWWWW",
+      "WGGGTWW",
+      "WWTGGGW",
+      "WWWWWWW"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 5, "z": 2 },
+    "collectibles": []
+  },
+  "camera": {
+    "offset": [0, 7.2, 7.2],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

@@ -1,0 +1,80 @@
+import type { GridLevelDefinition, LevelDefinition } from '../types';
+import level01 from './level-01.json';
+import level02 from './level-02.json';
+import level03 from './level-03.json';
+import level04 from './level-04.json';
+import level05 from './level-05.json';
+
+/**
+ * Valida invariantes estruturais de uma fase em grade (para evitar mapas quebrados).
+ */
+export function validateGridLevel(level: GridLevelDefinition): void {
+  if (!level.id || level.world.map.length === 0) {
+    throw new Error(`Fase "${level.id}" possui mapa vazio.`);
+  }
+
+  const getTile = (x: number, z: number) => {
+    const row = level.world.map[z];
+    if (!row) return null;
+    const ch = row[x];
+    if (!ch) return null;
+    return level.world.legend[ch] ?? null;
+  };
+
+  for (let z = 0; z < level.world.map.length; z++) {
+    const row = level.world.map[z] ?? '';
+    for (let x = 0; x < row.length; x++) {
+      const ch = row[x];
+      if (!ch || !level.world.legend[ch]) {
+        throw new Error(
+          `Fase "${level.id}": caractere "${ch}" na posição (${x}, ${z}) não existe em world.legend.`,
+        );
+      }
+    }
+  }
+
+  const startTile = getTile(level.world.start.x, level.world.start.z);
+  if (!startTile || startTile.type !== 'ground') {
+    throw new Error(`Fase "${level.id}": posição inicial deve ser um tile "ground".`);
+  }
+
+  const goalTile = getTile(level.world.goal.x, level.world.goal.z);
+  if (!goalTile || goalTile.type !== 'ground') {
+    throw new Error(`Fase "${level.id}": posição de objetivo deve ser um tile "ground".`);
+  }
+
+  for (const item of level.world.collectibles) {
+    const itemTile = getTile(item.x, item.z);
+    if (!itemTile || itemTile.type !== 'ground') {
+      throw new Error(
+        `Fase "${level.id}": coletável "${item.id}" deve estar em um tile "ground".`,
+      );
+    }
+  }
+
+  if (level.pedagogy.idealBlockCount <= 0) {
+    throw new Error(`Fase "${level.id}": idealBlockCount deve ser maior que zero.`);
+  }
+
+  if (level.camera.offset.length !== 3 || level.camera.lookAtOffset.length !== 3) {
+    throw new Error(`Fase "${level.id}": camera.offset e lookAtOffset devem ter 3 números.`);
+  }
+}
+
+const rawLevels: GridLevelDefinition[] = [
+  level01 as unknown as GridLevelDefinition,
+  level02 as unknown as GridLevelDefinition,
+  level03 as unknown as GridLevelDefinition,
+  level04 as unknown as GridLevelDefinition,
+  level05 as unknown as GridLevelDefinition,
+];
+
+rawLevels.forEach(validateGridLevel);
+
+export const MVP_LEVELS: readonly LevelDefinition[] = [...rawLevels].sort(
+  (a, b) => a.order - b.order,
+);
+
+export function getLevelById(id: string): LevelDefinition | undefined {
+  return MVP_LEVELS.find((level) => level.id === id);
+}
