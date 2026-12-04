@@ -1,0 +1,88 @@
+import type { ActionType } from './actions';
+
+/**
+ * Pose contínua unificada no espaço 3D (usada tanto no modo grade quanto no futuro modo 360°).
+ */
+export interface Pose3D {
+  x: number;
+  y: number;
+  z: number;
+  yawDeg: number;
+}
+
+export type ExecutionStatus =
+  | 'IDLE'
+  | 'RUNNING'
+  | 'STEP_PAUSED'
+  | 'COMPLETED'
+  | 'FAILED';
+
+export type ExecutionMode = 'RUN' | 'STEP';
+
+export type ActionOutcomeStatus =
+  | 'SUCCESS'
+  | 'COLLECTED'
+  | 'NOTHING_TO_PICK'
+  | 'BUMP_OBSTACLE'
+  | 'FALL_WATER'
+  | 'FALL_VOID';
+
+export interface SimulationOutcome {
+  action: ActionType;
+  blockId: string;
+  fromPose: Pose3D;
+  toPose: Pose3D;
+  status: ActionOutcomeStatus;
+  fatal: boolean;
+  collectedItemId?: string;
+  messagePtBr?: string;
+}
+
+export interface PythonLine {
+  lineNumber: number;
+  code: string;
+  blockId: string | null;
+}
+
+export interface PythonProjection {
+  lines: PythonLine[];
+  blockToLines: Map<string, number[]>;
+}
+
+export interface LoopIterationInfo {
+  blockId: string;
+  current: number;
+  total: number;
+}
+
+export interface HighlightEvent {
+  blockId: string | null;
+  pythonLines: number[];
+  loopInfo?: LoopIterationInfo;
+}
+
+export type StarRating = 0 | 2 | 3;
+
+export interface LevelResult {
+  levelId: string;
+  passed: boolean;
+  stars: StarRating;
+  blocksUsed: number;
+  idealBlockCount: number;
+  collectedIds: string[];
+  failureReason?: string;
+}
+
+/**
+ * Contrato agnóstico de animação implementado por Scene3DController (Three.js)
+ * ou mocks determinísticos em testes unitários.
+ */
+export interface IAnimationPlayer {
+  playAction(
+    outcome: SimulationOutcome,
+    speedMultiplier: number,
+    signal: AbortSignal,
+  ): Promise<void>;
+  playVictory(signal: AbortSignal): Promise<void>;
+  resetToPose(pose: Pose3D, collectibleIds: string[]): void;
+}
