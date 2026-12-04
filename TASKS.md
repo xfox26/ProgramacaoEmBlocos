@@ -1,6 +1,6 @@
 # Checklist de Tarefas — Gatinho Aventureiro 3D
 
-> **Próxima tarefa imediata após aprovação do usuário:** **Etapa 1.1** (Construção da casca de interface `SplitLayout`, `LevelHeader`, `Toolbar` e `PythonPanel`).
+> **Próxima tarefa imediata:** **Etapa 1.2** (`BlocklyController` com tema `Zelos`, `pt-br`, bloco chapéu fixo e blocos do MVP com ícones).
 
 ---
 
@@ -14,7 +14,7 @@
 ---
 
 ## Etapa 1 — Layout Dividido, Blockly (PT-BR) e Painel Python (Inglês)
-- [ ] **1.1** Implementar casca UI (`SplitLayout`, `LevelHeader`, `Toolbar`, `PythonPanel` recolhível).
+- [x] **1.1** Implementar casca UI (`SplitLayout`, `LevelHeader`, `Toolbar`, `PythonPanel` recolhível).
 - [ ] **1.2** Implementar `BlocklyController` (`Zelos`, `pt-br`, `disableOrphans`, `dispose()`) e blocos em PT-BR (`Quando clicar em Executar`, `andar`, `virar_esquerda`, `virar_direita`, `pular`, `pegar`, `repita N vezes`) com ícones visuais.
 - [ ] **1.3** Implementar geradores (`javascript.ts`, `python.ts` com funções em inglês, `pythonMapper.ts`), `toolboxBuilder.ts` e testes unitários Vitest.
 

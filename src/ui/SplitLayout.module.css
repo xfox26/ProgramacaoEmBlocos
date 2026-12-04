@@ -1,0 +1,122 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--color-bg-cream);
+}
+
+.topBar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 16px;
+  background-color: var(--color-surface);
+  border-bottom: 2px solid var(--color-border-warm);
+  z-index: 10;
+}
+
+.workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  position: relative;
+}
+
+.leftPane {
+  min-width: 280px;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-surface);
+  position: relative;
+}
+
+.divider {
+  flex: 0 0 8px;
+  cursor: col-resize;
+  background-color: var(--color-surface-soft);
+  border-left: 1px solid var(--color-border-warm);
+  border-right: 1px solid var(--color-border-warm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease;
+  user-select: none;
+  touch-action: none;
+}
+
+.divider:hover,
+.divider:focus-visible,
+.dividerDragging {
+  background-color: #ebd9be;
+  outline: none;
+}
+
+.dividerGrip {
+  width: 3px;
+  height: 36px;
+  border-radius: 999px;
+  background-color: #c9b79c;
+}
+
+.rightPane {
+  flex: 1 1 auto;
+  min-width: 280px;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg-cream);
+}
+
+.stageArea {
+  flex: 1 1 auto;
+  min-height: 180px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.pythonDock {
+  flex: 0 0 auto;
+  border-top: 2px solid var(--color-border-warm);
+}
+
+@media (max-width: 860px) {
+  .shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+  }
+
+  .workspace {
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .leftPane {
+    width: 100% !important;
+    min-width: 0;
+    height: 46dvh;
+    min-height: 300px;
+  }
+
+  .divider {
+    display: none;
+  }
+
+  .rightPane {
+    min-width: 0;
+    height: auto;
+  }
+
+  .stageArea {
+    min-height: 320px;
+    height: 44dvh;
+  }
+}
