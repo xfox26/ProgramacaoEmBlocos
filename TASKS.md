@@ -1,6 +1,6 @@
 # Checklist de Tarefas — Gatinho Aventureiro 3D
 
-> **Próxima tarefa imediata:** **Etapa 2.3** (Modelar `CharacterRig` procedural do Gatinho Aventureiro + seta guia brilhante no piso).
+> **Próxima tarefa imediata:** **Etapa 2.4** (`Animator3D` + `ParticleEffects` para andar, girar, pular, coletar, bonk com estrelinhas, splash e confete com `AbortSignal` e velocidade).
 
 ---
 
@@ -23,7 +23,7 @@
 ## Etapa 2 — Mundo 3D (Three.js), Grade e Gatinho Aventureiro
 - [x] **2.1** Implementar `Scene3DController` (câmera isométrica + giro de 90°, iluminação, sombras, `ResizeObserver`, `dispose()`).
 - [x] **2.2** Implementar `LevelBuilder3D` a partir de JSON (terreno com elevação, água, poças, obstáculos, peixinhos/novelos e caminha-portal).
-- [ ] **2.3** Modelar `CharacterRig` procedural do Gatinho Aventureiro + seta guia brilhante no piso.
+- [x] **2.3** Modelar `CharacterRig` procedural do Gatinho Aventureiro + seta guia brilhante no piso.
 - [ ] **2.4** Implementar `Animator3D` + `ParticleEffects` (andar, girar, pular, coletar, bonk com estrelinhas, splash e confete) com suporte a `AbortSignal` e velocidade.
 
 ---

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { CameraConfig, GridLevelDefinition } from '../types';
+import { CharacterRig } from './CharacterRig';
 import { type BuiltGridLevel, buildGridLevel3D } from './LevelBuilder3D';
 import {
   type CameraOrbitState,
@@ -7,6 +8,7 @@ import {
   createOrbitState,
   quarterTurnsToRadians,
 } from './cameraRig';
+import { getStartPoseFromGrid } from './gridCoordinates';
 
 function disposeObjectTree(root: THREE.Object3D): void {
   root.traverse((obj) => {
@@ -40,6 +42,7 @@ export class Scene3DController {
   private elapsedSeconds = 0;
   private isDisposed = false;
   private builtLevel: BuiltGridLevel | null = null;
+  private characterRig: CharacterRig | null = null;
 
   constructor(container: HTMLElement) {
     this.container = container;
@@ -92,15 +95,26 @@ export class Scene3DController {
     return this.levelRoot;
   }
 
+  public getCharacterRig(): CharacterRig | null {
+    return this.characterRig;
+  }
+
   /**
    * Constrói e carrega uma fase em grade a partir do JSON (LevelDefinition).
    */
   public loadGridLevel(level: GridLevelDefinition): void {
     if (this.isDisposed) return;
     this.clearLevelRoot();
+
     const built = buildGridLevel3D(level);
     this.builtLevel = built;
     this.levelRoot.add(built.root);
+
+    const rig = new CharacterRig();
+    rig.setPose(getStartPoseFromGrid(level.world));
+    this.characterRig = rig;
+    this.levelRoot.add(rig.root);
+
     this.setCameraFocus(built.center, level.camera);
   }
 
@@ -146,6 +160,7 @@ export class Scene3DController {
 
   public clearLevelRoot(): void {
     this.builtLevel = null;
+    this.characterRig = null;
     while (this.levelRoot.children.length > 0) {
       const child = this.levelRoot.children[0];
       if (!child) break;
@@ -174,6 +189,7 @@ export class Scene3DController {
 
     this.resizeObserver.disconnect();
     this.builtLevel = null;
+    this.characterRig = null;
     disposeObjectTree(this.scene);
     this.renderer.dispose();
 
@@ -231,6 +247,10 @@ export class Scene3DController {
       } else if (this.currentOrbitRad !== this.targetOrbitRad) {
         this.currentOrbitRad = this.targetOrbitRad;
         this.applyCameraTransform();
+      }
+
+      if (this.characterRig) {
+        this.characterRig.updateIdle(this.elapsedSeconds);
       }
 
       if (this.builtLevel) {
