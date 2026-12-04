@@ -1,7 +1,15 @@
 import * as THREE from 'three';
-import type { CameraConfig, GridLevelDefinition } from '../types';
+import type {
+  CameraConfig,
+  GridLevelDefinition,
+  IAnimationPlayer,
+  Pose3D,
+  SimulationOutcome,
+} from '../types';
+import { Animator3D } from './Animator3D';
 import { CharacterRig } from './CharacterRig';
 import { type BuiltGridLevel, buildGridLevel3D } from './LevelBuilder3D';
+import { ParticleEffects } from './ParticleEffects';
 import {
   type CameraOrbitState,
   computeOrbitCameraPosition,
@@ -24,15 +32,17 @@ function disposeObjectTree(root: THREE.Object3D): void {
 
 /**
  * Controlador puro Three.js (zero dependência de React).
- * Gerencia renderer, luzes, sombras, câmera isométrica com giro de 90°, ResizeObserver e dispose().
+ * Implementa IAnimationPlayer para ser conduzido pelo ExecutionEngine (Etapa 3).
  */
-export class Scene3DController {
+export class Scene3DController implements IAnimationPlayer {
   private readonly container: HTMLElement;
   private readonly scene: THREE.Scene;
   private readonly camera: THREE.PerspectiveCamera;
   private readonly renderer: THREE.WebGLRenderer;
   private readonly levelRoot: THREE.Group;
   private readonly resizeObserver: ResizeObserver;
+  private readonly animator: Animator3D;
+  private readonly particles: ParticleEffects;
 
   private orbitState: CameraOrbitState;
   private currentOrbitRad = 0;
@@ -74,6 +84,9 @@ export class Scene3DController {
 
     this.levelRoot = new THREE.Group();
     this.scene.add(this.levelRoot);
+
+    this.animator = new Animator3D();
+    this.particles = new ParticleEffects(this.scene);
 
     this.orbitState = createOrbitState([0, 0, 0]);
     this.applyCameraTransform();
@@ -158,7 +171,59 @@ export class Scene3DController {
     this.targetOrbitRad = quarterTurnsToRadians(this.orbitState.quarterTurns);
   }
 
+  /**
+   * Reproduz a animação 3D correspondente a um SimulationOutcome (IAnimationPlayer).
+   */
+  public playAction(
+    outcome: SimulationOutcome,
+    speedMultiplier: number,
+    signal: AbortSignal,
+  ): Promise<void> {
+    if (this.isDisposed || !this.characterRig) {
+      return Promise.resolve();
+    }
+
+    return this.animator.playAction(
+      this.characterRig,
+      outcome,
+      speedMultiplier,
+      signal,
+      this.particles,
+      {
+        onCollectItem: (itemId) => {
+          this.setCollectibleVisible(itemId, false);
+        },
+      },
+    );
+  }
+
+  /**
+   * Reproduz a animação de vitória com confetes (IAnimationPlayer).
+   */
+  public playVictory(signal: AbortSignal): Promise<void> {
+    if (this.isDisposed || !this.characterRig) {
+      return Promise.resolve();
+    }
+    return this.animator.playVictory(this.characterRig, signal, this.particles);
+  }
+
+  /**
+   * Restaura instantaneamente o personagem, partículas e coletáveis ao estado inicial (IAnimationPlayer).
+   */
+  public resetToPose(pose: Pose3D, collectibleIds: string[]): void {
+    if (this.isDisposed) return;
+    this.animator.cancelActive();
+    this.particles.clear();
+    if (this.characterRig) {
+      this.characterRig.resetPoseTransforms();
+      this.characterRig.setPose(pose);
+    }
+    this.resetCollectibles(collectibleIds);
+  }
+
   public clearLevelRoot(): void {
+    this.animator.cancelActive();
+    this.particles.clear();
     this.builtLevel = null;
     this.characterRig = null;
     while (this.levelRoot.children.length > 0) {
@@ -187,6 +252,8 @@ export class Scene3DController {
       this.rafId = null;
     }
 
+    this.animator.cancelActive();
+    this.particles.clear();
     this.resizeObserver.disconnect();
     this.builtLevel = null;
     this.characterRig = null;
@@ -249,7 +316,10 @@ export class Scene3DController {
         this.applyCameraTransform();
       }
 
-      if (this.characterRig) {
+      this.animator.update(dt);
+      this.particles.update(dt);
+
+      if (this.characterRig && !this.animator.isAnimating()) {
         this.characterRig.updateIdle(this.elapsedSeconds);
       }
 

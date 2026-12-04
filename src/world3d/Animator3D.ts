@@ -1,0 +1,247 @@
+import * as THREE from 'three';
+import type { Pose3D, SimulationOutcome } from '../types';
+import type { CharacterRig } from './CharacterRig';
+import type { ParticleEffects } from './ParticleEffects';
+
+export function easeInOutQuad(t: number): number {
+  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+}
+
+/**
+ * Calcula o menor delta angular (em graus) de `fromDeg` até `toDeg` no intervalo [-180, 180].
+ */
+export function shortestAngleDeltaDeg(fromDeg: number, toDeg: number): number {
+  const diff = ((toDeg - fromDeg + 540) % 360) - 180;
+  return diff === -180 ? 180 : diff;
+}
+
+function createAbortError(): Error {
+  const err = new Error('Animação interrompida.');
+  err.name = 'AbortError';
+  return err;
+}
+
+interface ActiveTween {
+  elapsed: number;
+  duration: number;
+  onUpdate: (progress: number) => void;
+  onComplete: () => void;
+  onAbort: () => void;
+}
+
+export interface AnimatorHooks {
+  onCollectItem?: (itemId: string) => void;
+}
+
+/**
+ * Executor de animações interpoladas para o Gatinho Aventureiro.
+ * Roda integrado ao loop RAF do Scene3DController e respeita AbortSignal e velocidade.
+ */
+export class Animator3D {
+  private activeTween: ActiveTween | null = null;
+
+  public isAnimating(): boolean {
+    return this.activeTween !== null;
+  }
+
+  public cancelActive(): void {
+    if (!this.activeTween) return;
+    const current = this.activeTween;
+    this.activeTween = null;
+    current.onAbort();
+  }
+
+  public update(dt: number): void {
+    const tween = this.activeTween;
+    if (!tween) return;
+
+    tween.elapsed += dt;
+    const progress = Math.min(1, tween.elapsed / tween.duration);
+    tween.onUpdate(progress);
+
+    if (progress >= 1) {
+      this.activeTween = null;
+      tween.onComplete();
+    }
+  }
+
+  public playAction(
+    rig: CharacterRig,
+    outcome: SimulationOutcome,
+    speedMultiplier: number,
+    signal: AbortSignal,
+    particles: ParticleEffects,
+    hooks: AnimatorHooks = {},
+  ): Promise<void> {
+    if (signal.aborted) {
+      return Promise.reject(createAbortError());
+    }
+
+    const safeSpeed = Math.max(0.25, speedMultiplier);
+    const baseDuration = this.getBaseDuration(outcome);
+    const duration = baseDuration / safeSpeed;
+
+    const from = outcome.fromPose;
+    const to = outcome.toPose;
+    const yawDelta = shortestAngleDeltaDeg(from.yawDeg, to.yawDeg);
+    let effectTriggered = false;
+
+    return this.runTween(duration, signal, (rawT) => {
+      const t = easeInOutQuad(rawT);
+
+      if (outcome.status === 'BUMP_OBSTACLE') {
+        const yawRad = (from.yawDeg * Math.PI) / 180;
+        const dirX = Math.sin(yawRad);
+        const dirZ = -Math.cos(yawRad);
+        const lunge = Math.sin(rawT * Math.PI) * 0.24;
+        rig.setPose({
+          x: from.x + dirX * lunge,
+          y: from.y,
+          z: from.z + dirZ * lunge,
+          yawDeg: from.yawDeg,
+        });
+        rig.bodyGroup.scale.set(
+          1 + Math.sin(rawT * Math.PI) * 0.12,
+          1 - Math.sin(rawT * Math.PI) * 0.12,
+          1,
+        );
+        if (!effectTriggered && rawT >= 0.35) {
+          effectTriggered = true;
+          particles.spawnBumpStars(new THREE.Vector3(from.x, from.y, from.z));
+        }
+        return;
+      }
+
+      if (outcome.status === 'FALL_WATER' || outcome.status === 'FALL_VOID') {
+        const fallDrop = rawT > 0.45 ? Math.pow((rawT - 0.45) / 0.55, 2) * 1.4 : 0;
+        rig.setPose({
+          x: from.x + (to.x - from.x) * t,
+          y: from.y + (to.y - from.y) * t - fallDrop,
+          z: from.z + (to.z - from.z) * t,
+          yawDeg: from.yawDeg + rawT * 240,
+        });
+        if (!effectTriggered && outcome.status === 'FALL_WATER' && rawT >= 0.5) {
+          effectTriggered = true;
+          particles.spawnWaterSplash(new THREE.Vector3(to.x, to.y, to.z));
+        }
+        return;
+      }
+
+      if (outcome.action === 'JUMP') {
+        const arcY = Math.sin(rawT * Math.PI) * 0.62;
+        rig.setPose({
+          x: from.x + (to.x - from.x) * t,
+          y: from.y + (to.y - from.y) * t + arcY,
+          z: from.z + (to.z - from.z) * t,
+          yawDeg: from.yawDeg + yawDelta * t,
+        });
+        const stretch = 1 + Math.sin(rawT * Math.PI) * 0.14;
+        rig.bodyGroup.scale.set(1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch));
+        return;
+      }
+
+      if (outcome.action === 'PICK_ITEM') {
+        if (outcome.status === 'COLLECTED' && outcome.collectedItemId) {
+          rig.bodyGroup.position.y = Math.sin(rawT * Math.PI) * 0.18;
+          rig.headGroup.rotation.x = Math.sin(rawT * Math.PI) * 0.25;
+          if (!effectTriggered && rawT >= 0.45) {
+            effectTriggered = true;
+            hooks.onCollectItem?.(outcome.collectedItemId);
+            particles.spawnCollectBurst(new THREE.Vector3(from.x, from.y, from.z));
+          }
+        } else {
+          // Dar de ombros simpático quando não há item na casa
+          rig.headGroup.rotation.z = Math.sin(rawT * Math.PI * 3) * 0.22;
+        }
+        return;
+      }
+
+      // MOVE_FORWARD, TURN_LEFT, TURN_RIGHT
+      const hopY = Math.sin(rawT * Math.PI) * (outcome.action === 'MOVE_FORWARD' ? 0.08 : 0.06);
+      rig.setPose({
+        x: from.x + (to.x - from.x) * t,
+        y: from.y + (to.y - from.y) * t + hopY,
+        z: from.z + (to.z - from.z) * t,
+        yawDeg: from.yawDeg + yawDelta * t,
+      });
+
+      if (outcome.action === 'MOVE_FORWARD') {
+        const stride = Math.sin(rawT * Math.PI * 2) * 0.045;
+        rig.paws.frontLeft.position.y = 0.06 + Math.max(0, stride);
+        rig.paws.backRight.position.y = 0.06 + Math.max(0, stride);
+        rig.paws.frontRight.position.y = 0.06 + Math.max(0, -stride);
+        rig.paws.backLeft.position.y = 0.06 + Math.max(0, -stride);
+      }
+    }).finally(() => {
+      rig.resetPoseTransforms();
+    });
+  }
+
+  public playVictory(
+    rig: CharacterRig,
+    signal: AbortSignal,
+    particles: ParticleEffects,
+  ): Promise<void> {
+    if (signal.aborted) {
+      return Promise.reject(createAbortError());
+    }
+
+    const basePos = rig.root.position.clone();
+    particles.spawnVictoryConfetti(basePos);
+
+    return this.runTween(0.95, signal, (rawT) => {
+      const hops = Math.abs(Math.sin(rawT * Math.PI * 2)) * 0.32;
+      rig.bodyGroup.position.y = hops;
+      rig.tailGroup.rotation.z = Math.sin(rawT * Math.PI * 6) * 0.45;
+    }).finally(() => {
+      rig.resetPoseTransforms();
+    });
+  }
+
+  private getBaseDuration(outcome: SimulationOutcome): number {
+    if (outcome.status === 'BUMP_OBSTACLE') return 0.48;
+    if (outcome.status === 'FALL_WATER' || outcome.status === 'FALL_VOID') return 0.65;
+    if (outcome.action === 'JUMP') return 0.48;
+    if (outcome.action === 'PICK_ITEM') return 0.4;
+    if (outcome.action === 'TURN_LEFT' || outcome.action === 'TURN_RIGHT') return 0.32;
+    return 0.38;
+  }
+
+  private runTween(
+    duration: number,
+    signal: AbortSignal,
+    onUpdate: (progress: number) => void,
+  ): Promise<void> {
+    this.cancelActive();
+
+    return new Promise<void>((resolve, reject) => {
+      const onAbort = () => {
+        if (this.activeTween) {
+          this.activeTween = null;
+        }
+        reject(createAbortError());
+      };
+
+      signal.addEventListener('abort', onAbort, { once: true });
+
+      this.activeTween = {
+        elapsed: 0,
+        duration: Math.max(0.05, duration),
+        onUpdate,
+        onComplete: () => {
+          signal.removeEventListener('abort', onAbort);
+          resolve();
+        },
+        onAbort: () => {
+          signal.removeEventListener('abort', onAbort);
+          reject(createAbortError());
+        },
+      };
+    });
+  }
+}
+
+export function normalizePoseYaw(pose: Pose3D): Pose3D {
+  const normalized = ((pose.yawDeg % 360) + 360) % 360;
+  return { ...pose, yawDeg: normalized };
+}
