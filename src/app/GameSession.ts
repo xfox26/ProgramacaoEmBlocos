@@ -8,6 +8,7 @@ import type {
   LevelResult,
   LoopIterationInfo,
   PythonProjection,
+  SimulationOutcome,
 } from '../types';
 import { Scene3DController } from '../world3d';
 
@@ -27,7 +28,10 @@ export interface GameSessionOptions {
   blocklyContainer: HTMLElement;
   sceneContainer: HTMLElement;
   initialLevel: LevelDefinition;
+  initialWorkspaceState?: Record<string, unknown>;
   onStateChange: (state: GameSessionState) => void;
+  onOutcome?: (outcome: SimulationOutcome) => void;
+  onBlockEdit?: (levelId: string, workspaceJson: Record<string, unknown>) => void;
 }
 
 /**
@@ -38,6 +42,11 @@ export class GameSession {
   private readonly blockly: BlocklyController;
   private readonly scene: Scene3DController;
   private readonly onStateChange: (state: GameSessionState) => void;
+  private readonly onOutcomeCallback?: (outcome: SimulationOutcome) => void;
+  private readonly onBlockEditCallback?: (
+    levelId: string,
+    workspaceJson: Record<string, unknown>,
+  ) => void;
 
   private simulation: WorldSimulation;
   private engine: ExecutionEngine;
@@ -47,6 +56,8 @@ export class GameSession {
 
   constructor(options: GameSessionOptions) {
     this.onStateChange = options.onStateChange;
+    this.onOutcomeCallback = options.onOutcome;
+    this.onBlockEditCallback = options.onBlockEdit;
 
     this.scene = new Scene3DController(options.sceneContainer);
     this.blockly = new BlocklyController(options.blocklyContainer, {
@@ -71,7 +82,7 @@ export class GameSession {
       errorMessage: null,
     };
 
-    this.loadLevel(options.initialLevel);
+    this.loadLevel(options.initialLevel, options.initialWorkspaceState);
   }
 
   public getState(): GameSessionState {
@@ -229,6 +240,9 @@ export class GameSession {
             loopInfo: event.loopInfo,
           });
         },
+        onOutcome: (outcome) => {
+          this.onOutcomeCallback?.(outcome);
+        },
         onComplete: (result) => {
           this.updateState({
             lastResult: result,
@@ -249,6 +263,8 @@ export class GameSession {
     if (this.state.status === 'COMPLETED' || this.state.status === 'FAILED') {
       this.engine.reset();
     }
+
+    this.onBlockEditCallback?.(this.state.level.id, this.blockly.getStateJson());
 
     this.updateState({
       blocksUsed: this.blockly.getConnectedBlockCount(),

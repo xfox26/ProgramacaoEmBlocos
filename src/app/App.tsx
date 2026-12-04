@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { MVP_LEVELS } from '../levels';
-import type { LevelDefinition, StarRating } from '../types';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { SoundManager } from '../audio';
+import { MVP_LEVELS, getLevelById } from '../levels';
+import { ProgressStore } from '../storage';
+import type { LevelDefinition, SimulationOutcome, StarRating } from '../types';
 import {
   FeedbackOverlay,
   LevelHeader,
@@ -11,16 +13,37 @@ import {
 } from '../ui';
 import { GameSession, type GameSessionState } from './GameSession';
 
-const INITIAL_LEVEL = MVP_LEVELS[0]!;
+function getProgressiveHint(level: LevelDefinition, attemptIndex: number): string {
+  const pool = [level.hint, ...(level.progressiveHints ?? [])];
+  return pool[attemptIndex % pool.length] ?? level.hint;
+}
 
 export function App() {
-  const [isMuted, setIsMuted] = useState(false);
+  const progressStore = useMemo(() => new ProgressStore(), []);
+  const initialProgress = useMemo(() => progressStore.load(), [progressStore]);
+  const initialLevel = useMemo(
+    () =>
+      (initialProgress.lastLevelId ? getLevelById(initialProgress.lastLevelId) : undefined) ??
+      MVP_LEVELS[0]!,
+    [initialProgress.lastLevelId],
+  );
+
+  const soundManager = useMemo(
+    () => new SoundManager(initialProgress.muted),
+    [initialProgress.muted],
+  );
+
+  const [isMuted, setIsMuted] = useState(initialProgress.muted);
   const [isPythonOpen, setIsPythonOpen] = useState(true);
   const [isLevelSelectOpen, setIsLevelSelectOpen] = useState(false);
   const [activeHint, setActiveHint] = useState<string | null>(null);
-  const [starsByLevel, setStarsByLevel] = useState<Record<string, StarRating>>({});
+  const [starsByLevel, setStarsByLevel] = useState<Record<string, StarRating>>(
+    initialProgress.starsByLevel,
+  );
+  const [hintStepByLevel, setHintStepByLevel] = useState<Record<string, number>>({});
+  const [failedCountByLevel, setFailedCountByLevel] = useState<Record<string, number>>({});
   const [sessionState, setSessionState] = useState<GameSessionState>({
-    level: INITIAL_LEVEL,
+    level: initialLevel,
     status: 'IDLE',
     speed: 'normal',
     blocksUsed: 0,
@@ -40,19 +63,56 @@ export function App() {
     const sceneEl = sceneContainerRef.current;
     if (!blocklyEl || !sceneEl) return;
 
+    const handleOutcomeSound = (outcome: SimulationOutcome) => {
+      if (outcome.status === 'BUMP_OBSTACLE' || outcome.status === 'NOTHING_TO_PICK') {
+        soundManager.playBump();
+      } else if (outcome.status === 'FALL_WATER' || outcome.status === 'FALL_VOID') {
+        soundManager.playSplash();
+      } else if (outcome.status === 'COLLECTED') {
+        soundManager.playCollect();
+      } else if (outcome.action === 'JUMP') {
+        soundManager.playJump();
+      } else {
+        soundManager.playStep();
+      }
+    };
+
+    const savedWorkspace = progressStore.getWorkspace(initialLevel.id);
+
     const session = new GameSession({
       blocklyContainer: blocklyEl,
       sceneContainer: sceneEl,
-      initialLevel: INITIAL_LEVEL,
+      initialLevel,
+      initialWorkspaceState: savedWorkspace,
+      onOutcome: handleOutcomeSound,
+      onBlockEdit: (levelId, workspaceJson) => {
+        soundManager.playSnap();
+        progressStore.saveWorkspace(levelId, workspaceJson);
+      },
       onStateChange: (nextState) => {
         setSessionState(nextState);
-        if (nextState.lastResult?.passed) {
-          const levelId = nextState.lastResult.levelId;
-          const earned = nextState.lastResult.stars;
-          setStarsByLevel((prev) => ({
-            ...prev,
-            [levelId]: Math.max(prev[levelId] ?? 0, earned) as StarRating,
-          }));
+        if (nextState.lastResult) {
+          if (nextState.lastResult.passed) {
+            soundManager.playVictory();
+            const updated = progressStore.saveStars(
+              nextState.lastResult.levelId,
+              nextState.lastResult.stars,
+            );
+            setStarsByLevel(updated.starsByLevel);
+            setFailedCountByLevel((prev) => ({
+              ...prev,
+              [nextState.lastResult!.levelId]: 0,
+            }));
+          } else {
+            const levelId = nextState.lastResult.levelId;
+            setFailedCountByLevel((prev) => {
+              const nextCount = (prev[levelId] ?? 0) + 1;
+              if (nextCount >= 2) {
+                setActiveHint(getProgressiveHint(nextState.level, nextCount - 2));
+              }
+              return { ...prev, [levelId]: nextCount };
+            });
+          }
         }
       },
     });
@@ -63,7 +123,7 @@ export function App() {
       session.dispose();
       sessionRef.current = null;
     };
-  }, []);
+  }, [initialLevel, progressStore, soundManager]);
 
   const handlePaneResize = useCallback(() => {
     sessionRef.current?.resize();
@@ -71,7 +131,25 @@ export function App() {
 
   const handleSelectLevel = (level: LevelDefinition) => {
     setActiveHint(null);
-    sessionRef.current?.loadLevel(level);
+    progressStore.saveLastLevelId(level.id);
+    const saved = progressStore.getWorkspace(level.id);
+    sessionRef.current?.loadLevel(level, saved);
+  };
+
+  const handleRequestHint = () => {
+    const level = sessionState.level;
+    const step = hintStepByLevel[level.id] ?? 0;
+    setActiveHint(getProgressiveHint(level, step));
+    setHintStepByLevel((prev) => ({ ...prev, [level.id]: step + 1 }));
+  };
+
+  const handleToggleMute = () => {
+    setIsMuted((prev) => {
+      const next = !prev;
+      soundManager.setMuted(next);
+      progressStore.saveMuted(next);
+      return next;
+    });
   };
 
   const currentIndex = MVP_LEVELS.findIndex((l) => l.id === sessionState.level.id);
@@ -79,6 +157,9 @@ export function App() {
     currentIndex >= 0 && currentIndex + 1 < MVP_LEVELS.length
       ? MVP_LEVELS[currentIndex + 1]!
       : null;
+
+  const autoHintAfterRetries =
+    (failedCountByLevel[sessionState.level.id] ?? 0) >= 2 ? activeHint : null;
 
   return (
     <>
@@ -92,7 +173,7 @@ export function App() {
             blocksUsed={sessionState.blocksUsed}
             idealBlockCount={sessionState.level.pedagogy.idealBlockCount}
             onOpenLevelSelect={() => setIsLevelSelectOpen(true)}
-            onRequestHint={() => setActiveHint(sessionState.level.hint)}
+            onRequestHint={handleRequestHint}
           />
         }
         toolbar={
@@ -115,7 +196,7 @@ export function App() {
               sessionRef.current?.reset();
             }}
             onSpeedChange={(nextSpeed) => sessionRef.current?.setSpeed(nextSpeed)}
-            onToggleMute={() => setIsMuted((prev) => !prev)}
+            onToggleMute={handleToggleMute}
             onTogglePython={() => setIsPythonOpen((prev) => !prev)}
           />
         }
@@ -146,7 +227,7 @@ export function App() {
             <FeedbackOverlay
               result={sessionState.lastResult}
               errorMessage={sessionState.errorMessage}
-              activeHint={activeHint}
+              activeHint={activeHint ?? autoHintAfterRetries}
               hasNextLevel={nextLevel !== null}
               onRetry={() => sessionRef.current?.reset()}
               onNextLevel={() => {
