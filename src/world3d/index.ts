@@ -1,4 +1,5 @@
 export { Scene3DController } from './Scene3DController';
+export { CharacterRig } from './CharacterRig';
 export {
   buildGridLevel3D,
   type BuiltGridLevel,
