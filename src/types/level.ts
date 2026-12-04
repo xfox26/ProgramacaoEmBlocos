@@ -1,0 +1,135 @@
+import type { BlockTypeId } from './actions';
+
+export type MovementMode = 'grid' | 'free360';
+
+export type LevelTheme = 'meadow' | 'park' | 'beach' | 'night';
+
+export type TileType = 'void' | 'water' | 'ground' | 'low_obstacle' | 'obstacle';
+
+export type TileVisual =
+  | 'grass'
+  | 'stone'
+  | 'wood'
+  | 'water'
+  | 'puddle'
+  | 'log'
+  | 'tree'
+  | 'rock'
+  | 'bush';
+
+export type CollectibleVisual = 'fish' | 'yarn' | 'star';
+
+export interface TileDefinition {
+  type: TileType;
+  height?: number;
+  visual?: TileVisual;
+  jumpable?: boolean;
+}
+
+export interface GridCoord {
+  x: number;
+  z: number;
+}
+
+export interface StartPose {
+  x: number;
+  z: number;
+  /**
+   * Orientação inicial em graus no sentido horário:
+   * 0 = Norte (-Z), 90 = Leste (+X), 180 = Sul (+Z), 270 = Oeste (-X).
+   */
+  yawDeg: number;
+}
+
+export interface CollectibleDefinition {
+  id: string;
+  x: number;
+  z: number;
+  visual: CollectibleVisual;
+}
+
+export interface LevelPedagogy {
+  concept: string;
+  allowedBlocks: BlockTypeId[];
+  idealBlockCount: number;
+  requireAllCollectibles: boolean;
+}
+
+export interface CameraConfig {
+  offset: [number, number, number];
+  lookAtOffset: [number, number, number];
+}
+
+export interface GridWorldDefinition {
+  tileSize: number;
+  elevationStep: number;
+  legend: Record<string, TileDefinition>;
+  map: string[];
+  start: StartPose;
+  goal: GridCoord;
+  collectibles: CollectibleDefinition[];
+}
+
+export interface Free360ObstacleDefinition {
+  id: string;
+  x: number;
+  z: number;
+  radius: number;
+  visual: TileVisual;
+}
+
+export interface Free360CollectibleDefinition {
+  id: string;
+  x: number;
+  y?: number;
+  z: number;
+  radius: number;
+  visual: CollectibleVisual;
+}
+
+export interface Free360GoalDefinition {
+  x: number;
+  y?: number;
+  z: number;
+  radius: number;
+}
+
+export interface Free360WorldDefinition {
+  bounds: {
+    width: number;
+    depth: number;
+  };
+  start: {
+    x: number;
+    y: number;
+    z: number;
+    yawDeg: number;
+  };
+  goal: Free360GoalDefinition;
+  obstacles: Free360ObstacleDefinition[];
+  collectibles: Free360CollectibleDefinition[];
+}
+
+interface BaseLevelDefinition {
+  id: string;
+  order: number;
+  title: string;
+  subtitle: string;
+  hint: string;
+  progressiveHints?: string[];
+  theme: LevelTheme;
+  pedagogy: LevelPedagogy;
+  camera: CameraConfig;
+}
+
+export interface GridLevelDefinition extends BaseLevelDefinition {
+  movementMode: 'grid';
+  world: GridWorldDefinition;
+}
+
+export interface Free360LevelDefinition extends BaseLevelDefinition {
+  movementMode: 'free360';
+  world: Free360WorldDefinition;
+}
+
+export type LevelDefinition = GridLevelDefinition | Free360LevelDefinition;

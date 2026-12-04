@@ -1,0 +1,36 @@
+:root {
+  /* Paleta acolhedora — Universo Gatinho Aventureiro */
+  --color-bg-cream: #fffaf2;
+  --color-surface: #ffffff;
+  --color-surface-soft: #f5efe4;
+  --color-border-warm: #e6dac8;
+
+  /* Cores temáticas */
+  --color-cat-orange: #f28c38;
+  --color-cat-orange-dark: #d9721f;
+  --color-meadow-green: #4fb477;
+  --color-meadow-green-dark: #388e5b;
+  --color-sky-blue: #4da6e8;
+  --color-star-gold: #f5b700;
+
+  /* Texto e contraste */
+  --color-text-main: #2c2a29;
+  --color-text-muted: #6c655d;
+
+  /* Painel de código Python */
+  --color-code-bg: #1e2430;
+  --color-code-surface: #272f3f;
+  --color-code-text: #eef2f7;
+  --color-code-highlight: rgba(245, 183, 0, 0.24);
+  --color-code-highlight-border: #f5b700;
+
+  /* Tipografia */
+  --font-ui: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Raios e sombras suaves */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-soft: 0 8px 24px rgba(44, 42, 41, 0.08);
+}
