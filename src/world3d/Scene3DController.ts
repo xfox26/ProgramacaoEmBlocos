@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import type { CameraConfig } from '../types';
+import type { CameraConfig, GridLevelDefinition } from '../types';
+import { type BuiltGridLevel, buildGridLevel3D } from './LevelBuilder3D';
 import {
   type CameraOrbitState,
   computeOrbitCameraPosition,
@@ -36,7 +37,9 @@ export class Scene3DController {
   private targetOrbitRad = 0;
   private rafId: number | null = null;
   private lastFrameTime = 0;
+  private elapsedSeconds = 0;
   private isDisposed = false;
+  private builtLevel: BuiltGridLevel | null = null;
 
   constructor(container: HTMLElement) {
     this.container = container;
@@ -72,9 +75,6 @@ export class Scene3DController {
     this.orbitState = createOrbitState([0, 0, 0]);
     this.applyCameraTransform();
 
-    // Cenário de pré-visualização da Etapa 2.1 (substituído pelo LevelBuilder3D na Etapa 2.2)
-    this.buildStagePreviewPedestal();
-
     this.resizeObserver = new ResizeObserver(() => {
       this.resize();
     });
@@ -90,6 +90,33 @@ export class Scene3DController {
 
   public getLevelRoot(): THREE.Group {
     return this.levelRoot;
+  }
+
+  /**
+   * Constrói e carrega uma fase em grade a partir do JSON (LevelDefinition).
+   */
+  public loadGridLevel(level: GridLevelDefinition): void {
+    if (this.isDisposed) return;
+    this.clearLevelRoot();
+    const built = buildGridLevel3D(level);
+    this.builtLevel = built;
+    this.levelRoot.add(built.root);
+    this.setCameraFocus(built.center, level.camera);
+  }
+
+  public setCollectibleVisible(id: string, visible: boolean): void {
+    const mesh = this.builtLevel?.collectibles.get(id);
+    if (mesh) {
+      mesh.visible = visible;
+    }
+  }
+
+  public resetCollectibles(visibleIds: string[]): void {
+    if (!this.builtLevel) return;
+    const allowed = new Set(visibleIds);
+    for (const [id, mesh] of this.builtLevel.collectibles.entries()) {
+      mesh.visible = allowed.has(id);
+    }
   }
 
   public setCameraFocus(center: [number, number, number], config?: CameraConfig): void {
@@ -118,6 +145,7 @@ export class Scene3DController {
   }
 
   public clearLevelRoot(): void {
+    this.builtLevel = null;
     while (this.levelRoot.children.length > 0) {
       const child = this.levelRoot.children[0];
       if (!child) break;
@@ -145,6 +173,7 @@ export class Scene3DController {
     }
 
     this.resizeObserver.disconnect();
+    this.builtLevel = null;
     disposeObjectTree(this.scene);
     this.renderer.dispose();
 
@@ -192,6 +221,7 @@ export class Scene3DController {
       if (this.isDisposed) return;
       const dt = Math.min(0.05, (now - this.lastFrameTime) / 1000);
       this.lastFrameTime = now;
+      this.elapsedSeconds += dt;
 
       const diff = this.targetOrbitRad - this.currentOrbitRad;
       if (Math.abs(diff) > 0.001) {
@@ -203,33 +233,25 @@ export class Scene3DController {
         this.applyCameraTransform();
       }
 
+      if (this.builtLevel) {
+        for (const item of this.builtLevel.collectibles.values()) {
+          if (!item.visible) continue;
+          const baseY = typeof item.userData.baseY === 'number' ? item.userData.baseY : 0.34;
+          item.position.y = baseY + Math.sin(this.elapsedSeconds * 2.6) * 0.06;
+          item.rotation.y += dt * 1.6;
+        }
+
+        const beacon = this.builtLevel.goalBeacon;
+        const beaconBaseY =
+          typeof beacon.userData.baseY === 'number' ? beacon.userData.baseY : 0.55;
+        beacon.position.y = beaconBaseY + Math.sin(this.elapsedSeconds * 3.1) * 0.07;
+        beacon.rotation.y += dt * 1.4;
+      }
+
       this.renderer.render(this.scene, this.camera);
       this.rafId = requestAnimationFrame(tick);
     };
 
     this.rafId = requestAnimationFrame(tick);
-  }
-
-  private buildStagePreviewPedestal(): void {
-    const tileGeom = new THREE.BoxGeometry(0.94, 0.4, 0.94);
-    const lightGrass = new THREE.MeshStandardMaterial({ color: '#7ad47a', roughness: 0.75 });
-    const darkGrass = new THREE.MeshStandardMaterial({ color: '#65c165', roughness: 0.75 });
-
-    for (let x = -2; x <= 2; x++) {
-      for (let z = -2; z <= 2; z++) {
-        const isEven = (x + z) % 2 === 0;
-        const tile = new THREE.Mesh(tileGeom, isEven ? lightGrass : darkGrass);
-        tile.position.set(x, -0.2, z);
-        tile.receiveShadow = true;
-        this.levelRoot.add(tile);
-      }
-    }
-
-    const markerGeom = new THREE.ConeGeometry(0.28, 0.55, 6);
-    const markerMat = new THREE.MeshStandardMaterial({ color: '#f28c38', roughness: 0.5 });
-    const marker = new THREE.Mesh(markerGeom, markerMat);
-    marker.position.set(0, 0.3, 0);
-    marker.castShadow = true;
-    this.levelRoot.add(marker);
   }
 }
