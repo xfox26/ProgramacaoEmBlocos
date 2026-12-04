@@ -7,6 +7,7 @@ import type {
   PythonProjection,
 } from '../types';
 import { LevelHeader, PythonPanel, SplitLayout, Toolbar } from '../ui';
+import { Scene3DController } from '../world3d';
 
 const EMPTY_PROJECTION: PythonProjection = {
   lines: [],
@@ -25,6 +26,8 @@ export function App() {
 
   const blocklyContainerRef = useRef<HTMLDivElement | null>(null);
   const blocklyControllerRef = useRef<BlocklyController | null>(null);
+  const sceneContainerRef = useRef<HTMLDivElement | null>(null);
+  const sceneControllerRef = useRef<Scene3DController | null>(null);
 
   useEffect(() => {
     const container = blocklyContainerRef.current;
@@ -49,8 +52,22 @@ export function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const container = sceneContainerRef.current;
+    if (!container) return;
+
+    const sceneController = new Scene3DController(container);
+    sceneControllerRef.current = sceneController;
+
+    return () => {
+      sceneController.dispose();
+      sceneControllerRef.current = null;
+    };
+  }, []);
+
   const handlePaneResize = useCallback(() => {
     blocklyControllerRef.current?.resize();
+    sceneControllerRef.current?.resize();
   }, []);
 
   const handleRunPreview = () => {
@@ -112,13 +129,27 @@ export function App() {
       }
       leftPane={<div ref={blocklyContainerRef} className="blockly-host" />}
       rightPane={
-        <div className="pane-placeholder">
-          <div className="pane-placeholder-card">
-            <h2 className="pane-placeholder-title">Mundo 3D do Gatinho (Etapa 2)</h2>
-            <p className="pane-placeholder-text">
-              O cenário Three.js com grade, peixinhos e o Gatinho Aventureiro será renderizado
-              nesta área.
-            </p>
+        <div className="scene3d-wrapper">
+          <div ref={sceneContainerRef} className="scene3d-host" />
+          <div className="scene3d-camera-controls" aria-label="Controles de câmera 3D">
+            <button
+              id="btn-cam-left"
+              type="button"
+              className="scene3d-cam-btn"
+              onClick={() => sceneControllerRef.current?.rotateCameraLeft()}
+              title="Girar câmera 90° para a esquerda"
+            >
+              ↺ 90°
+            </button>
+            <button
+              id="btn-cam-right"
+              type="button"
+              className="scene3d-cam-btn"
+              onClick={() => sceneControllerRef.current?.rotateCameraRight()}
+              title="Girar câmera 90° para a direita"
+            >
+              ↻ 90°
+            </button>
           </div>
         </div>
       }
