@@ -10,7 +10,13 @@ describe('groupLevelsByBlock (Etapa 5.1)', () => {
     const groupB = groups.find((g) => g.meta.id === 'B');
     const groupC = groups.find((g) => g.meta.id === 'C');
 
-    expect(groupA?.levels.map((l) => l.missionCode)).toEqual(['A.1', 'A.2', 'A.4']);
+    expect(groupA?.levels.map((l) => l.missionCode)).toEqual([
+      'A.1',
+      'A.2',
+      'A.3',
+      'A.4',
+      'A.5',
+    ]);
     expect(groupB?.levels.map((l) => l.missionCode)).toEqual(['B.1', 'B.2']);
     expect(groupC?.levels).toEqual([]);
   });

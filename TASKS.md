@@ -1,7 +1,7 @@
 # Checklist de Tarefas — Gatinho Aventureiro 3D
 
 > **Status do MVP (Etapas 0 a 4):** **Concluído e verificado!**
-> **Próxima tarefa imediata (Etapa 5.2):** Criar missões `A.3` (curvas complexas) e `A.5` (pulos complexos) e validar todo o Bloco A (5 missões) no Vitest.
+> **Próxima tarefa imediata (Etapa 6.1):** Implementar `soltar` (`drop_item()`), `dropZones` coloridas e capacidade de 1 item na mochila em `GridMovementStrategy`.
 > **Catálogo completo de missões:** [docs/MISSIONS.md](docs/MISSIONS.md).
 
 ---
@@ -47,7 +47,7 @@
 
 ## Etapa 5 — Bloco A Completo + Agrupamento de Missões
 - [x] **5.1** Adicionar `blockGroup` / `missionCode` ao esquema de fases e agrupar o `LevelSelectModal` por blocos (A–F, 360°, Hardcore).
-- [ ] **5.2** Criar missões `A.3` (curvas complexas) e `A.5` (pulos complexos) e validar todo o Bloco A (5 missões) no Vitest.
+- [x] **5.2** Criar missões `A.3` (curvas complexas) e `A.5` (pulos complexos) e validar todo o Bloco A (5 missões) no Vitest.
 
 ## Etapa 6 — Bloco B Completo (Loops, Mochila 1 Item e Depósito por Cor)
 - [ ] **6.1** Implementar `soltar` (`drop_item()`), `dropZones` coloridas e capacidade de 1 item na mochila em `GridMovementStrategy`.

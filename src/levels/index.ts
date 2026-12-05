@@ -1,7 +1,9 @@
 import type { GridLevelDefinition, LevelDefinition } from '../types';
 import level01 from './level-01.json';
 import level02 from './level-02.json';
+import levelA3 from './level-a3.json';
 import level03 from './level-03.json';
+import levelA5 from './level-a5.json';
 import level04 from './level-04.json';
 import level05 from './level-05.json';
 
@@ -64,7 +66,9 @@ export function validateGridLevel(level: GridLevelDefinition): void {
 const rawLevels: GridLevelDefinition[] = [
   level01 as unknown as GridLevelDefinition,
   level02 as unknown as GridLevelDefinition,
+  levelA3 as unknown as GridLevelDefinition,
   level03 as unknown as GridLevelDefinition,
+  levelA5 as unknown as GridLevelDefinition,
   level04 as unknown as GridLevelDefinition,
   level05 as unknown as GridLevelDefinition,
 ];
