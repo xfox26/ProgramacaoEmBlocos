@@ -148,6 +148,10 @@ export class ExecutionEngine {
     const api: RuntimeApi = {
       loopTick: async (blockId: string, current: number, total?: number) => {
         assertActive();
+        stepCount += 1;
+        if (stepCount > this.maxSteps) {
+          throw new InfiniteLoopError();
+        }
         currentLoopInfo = { blockId, current, total };
         this.callbacks.onHighlight?.({
           blockId,

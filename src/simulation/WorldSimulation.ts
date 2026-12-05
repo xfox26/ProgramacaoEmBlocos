@@ -15,7 +15,7 @@ function createStrategy(level: LevelDefinition): MovementStrategy {
     return new GridMovementStrategy(level);
   }
   throw new Error(
-    `Modo de movimentação "${level.movementMode}" será implementado na Etapa 5 (Pós-MVP).`,
+    `Modo de movimentação "${level.movementMode}" será implementado na Etapa 11 (Grupo 2 — 360°).`,
   );
 }
 

@@ -133,6 +133,11 @@
   font-style: italic;
 }
 
+.tok_operator {
+  color: #f783ac;
+  font-weight: 600;
+}
+
 .tok_punctuation {
   color: #c7d1e0;
 }

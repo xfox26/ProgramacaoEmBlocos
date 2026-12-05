@@ -37,4 +37,10 @@ describe('tokenizePythonLine', () => {
       { type: 'comment', value: '# comentário' },
     ]);
   });
+
+  it('classifica operadores aritméticos e de atribuição (=, +, -, *) como operator', () => {
+    const tokens = tokenizePythonLine('passos = n * 3 + 1 - 2');
+    const ops = tokens.filter((t) => t.type === 'operator').map((t) => t.value);
+    expect(ops).toEqual(['=', '*', '+', '-']);
+  });
 });

@@ -23,6 +23,29 @@ export const PARAM_NAME_OPTIONS: Array<[string, string]> = [
   ['volta', 'volta'],
 ];
 
+export const FUNCTION2_NAME_OPTIONS: Array<[string, string]> = [
+  ['entregar', 'entregar'],
+  ['atravessar', 'atravessar'],
+  ['calcular', 'calcular'],
+  ['minha_funcao', 'minha_funcao'],
+];
+
+export const PARAM1_TWO_ARG_OPTIONS: Array<[string, string]> = [
+  ['ida', 'ida'],
+  ['volta', 'volta'],
+  ['largura', 'largura'],
+  ['passos', 'passos'],
+  ['n', 'n'],
+];
+
+export const PARAM2_TWO_ARG_OPTIONS: Array<[string, string]> = [
+  ['volta', 'volta'],
+  ['ida', 'ida'],
+  ['largura', 'largura'],
+  ['passos', 'passos'],
+  ['n', 'n'],
+];
+
 /**
  * Blocos simplificados de Variáveis, Expressões Numéricas e Funções com Argumentos/Retorno
  * para crianças de 8 anos (ADR-012 / Etapa 10.1).
@@ -192,17 +215,17 @@ export const variableFunctionBlockDefinitions = [
       {
         type: 'field_dropdown',
         name: 'NAME',
-        options: FUNCTION_NAME_OPTIONS,
+        options: FUNCTION2_NAME_OPTIONS,
       },
       {
         type: 'field_dropdown',
         name: 'PARAM1',
-        options: PARAM_NAME_OPTIONS,
+        options: PARAM1_TWO_ARG_OPTIONS,
       },
       {
         type: 'field_dropdown',
         name: 'PARAM2',
-        options: PARAM_NAME_OPTIONS,
+        options: PARAM2_TWO_ARG_OPTIONS,
       },
     ],
     message1: '%1',
@@ -245,7 +268,7 @@ export const variableFunctionBlockDefinitions = [
       {
         type: 'field_dropdown',
         name: 'NAME',
-        options: FUNCTION_NAME_OPTIONS,
+        options: FUNCTION2_NAME_OPTIONS,
       },
       {
         type: 'input_value',

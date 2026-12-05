@@ -36,37 +36,61 @@ Este roteiro organiza o projeto em **3 grandes frentes**:
 
 # Parte 3 — Etapas Técnicas de Implementação (Etapas 5 a 12)
 
-## Etapa 5 — Bloco A Completo + Agrupamento de Missões na UI
-- **5.1 Agrupamento por Blocos (`blockGroup`):** Adicionar campo `blockGroup` (`'A' | 'B' | ...`) e `missionCode` (`'A.1'`, `'B.4'`...) em `LevelDefinition`; atualizar `LevelSelectModal` para exibir abas/seções por Bloco (A, B, C, D, E, F, 360°, Hardcore).
-- **5.2 Novas Fases do Bloco A:** Criar `A.3` (curvas mais complexas) e `A.5` (pulos múltiplos + degraus), reordenando `level-01`..`level-03` para `A.1`, `A.2`, `A.4` sem quebrar progresso salvo.
-- **Critério de Pronto:** Bloco A com 5 missões jogáveis e 100% testadas no Vitest atingindo 3★.
+## Etapa 5 — Bloco A Completo + Agrupamento de Missões na UI ✅
+- **5.1 Agrupamento por Blocos (`blockGroup`):** Campo `blockGroup` (`'A' | 'B' | ...`) e `missionCode` (`'A.1'`, `'B.4'`...) em `LevelDefinition`; `LevelSelectModal` agrupado por Bloco (A–G).
+- **5.2 Novas Fases do Bloco A:** `A.3` (curvas complexas) e `A.5` (pulos múltiplos + degraus), totalizando 5 missões testadas no Vitest atingindo 3★.
 
-## Etapa 6 — Bloco B Completo (Mochila 1 Item, Depósito por Cor e Loops Aninhados)
-- **6.1 Simulação de Inventário (`GridMovementStrategy`):** Suportar `dropZones` coloridas (azul/amarelo/etc.), capacidade máxima de 1 item na mochila nas fases com depósito, novo comando `soltar` (`DROP_ITEM` -> `drop_item()`) e validação de entrega no local correto.
-- **6.2 Visual 3D de Mochila e Cestos (`CharacterRig` + `LevelBuilder3D`):** Exibir o novelo carregado sobre a mochila do gatinho e construir cestos/caminhas coloridas de depósito no cenário 3D.
-- **6.3 Novas Fases do Bloco B:** Criar `B.3` (loop + pulo + item), `B.4` (pegar/soltar por cor sem loop), `B.5` (pegar/soltar + loop), `B.6` (loop aninhado) e `B.7` (loop aninhado + entrega por cor), mantendo `A Ponte Comprida` como `B.1` e `Volta na Praça` como `B.2`.
-- **Critério de Pronto:** Todas as 7 missões do Bloco B validadas no Vitest (3★) e visualizadas em 3D.
+## Etapa 6 — Bloco B Completo (Mochila 1 Item, Depósito por Cor e Loops Aninhados) ✅
+- **6.1 Simulação de Inventário (`GridMovementStrategy`):** `dropZones` coloridas, mochila de 1 item e comando `soltar` (`DROP_ITEM` -> `drop_item()`).
+- **6.2 Visual 3D de Mochila e Cestos (`CharacterRig` + `LevelBuilder3D`):** Novelo carregado na mochila e cestos coloridos no cenário 3D.
+- **6.3 Novas Fases do Bloco B:** `B.3` a `B.7` concluídas e testadas (7 missões totais no Bloco B).
 
-## Etapa 7 — Bloco C (Furtividade, Grama Alta, Cães por Turno, Miar e Caixas/Botão)
-- **7.1 Motor de Turnos e Entidades (`GridMovementStrategy` + `ExecutionEngine`):**
-  - Adicionar `tall_grass` (permite atravessar e esconder), `guardDogs` com padrão determinístico por turno + detecção por cone/linha de visão (bloqueada por obstáculos e caixas), `movableBoxes` (`empurrar`/`puxar`), `pressurePlates` e `gates`.
-  - Novos comandos: `esconder` (`HIDE` -> `hide()`), `esperar` (`WAIT` -> `wait()`), `miar` (`MEOW` -> `meow()`), `empurrar` (`PUSH` -> `push()`), `puxar` (`PULL` -> `pull()`).
-- **7.2 Visuais e Animações 3D (`world3d/`):**
-  - Modelar cão de guarda *low-poly* com cone luminoso de visão no piso, grama alta balançando, caixa de papelão deslizante, botão de pressão e portão/ponte animada.
-  - Animar o gatinho abaixando na grama alta, miando com onda sonora, empurrando/puxando a caixa e cão reagindo ao miado ou detecção.
-- **7.3 As 7 Missões do Bloco C:** Criar `C.1` a `C.7` com testes automatizados no Vitest (incluindo testes negativos provando que ser visto pelo cão falha quando não está escondido/bloqueado).
+## Etapa 7 — Bloco C (Furtividade, Grama Alta, Cães por Turno, Miar e Caixas/Botão) ✅
+- **7.1 Motor de Turnos e Entidades:** `tall_grass`, `guardDogs` determinísticos, `movableBoxes` (`empurrar`/`puxar`), `pressurePlates`, `gates`, `esconder`, `esperar` e `miar`.
+- **7.2 Visuais e Animações 3D:** Cão de guarda com cone de visão, grama alta, caixa deslizante, botão de pressão e portão/ponte.
+- **7.3 As 7 Missões do Bloco C:** `C.1` a `C.7` validadas no Vitest.
 
-## Etapa 8 — Bloco D (Rotinas / Funções Simplificadas)
-- **8.1 Blocos Simplificados de Rotina (`src/blockly/`):** Criar bloco `definir rotina [nome]` (chapéu secundário com dropdown/texto amigável) e bloco `chamar [nome]`, gerando `async function __fn_nome()` no JS e `def nome():` no Python (com mapeamento de linhas para o bloco chamado e definição!).
-- **8.2 As 5 Missões do Bloco D:** Criar `D.1` a `D.5` com contagem de blocos justa incentivando o reuso das rotinas para ganhar 3★ e testes Vitest.
+## Etapa 8 — Bloco D (Rotinas / Funções Simplificadas) ✅
+- **8.1 Blocos Simplificados de Rotina:** `definir rotina [nome]` e `chamar [nome]` (`def nome():`).
+- **8.2 As 5 Missões do Bloco D:** `D.1` a `D.5` validadas no Vitest.
 
-## Etapa 9 — Bloco E (Sensores e Condicionais)
-- **9.1 Blocos e Sensores (`src/blockly/` + `GridMovementStrategy`):** Criar blocos `se ... faça`, `se ... faça ... senão`, `repita até chegar na caminha` (`while not at_goal():`) e sensores `path_clear()`, `has_item_here()`, `dog_watching()`.
-- **9.2 As 4 Missões do Bloco E:** Criar `E.1` a `E.4` com validação no Vitest.
+## Etapa 9 — Bloco E (Sensores e Condicionais) ✅
+- **9.1 Blocos e Sensores:** `se`, `se/senão`, `repita até chegar na caminha` (`while not at_goal():`) e sensores `path_clear()`, `has_item_here()`, `dog_watching()`.
+- **9.2 As 4 Missões do Bloco E:** `E.1` a `E.4` validadas no Vitest.
 
-## Etapa 10 — Bloco F (Variáveis e Funções com Argumentos e Retorno)
-- **10.1 Variáveis e Funções Parametrizadas (`src/blockly/`):** Blocos simplificados para `definir [var] = [valor]`, `somar [n] em [var]`, `definir função [nome]([arg])`, `retornar [expr]` e uso de variáveis no `repita [var] vezes`, gerando Python real legível.
-- **10.2 As 5 Missões do Bloco F:** Criar `F.1` a `F.5` (contador, espiral crescente, pontes sob medida, correio parametrizado e função com retorno) com testes Vitest.
+## Etapa 10 — Bloco F (Variáveis e Funções com Argumentos e Retorno) ✅
+- **10.1 Variáveis e Funções Parametrizadas:** `definir`, `mudar`, `ler`, `soma_num`, `repita_expr`, `definir função` (1 e 2 args), `chamar` e `retornar`.
+- **10.2 As 5 Missões do Bloco F:** `F.1` a `F.5` validadas no Vitest.
+
+---
+
+## Etapa 10.5 — Revisão Geral, Estabilização, Layout, Pedagogia e Polimento 3D 🔜 *(Próximo Marco)*
+> **Diagnóstico completo:** consulte [docs/REVISAO_GERAL.md](REVISAO_GERAL.md) para a lista detalhada de itens `C-01..C-12`, `L-01..L-08`, ajustes pedagógicos e `V-01..V-08`.
+
+- **10.5.1 Estabilização de Código, Motor e Simulação (`C-01`–`C-12`) ✅:**
+  - Travar toolbox/flyout durante `RUNNING`/`STEP_PAUSED` (ADR-003); adicionar guarda `MAX_STEPS` em `chamar_funcao_ret` e `loopTick`.
+  - Corrigir re-disparo de `lastResult` em `App.tsx` (callback dedicado `onComplete` e remoção de `setState` dentro de updater).
+  - Corrigir defaults duplicados em `definir_funcao_2`, descarte de geometria compartilhada e `orbitCenter` em `ParticleEffects`, alerta individual por cão + frustum dinâmico de sombra + snapshot inicial unificado em `Scene3DController`.
+  - Alinhar validações de altura/cão em `handleJump`/`handlePull`, `requireAllCollectibles` com `dropZones` e contagem de `distractTurns` em `GridMovementStrategy`.
+  - Melhorar geração Python (variáveis `i, j, k` em loops aninhados, normalização NFD + palavras reservadas em `sanitizeRoutineName`, operadores no `pythonTokenizer`) e configurar code-splitting no Vite.
+- **10.5.2 Layout Desktop, Responsivo (Tablet/Mobile) e Toolbox Categorizada (`L-01`–`L-08`):**
+  - Migrar fases com muitos blocos/blocos largos para **toolbox categorizada recolhível + shadow blocks** (eliminando o estouro de 500px do flyout em `F.4` e `D.5`, ADR-015).
+  - Remover truncamento prematuro do subtítulo (`LevelHeader`), compactar `topBar`, implementar **abas móveis (`Blocos` / `3D` / `Python`) com auto-switch ao executar** abaixo de `900px` e ajuste automático da câmera 3D por `aspect` (ADR-016).
+  - Polir `LevelSelectModal` (7 abas sem quebra órfã, progresso de estrelas por bloco/total, scroll interno), adicionar divisor vertical no `PythonPanel` e HUD leve no palco 3D (`StageHud` + botão Limpar Blocos + atalhos de teclado).
+- **10.5.3 Refinamento Pedagógico e Curricular dos Blocos A–F:**
+  - Adicionar `progressiveHints` (3 níveis) em todas as 16 fases dos Blocos C, D e E.
+  - Suavizar picos lineares em `C.6` (24→~14–16 blocos), `D.5` (27→~18–20 blocos) e `F.4` (23→~16–18 blocos); alinhar título/mapa de `B.6` e padronizar `pedagogy.concept`.
+  - Redesenhar `F.1`, `F.3` e `F.5` para que soluções sem variável/função/`return` não atinjam 3★ (ou suportar `requiredBlocks` pedagógicos).
+  - Expandir **Bloco E** de 4 para **6 missões** (ordenando `se` antes de `se/senão`, adicionando `E.5` multi-sensor e `E.6` com operador lógico `não` / decisão composta) e avaliar síntese final `F.6` integrando variáveis + sensores.
+- **10.5.4 Polimento de Assets 3D, Clareza Visual e Performance (`V-01`–`V-08`):**
+  - Presets de céu, fog e iluminação por tema (incluindo `night` legível com céu índigo/estrelas e `beach` vibrante, ADR-017).
+  - Eliminar frestas verticais entre blocos de terreno e água; destacar degraus elevados com faixa/borda clara.
+  - Diferenciar silhueta de **cestos de entrega** (quadrados trançados) vs. **caminha objetivo** (redonda com travesseiro/orelhinhas e estrela dourada).
+  - Refinar cone de visão dos cães (borda luminosa visível sobre grama alta, cor lilás para distração por miado e mini-indicador de próximo turno), detectar eixo da ponte automaticamente e ligar visualmente `pressurePlate` ↔ `gate`.
+  - Adicionar bigodinhos e contraste na seta guia do gatinho, ondas sonoras concêntricas no `miar()`, poeirinha de pouso/arraste e cache/reuso de geometrias e materiais reduzindo draw calls.
+- **Critério de Pronto:** Zero bugs P0/P1 abertos, layout validado no navegador em `1280×800`, `820×700` e `390×844` (incluindo `F.4` e `C.2`), todas as missões A–F com 3 dicas progressivas e 100% testadas no Vitest (incluindo testes anti-"cheese").
+
+---
 
 ## Etapa 11 — Grupo 2: Missões 360° em Graus + Câmera em 3ª Pessoa
 - **11.1 `Free360MovementStrategy` e `ThirdPersonFollowCamera`:** Movimentação contínua `(x, y, z, yawDeg)`, colisão círculo/AABB, câmera em 3ª pessoa seguindo atrás do gatinho (com botão de espiar de cima) e rastro luminoso no chão (`drawTrail`).

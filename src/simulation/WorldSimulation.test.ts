@@ -380,4 +380,85 @@ describe('WorldSimulation & GridMovementStrategy (Etapa 3.1)', () => {
     sim.applyAction({ type: 'TURN_LEFT', blockId: 'tl' }); // olha Norte para (4,0)=T
     expect(sim.checkSensor('PATH_CLEAR')).toBe(false);
   });
+
+  it('reporta apenas o cão que avistou o gatinho em spottedDogIds e bloqueia pulo em cão ou queda alta (Etapa 10.5.1)', () => {
+    const level = createTestLevel();
+    level.world.legend['H2'] = { type: 'ground', height: 2, visual: 'grass' };
+    level.world.map = ['WWWWWWW', 'WGGGGGW', 'WGGGGGW', 'WWWWWWW'];
+    level.world.start = { x: 1, z: 1, yawDeg: 90 };
+    level.world.goal = { x: 5, z: 1 };
+    level.world.collectibles = [];
+    level.world.guardDogs = [
+      { id: 'dog-far', visionRange: 1, path: [{ x: 5, z: 2, yawDeg: 180 }] },
+      { id: 'dog-spotter', visionRange: 2, path: [{ x: 2, z: 2, yawDeg: 0 }] },
+    ];
+
+    const sim = new WorldSimulation(level);
+    const spotted = sim.applyAction({ type: 'MOVE_FORWARD', blockId: 'm1' }); // entra em (2,1), visto por dog-spotter
+    expect(spotted.status).toBe('SPOTTED_BY_DOG');
+    expect(spotted.spottedDogIds).toEqual(['dog-spotter']);
+
+    // Bloqueia pulo diretamente sobre um cão em +1
+    const jumpDogLevel = createTestLevel();
+    jumpDogLevel.world.map = ['WWWWW', 'WGGGW', 'WWWWW'];
+    jumpDogLevel.world.start = { x: 1, z: 1, yawDeg: 90 };
+    jumpDogLevel.world.goal = { x: 3, z: 1 };
+    jumpDogLevel.world.collectibles = [];
+    jumpDogLevel.world.guardDogs = [
+      { id: 'dog-block', visionRange: 1, path: [{ x: 2, z: 1, yawDeg: 180 }] },
+    ];
+    const simDog = new WorldSimulation(jumpDogLevel);
+    const jumpDog = simDog.applyAction({ type: 'JUMP', blockId: 'j1' });
+    expect(jumpDog.status).toBe('SPOTTED_BY_DOG');
+    expect(jumpDog.fatal).toBe(true);
+    expect(jumpDog.spottedDogIds).toEqual(['dog-block']);
+
+    // Bloqueia pulo para baixo de altura >= 2 e puxar caixa em outro nível
+    const heightLevel = createTestLevel();
+    heightLevel.world.legend['U'] = { type: 'ground', height: 2, visual: 'grass' };
+    heightLevel.world.map = ['WWWWW', 'WGUGW', 'WWWWW'];
+    heightLevel.world.start = { x: 2, z: 1, yawDeg: 90 };
+    heightLevel.world.goal = { x: 3, z: 1 };
+    heightLevel.world.collectibles = [];
+    const simCliff = new WorldSimulation(heightLevel);
+    const cliffJump = simCliff.applyAction({ type: 'JUMP', blockId: 'jc' });
+    expect(cliffJump.status).toBe('BUMP_OBSTACLE');
+    expect(cliffJump.fatal).toBe(true);
+
+    const pullLevel = createTestLevel();
+    pullLevel.world.map = ['WWWWWW', 'WGGHGW', 'WWWWWW'];
+    pullLevel.world.start = { x: 2, z: 1, yawDeg: 90 };
+    pullLevel.world.goal = { x: 4, z: 1 };
+    pullLevel.world.collectibles = [];
+    pullLevel.world.movableBoxes = [{ id: 'box-high', x: 3, z: 1 }];
+    const simPull = new WorldSimulation(pullLevel);
+    const pullHigh = simPull.applyAction({ type: 'PULL', blockId: 'pl' });
+    expect(pullHigh.status).toBe('BUMP_OBSTACLE');
+    expect(pullHigh.fatal).toBe(true);
+    expect(pullHigh.messagePtBr).toContain('outro nível');
+  });
+
+  it('exige coletáveis extras mesmo em fases que possuem dropZones (Etapa 10.5.1)', () => {
+    const level = createTestLevel();
+    level.world.map = ['WWWWWW', 'WGGGGW', 'WWWWWW'];
+    level.world.start = { x: 1, z: 1, yawDeg: 90 };
+    level.world.goal = { x: 4, z: 1 };
+    level.pedagogy.requireAllCollectibles = true;
+    level.world.collectibles = [
+      { id: 'yarn-1', x: 2, z: 1, visual: 'yarn', color: 'blue' },
+      { id: 'bonus-fish', x: 4, z: 1, visual: 'fish' },
+    ];
+    level.world.dropZones = [{ id: 'zone-1', x: 3, z: 1, acceptedColor: 'blue', visual: 'basket' }];
+
+    const sim = new WorldSimulation(level);
+    sim.applyAction({ type: 'MOVE_FORWARD', blockId: 'm1' });
+    sim.applyAction({ type: 'PICK_ITEM', blockId: 'p1' });
+    sim.applyAction({ type: 'MOVE_FORWARD', blockId: 'm2' });
+    sim.applyAction({ type: 'DROP_ITEM', blockId: 'd1' });
+    sim.applyAction({ type: 'MOVE_FORWARD', blockId: 'm3' }); // chegou em (4,1) sem pegar bonus-fish
+
+    expect(sim.isGoalReached().reached).toBe(false);
+    sim.applyAction({ type: 'PICK_ITEM', blockId: 'p2' });
+    expect(sim.isGoalReached().reached).toBe(false); // ainda carregando na mochila
+  });
 });

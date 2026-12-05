@@ -19,15 +19,60 @@ export function sanitizeRepeatCount(rawValue: unknown, max = 99): number {
   return Math.max(0, Math.min(max, Math.trunc(numeric)));
 }
 
+const PYTHON_RESERVED_WORDS = new Set([
+  'False',
+  'None',
+  'True',
+  'and',
+  'as',
+  'assert',
+  'async',
+  'await',
+  'break',
+  'class',
+  'continue',
+  'def',
+  'del',
+  'elif',
+  'else',
+  'except',
+  'finally',
+  'for',
+  'from',
+  'global',
+  'if',
+  'import',
+  'in',
+  'is',
+  'lambda',
+  'nonlocal',
+  'not',
+  'or',
+  'pass',
+  'raise',
+  'return',
+  'try',
+  'while',
+  'with',
+  'yield',
+]);
+
 /**
- * Sanitiza nomes de rotinas/funções para identificadores Python e JS seguros.
+ * Sanitiza nomes de rotinas/funções/variáveis para identificadores Python e JS seguros,
+ * normalizando acentos PT-BR e evitando colisão com palavras reservadas do Python.
  */
 export function sanitizeRoutineName(rawValue: unknown): string {
   const cleaned = String(rawValue ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .trim()
-    .replace(/[^a-zA-Z0-9_]/g, '_');
+    .replace(/[^a-zA-Z0-9_]/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^_+|_+$/g, '');
+
   if (cleaned.length === 0) return 'minha_rotina';
-  return /^[a-zA-Z_]/.test(cleaned) ? cleaned : `rotina_${cleaned}`;
+  const validStart = /^[a-zA-Z_]/.test(cleaned) ? cleaned : `rotina_${cleaned}`;
+  return PYTHON_RESERVED_WORDS.has(validStart) ? `rotina_${validStart}` : validStart;
 }
 
 /**

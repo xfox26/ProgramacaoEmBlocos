@@ -6,6 +6,7 @@ import {
   generatePythonFromWorkspace,
   parseInstrumentedPython,
   sanitizeRepeatCount,
+  sanitizeRoutineName,
 } from './index';
 
 describe('pythonMapper e sanitização', () => {
@@ -47,6 +48,14 @@ describe('pythonMapper e sanitização', () => {
     expect(sanitizeRepeatCount(-4, 20)).toBe(0);
     expect(sanitizeRepeatCount(999, 20)).toBe(20);
     expect(sanitizeRepeatCount('alert(1)', 20)).toBe(1);
+  });
+  it('sanitiza nomes com acentos PT-BR e palavras reservadas do Python (Etapa 10.5.1)', () => {
+    expect(sanitizeRoutineName('pular_poça')).toBe('pular_poca');
+    expect(sanitizeRoutineName('Ação Rápida!')).toBe('Acao_Rapida');
+    expect(sanitizeRoutineName('for')).toBe('rotina_for');
+    expect(sanitizeRoutineName('return')).toBe('rotina_return');
+    expect(sanitizeRoutineName('123teste')).toBe('rotina_123teste');
+    expect(sanitizeRoutineName('   ')).toBe('minha_rotina');
   });
 });
 
@@ -105,7 +114,7 @@ describe('Geradores Python e JS a partir de workspace headless', () => {
     }
   });
 
-  it('suporta laços aninhados sem colisão de variáveis no JS e com indentação Python correta', () => {
+  it('suporta laços aninhados sem colisão de variáveis no JS e com i/j distintos no Python', () => {
     registerMvpBlocks();
     const workspace = new Blockly.Workspace();
 
@@ -124,7 +133,7 @@ describe('Geradores Python e JS a partir de workspace headless', () => {
       const projection = generatePythonFromWorkspace(workspace);
       expect(projection.lines.map((l) => l.code)).toEqual([
         'for i in range(2):',
-        '    for i in range(4):',
+        '    for j in range(4):',
         '        move_forward()',
       ]);
 
@@ -368,6 +377,45 @@ describe('Geradores Python e JS a partir de workspace headless', () => {
       expect(js).toContain('__vars["passos"] = (__vars["passos"] ?? 0) + (Number(1) || 0);');
       expect(js).toContain('await __fn_entregar(2, 3);');
       expect(js).toContain('(await __fn_calcular((__vars["passos"] ?? 0)))');
+      expect(js).toContain(`await api.callRoutine(${JSON.stringify(callRet.id)})`);
+    } finally {
+      workspace.dispose();
+    }
+  });
+
+  it('usa padrões distintos em definir_funcao_2, desduplica parâmetros iguais e ignora return fora de função (Etapa 10.5.1)', () => {
+    registerMvpBlocks();
+    const workspace = new Blockly.Workspace();
+
+    try {
+      const defDefault = workspace.newBlock('definir_funcao_2');
+      expect(defDefault.getFieldValue('NAME')).toBe('entregar');
+      expect(defDefault.getFieldValue('PARAM1')).toBe('ida');
+      expect(defDefault.getFieldValue('PARAM2')).toBe('volta');
+
+      // Força colisão manual de parâmetros para testar desduplicação
+      defDefault.setFieldValue('n', 'PARAM1');
+      defDefault.setFieldValue('n', 'PARAM2');
+
+      const start = workspace.newBlock(START_BLOCK_TYPE);
+      const strayReturn = workspace.newBlock('retornar_valor');
+      const num = workspace.newBlock('valor_numero');
+      num.setFieldValue(5, 'VALUE');
+      strayReturn.getInput('VALUE')!.connection!.connect(num.outputConnection!);
+      start.nextConnection!.connect(strayReturn.previousConnection!);
+
+      const projection = generatePythonFromWorkspace(workspace);
+      expect(projection.lines.map((l) => l.code)).toEqual([
+        'def entregar(n, n_2):',
+        '    pass',
+        '',
+        '# return fora de funcao (ignorado)',
+      ]);
+
+      const js = generateExecutableJsFromWorkspace(workspace);
+      expect(js).toContain('__vars["n_2"] = Number(__arg1) || 0;');
+      expect(js).toContain('return fora de função ignorado');
+      expect(js).not.toContain('return (Number(5)');
     } finally {
       workspace.dispose();
     }

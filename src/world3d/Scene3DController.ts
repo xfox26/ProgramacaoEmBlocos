@@ -24,15 +24,25 @@ import {
 } from './gridCoordinates';
 
 function disposeObjectTree(root: THREE.Object3D): void {
+  const geometries = new Set<THREE.BufferGeometry>();
+  const materials = new Set<THREE.Material>();
+
   root.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
-      obj.geometry.dispose();
-      const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
-      for (const material of materials) {
-        material.dispose();
+      geometries.add(obj.geometry);
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const material of mats) {
+        materials.add(material);
       }
     }
   });
+
+  for (const geometry of geometries) {
+    geometry.dispose();
+  }
+  for (const material of materials) {
+    material.dispose();
+  }
 }
 
 /**
@@ -48,6 +58,7 @@ export class Scene3DController implements IAnimationPlayer {
   private readonly resizeObserver: ResizeObserver;
   private readonly animator: Animator3D;
   private readonly particles: ParticleEffects;
+  private sunLight!: THREE.DirectionalLight;
 
   private orbitState: CameraOrbitState;
   private currentOrbitRad = 0;
@@ -121,7 +132,10 @@ export class Scene3DController implements IAnimationPlayer {
   /**
    * Constrói e carrega uma fase em grade a partir do JSON (LevelDefinition).
    */
-  public loadGridLevel(level: GridLevelDefinition): void {
+  public loadGridLevel(
+    level: GridLevelDefinition,
+    initialSnapshot?: DynamicWorldSnapshot,
+  ): void {
     if (this.isDisposed) return;
     this.clearLevelRoot();
 
@@ -135,6 +149,11 @@ export class Scene3DController implements IAnimationPlayer {
     this.characterRig = rig;
     this.levelRoot.add(rig.root);
 
+    if (initialSnapshot) {
+      this.applyDynamicSnapshot(initialSnapshot);
+    }
+
+    this.updateSunShadowBounds(built.center, level);
     this.setCameraFocus(built.center, level.camera);
   }
 
@@ -239,11 +258,11 @@ export class Scene3DController implements IAnimationPlayer {
         onDropItem: (zoneId) => {
           this.setDropZoneFilled(zoneId, true);
         },
-        onDynamicWorldStep: (snapshot, progress, spotted, isEnd) => {
+        onDynamicWorldStep: (snapshot, progress, spottedDogIds, isEnd) => {
           this.applyDynamicWorldStep(
             snapshot,
             progress,
-            spotted,
+            spottedDogIds,
             isEnd,
             startBoxPositions,
             startDogPoses,
@@ -305,7 +324,7 @@ export class Scene3DController implements IAnimationPlayer {
   private applyDynamicWorldStep(
     snapshot: DynamicWorldSnapshot,
     progress: number,
-    spotted: boolean,
+    spottedDogIds: readonly string[],
     isEnd: boolean,
     startBoxPositions: Map<string, THREE.Vector3>,
     startDogPoses: Map<string, Pose3D>,
@@ -313,6 +332,7 @@ export class Scene3DController implements IAnimationPlayer {
   ): void {
     if (!this.builtLevel || !this.currentGridLevel) return;
     const { world } = this.currentGridLevel;
+    const spottedSet = new Set(spottedDogIds);
 
     // 1. Caixas em movimento suave
     for (const boxState of snapshot.boxes) {
@@ -373,7 +393,7 @@ export class Scene3DController implements IAnimationPlayer {
 
       if (progress >= 0.45 || isEnd) {
         dogRig.setDistracted(dogState.distracted);
-        dogRig.setSpotted(spotted);
+        dogRig.setSpotted(spottedSet.has(dogState.id));
         dogRig.updateVisionCells(
           dogState,
           (cx, cz) => getTileHeightAt(world, cx, cz) * world.elevationStep,
@@ -459,7 +479,7 @@ export class Scene3DController implements IAnimationPlayer {
     }
 
     this.animator.cancelActive();
-    this.particles.clear();
+    this.particles.dispose();
     this.resizeObserver.disconnect();
     this.builtLevel = null;
     this.characterRig = null;
@@ -481,7 +501,7 @@ export class Scene3DController implements IAnimationPlayer {
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(1024, 1024);
     sunLight.shadow.camera.near = 1;
-    sunLight.shadow.camera.far = 40;
+    sunLight.shadow.camera.far = 45;
     const frustum = 10;
     sunLight.shadow.camera.left = -frustum;
     sunLight.shadow.camera.right = frustum;
@@ -489,6 +509,27 @@ export class Scene3DController implements IAnimationPlayer {
     sunLight.shadow.camera.bottom = -frustum;
     sunLight.shadow.bias = -0.0005;
     this.scene.add(sunLight);
+    this.scene.add(sunLight.target);
+    this.sunLight = sunLight;
+  }
+
+  private updateSunShadowBounds(
+    center: readonly [number, number, number],
+    level: GridLevelDefinition,
+  ): void {
+    const rows = level.world.map.length;
+    const cols = level.world.map.reduce((max, row) => Math.max(max, row.length), 0);
+    const span = Math.max(rows, cols) * level.world.tileSize;
+    const frustum = Math.max(8, span * 0.78);
+
+    this.sunLight.target.position.set(center[0], center[1], center[2]);
+    this.sunLight.position.set(center[0] + 8, center[1] + 14, center[2] + 7);
+    this.sunLight.shadow.camera.left = -frustum;
+    this.sunLight.shadow.camera.right = frustum;
+    this.sunLight.shadow.camera.top = frustum;
+    this.sunLight.shadow.camera.bottom = -frustum;
+    this.sunLight.shadow.camera.updateProjectionMatrix();
+    this.sunLight.target.updateMatrixWorld();
   }
 
   private applyCameraTransform(): void {

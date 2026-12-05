@@ -2,6 +2,7 @@ export {
   formatBlockMarker,
   parseInstrumentedPython,
   sanitizeRepeatCount,
+  sanitizeRoutineName,
 } from './pythonMapper';
 export {
   registerPythonGenerators,

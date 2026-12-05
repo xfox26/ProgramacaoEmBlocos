@@ -19,14 +19,22 @@ interface ParticleItem {
 export class ParticleEffects {
   private readonly root: THREE.Group;
   private particles: ParticleItem[] = [];
+  private readonly collectGeo = new THREE.OctahedronGeometry(0.065, 0);
+  private readonly bumpStarGeo = new THREE.OctahedronGeometry(0.06, 0);
+  private readonly splashGeo = new THREE.SphereGeometry(0.055, 6, 6);
+  private readonly confettiGeo = new THREE.BoxGeometry(0.08, 0.08, 0.02);
+  private readonly meowWaveGeo = new THREE.TorusGeometry(0.14, 0.024, 8, 20);
 
   constructor(parent: THREE.Object3D) {
     this.root = new THREE.Group();
     parent.add(this.root);
   }
 
+  public getActiveCount(): number {
+    return this.particles.length;
+  }
+
   public spawnCollectBurst(position: THREE.Vector3): void {
-    const geo = new THREE.OctahedronGeometry(0.065, 0);
     const colors = ['#ffd43b', '#ff922b', '#fff3bf'];
 
     for (let i = 0; i < 10; i++) {
@@ -35,7 +43,7 @@ export class ParticleEffects {
         transparent: true,
         opacity: 1,
       });
-      const mesh = new THREE.Mesh(geo, mat);
+      const mesh = new THREE.Mesh(this.collectGeo, mat);
       mesh.position.copy(position).add(new THREE.Vector3(0, 0.35, 0));
 
       const angle = (i / 10) * Math.PI * 2;
@@ -57,7 +65,6 @@ export class ParticleEffects {
   }
 
   public spawnBumpStars(position: THREE.Vector3): void {
-    const geo = new THREE.OctahedronGeometry(0.06, 0);
     const center = position.clone().add(new THREE.Vector3(0, 0.78, 0));
 
     for (let i = 0; i < 4; i++) {
@@ -66,7 +73,7 @@ export class ParticleEffects {
         transparent: true,
         opacity: 1,
       });
-      const mesh = new THREE.Mesh(geo, mat);
+      const mesh = new THREE.Mesh(this.bumpStarGeo, mat);
       const angle = (i / 4) * Math.PI * 2;
       mesh.position.set(
         center.x + Math.cos(angle) * 0.28,
@@ -81,7 +88,7 @@ export class ParticleEffects {
         spinSpeed: 5,
         age: 0,
         maxAge: 0.85,
-        orbitCenter: center,
+        orbitCenter: center.clone(),
         orbitRadius: 0.28,
         orbitAngle: angle,
       });
@@ -89,7 +96,6 @@ export class ParticleEffects {
   }
 
   public spawnWaterSplash(position: THREE.Vector3): void {
-    const geo = new THREE.SphereGeometry(0.055, 6, 6);
     const colors = ['#74c0fc', '#a5d8ff', '#ffffff'];
 
     for (let i = 0; i < 12; i++) {
@@ -98,7 +104,7 @@ export class ParticleEffects {
         transparent: true,
         opacity: 0.95,
       });
-      const mesh = new THREE.Mesh(geo, mat);
+      const mesh = new THREE.Mesh(this.splashGeo, mat);
       mesh.position.copy(position).add(new THREE.Vector3(0, 0.08, 0));
       const angle = (i / 12) * Math.PI * 2;
       const speed = 0.7 + (i % 3) * 0.3;
@@ -120,7 +126,6 @@ export class ParticleEffects {
   }
 
   public spawnVictoryConfetti(position: THREE.Vector3): void {
-    const geo = new THREE.BoxGeometry(0.08, 0.08, 0.02);
     const colors = ['#f28c38', '#4fb477', '#4da6e8', '#f5b700', '#ff6b9d'];
 
     for (let i = 0; i < 24; i++) {
@@ -129,7 +134,7 @@ export class ParticleEffects {
         transparent: true,
         opacity: 1,
       });
-      const mesh = new THREE.Mesh(geo, mat);
+      const mesh = new THREE.Mesh(this.confettiGeo, mat);
       mesh.position.copy(position).add(new THREE.Vector3(0, 0.55, 0));
       const angle = (i / 24) * Math.PI * 2 + (i % 3) * 0.2;
       const speed = 0.65 + (i % 4) * 0.35;
@@ -151,7 +156,6 @@ export class ParticleEffects {
   }
 
   public spawnMeowWave(position: THREE.Vector3): void {
-    const geo = new THREE.TorusGeometry(0.14, 0.024, 8, 20);
     const colors = ['#b197fc', '#ffd43b', '#9775fa'];
 
     for (let i = 0; i < 6; i++) {
@@ -160,7 +164,7 @@ export class ParticleEffects {
         transparent: true,
         opacity: 0.95,
       });
-      const mesh = new THREE.Mesh(geo, mat);
+      const mesh = new THREE.Mesh(this.meowWaveGeo, mat);
       mesh.rotation.x = Math.PI / 2;
       mesh.position.copy(position).add(new THREE.Vector3(0, 0.48, 0));
 
@@ -221,9 +225,17 @@ export class ParticleEffects {
     this.particles = [];
   }
 
+  public dispose(): void {
+    this.clear();
+    this.collectGeo.dispose();
+    this.bumpStarGeo.dispose();
+    this.splashGeo.dispose();
+    this.confettiGeo.dispose();
+    this.meowWaveGeo.dispose();
+  }
+
   private disposeParticle(item: ParticleItem): void {
     this.root.remove(item.mesh);
-    item.mesh.geometry.dispose();
     const mat = item.mesh.material;
     if (Array.isArray(mat)) {
       mat.forEach((m) => m.dispose());

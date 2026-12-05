@@ -168,12 +168,15 @@ const rawLevels: GridLevelDefinition[] = [
 
 rawLevels.forEach(validateGridLevel);
 
-export const MVP_LEVELS: readonly LevelDefinition[] = [...rawLevels].sort(
+export const GRID_LEVELS: readonly LevelDefinition[] = [...rawLevels].sort(
   (a, b) => a.order - b.order,
 );
 
+/** Alias retrocompatível para GRID_LEVELS (todas as missões em grade dos Blocos A–F). */
+export const MVP_LEVELS: readonly LevelDefinition[] = GRID_LEVELS;
+
 export function getLevelById(id: string): LevelDefinition | undefined {
-  return MVP_LEVELS.find((level) => level.id === id);
+  return GRID_LEVELS.find((level) => level.id === id);
 }
 
 export {

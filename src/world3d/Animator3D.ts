@@ -35,7 +35,7 @@ export interface AnimatorHooks {
   onDynamicWorldStep?: (
     snapshot: DynamicWorldSnapshot,
     progress: number,
-    spotted: boolean,
+    spottedDogIds: readonly string[],
     isEnd: boolean,
   ) => void;
 }
@@ -95,6 +95,10 @@ export class Animator3D {
     const from = outcome.fromPose;
     const to = outcome.toPose;
     const yawDelta = shortestAngleDeltaDeg(from.yawDeg, to.yawDeg);
+    const spottedIds: readonly string[] =
+      outcome.status === 'SPOTTED_BY_DOG'
+        ? outcome.spottedDogIds ?? outcome.worldSnapshot?.guardDogs.map((d) => d.id) ?? []
+        : [];
     let effectTriggered = false;
 
     return this.runTween(duration, signal, (rawT) => {
@@ -104,7 +108,7 @@ export class Animator3D {
         hooks.onDynamicWorldStep?.(
           outcome.worldSnapshot,
           t,
-          outcome.status === 'SPOTTED_BY_DOG',
+          spottedIds,
           rawT >= 1,
         );
       }

@@ -427,4 +427,56 @@ describe('ExecutionEngine (Etapa 3.2)', () => {
     expect(infiniteErr).toContain('Muitos passos seguidos');
     expect(infiniteResults[0]?.passed).toBe(false);
   });
+
+  it('interrompe laços vazios com loopTick e recursão via expressão de retorno (Etapa 10.5.1)', async () => {
+    const emptyLoopErrs: string[] = [];
+    const engine1 = new ExecutionEngine({
+      simulation: new WorldSimulation(createLevel()),
+      player: new MockAnimationPlayer(),
+      maxSteps: 8,
+      callbacks: {
+        onError: (msg) => emptyLoopErrs.push(msg),
+      },
+    });
+
+    await engine1.run({
+      jsCode: `
+        for (let a = 0; a < 20; a++) {
+          await api.loopTick("outer", a + 1, 20);
+        }
+      `,
+      pythonProjection: { lines: [], blockToLines: new Map() },
+      blocksUsed: 1,
+      mode: 'RUN',
+    });
+
+    expect(engine1.getStatus()).toBe('FAILED');
+    expect(emptyLoopErrs[0]).toContain('Muitos passos seguidos');
+
+    const retRecErrs: string[] = [];
+    const engine2 = new ExecutionEngine({
+      simulation: new WorldSimulation(createLevel()),
+      player: new MockAnimationPlayer(),
+      maxSteps: 6,
+      callbacks: {
+        onError: (msg) => retRecErrs.push(msg),
+      },
+    });
+
+    await engine2.run({
+      jsCode: `
+        async function __fn_calcular(__arg0 = 0) {
+          return (await api.callRoutine("ret-call"), await __fn_calcular(__arg0));
+        }
+        const __n = (await api.callRoutine("root-call"), await __fn_calcular(2));
+        if (__n > 0) await api.exec("MOVE_FORWARD", "m1");
+      `,
+      pythonProjection: { lines: [], blockToLines: new Map() },
+      blocksUsed: 3,
+      mode: 'RUN',
+    });
+
+    expect(engine2.getStatus()).toBe('FAILED');
+    expect(retRecErrs[0]).toContain('Muitos passos seguidos');
+  });
 });

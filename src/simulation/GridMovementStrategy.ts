@@ -241,12 +241,14 @@ export class GridMovementStrategy implements MovementStrategy {
     this.advanceGuardDogs(outcome.action === 'MEOW');
     const worldSnapshot = this.buildWorldSnapshot();
 
-    if (this.isKittySpotted(worldSnapshot.guardDogs)) {
+    const spottedDogIds = this.getSpottingDogIds(worldSnapshot.guardDogs);
+    if (spottedDogIds.length > 0) {
       return {
         ...outcome,
         status: 'SPOTTED_BY_DOG',
         fatal: true,
         worldSnapshot,
+        spottedDogIds,
         messagePtBr: 'Au au! O cão de guarda viu o gatinho!',
       };
     }
@@ -342,7 +344,6 @@ export class GridMovementStrategy implements MovementStrategy {
           reasonPtBr: 'Falta entregar todos os novelos nos cestos da cor certa!',
         };
       }
-      return { reached: true };
     }
 
     if (requireAllCollectibles && this.collectedIds.size < collectibles.length) {
@@ -434,7 +435,8 @@ export class GridMovementStrategy implements MovementStrategy {
       };
     }
 
-    if (this.getDogAt(nx, nz)) {
+    const dogAhead = this.getDogAt(nx, nz);
+    if (dogAhead) {
       return {
         action: 'MOVE_FORWARD',
         blockId,
@@ -442,6 +444,7 @@ export class GridMovementStrategy implements MovementStrategy {
         toPose: fromPose,
         status: 'SPOTTED_BY_DOG',
         fatal: true,
+        spottedDogIds: [dogAhead.def.id],
         messagePtBr: 'Au au! O gatinho esbarrou no cão de guarda!',
       };
     }
@@ -516,6 +519,20 @@ export class GridMovementStrategy implements MovementStrategy {
       };
     }
 
+    const dogAt1 = this.getDogAt(x1, z1);
+    if (dogAt1) {
+      return {
+        action: 'JUMP',
+        blockId,
+        fromPose,
+        toPose: fromPose,
+        status: 'SPOTTED_BY_DOG',
+        fatal: true,
+        spottedDogIds: [dogAt1.def.id],
+        messagePtBr: 'Au au! Não dá para pular em cima do cão de guarda!',
+      };
+    }
+
     // Obstáculo alto bloqueia o pulo
     if (tile1?.type === 'obstacle') {
       return {
@@ -544,7 +561,26 @@ export class GridMovementStrategy implements MovementStrategy {
       const gate2 = this.getGateAt(x2, z2);
       const height2 = this.getEffectiveHeight(tile2, gate2);
 
-      if (this.isTileWalkable(tile2, gate2) && !this.getBoxAt(x2, z2) && height2 <= this.height) {
+      const dogAt2 = this.getDogAt(x2, z2);
+      if (dogAt2) {
+        return {
+          action: 'JUMP',
+          blockId,
+          fromPose,
+          toPose: fromPose,
+          status: 'SPOTTED_BY_DOG',
+          fatal: true,
+          spottedDogIds: [dogAt2.def.id],
+          messagePtBr: 'Au au! Tem um cão de guarda do outro lado do pulo!',
+        };
+      }
+
+      if (
+        this.isTileWalkable(tile2, gate2) &&
+        !this.getBoxAt(x2, z2) &&
+        height2 <= this.height &&
+        height2 >= this.height - 1
+      ) {
         this.gx = x2;
         this.gz = z2;
         this.height = height2;
@@ -593,7 +629,7 @@ export class GridMovementStrategy implements MovementStrategy {
       };
     }
 
-    // Caso 2 e 3: +1 é chão — permite subir 1 degrau ou dar um pulo alegre no plano/descida
+    // Caso 2 e 3: +1 é chão — permite subir 1 degrau ou dar um pulo alegre no plano/descida segura (até -1)
     const height1 = this.getEffectiveHeight(tile1, gate1);
     if (height1 > this.height + 1) {
       return {
@@ -604,6 +640,18 @@ export class GridMovementStrategy implements MovementStrategy {
         status: 'BUMP_OBSTACLE',
         fatal: true,
         messagePtBr: 'Esse degrau é alto demais até para um pulo!',
+      };
+    }
+
+    if (height1 < this.height - 1) {
+      return {
+        action: 'JUMP',
+        blockId,
+        fromPose,
+        toPose: fromPose,
+        status: 'BUMP_OBSTACLE',
+        fatal: true,
+        messagePtBr: 'Esse degrau é alto demais para pular para baixo!',
       };
     }
 
@@ -869,6 +917,20 @@ export class GridMovementStrategy implements MovementStrategy {
       };
     }
 
+    const boxTile = this.getTileAt(bx, bz);
+    const boxGate = this.getGateAt(bx, bz);
+    if (this.getEffectiveHeight(boxTile, boxGate) !== this.height) {
+      return {
+        action: 'PULL',
+        blockId,
+        fromPose,
+        toPose: fromPose,
+        status: 'BUMP_OBSTACLE',
+        fatal: true,
+        messagePtBr: 'A caixa está em outro nível e não pode ser puxada daqui!',
+      };
+    }
+
     const rx = this.gx - dx;
     const rz = this.gz - dz;
     const retreatTile = this.getTileAt(rx, rz);
@@ -982,6 +1044,7 @@ export class GridMovementStrategy implements MovementStrategy {
     for (const dog of this.dogs) {
       const distToKitty = Math.abs(this.gx - dog.x) + Math.abs(this.gz - dog.z);
       if (isMeowTurn && distToKitty <= 5) {
+        // `distractTurns` indica quantos turnos completos APÓS o miado o cão permanece distraído.
         const distractTurns = dog.def.distractTurns ?? 2;
         const targetYaw = gridDeltaToYawDeg(this.gx - dog.x, this.gz - dog.z);
         dog.distractedRemaining = distractTurns;
@@ -1065,19 +1128,21 @@ export class GridMovementStrategy implements MovementStrategy {
     };
   }
 
-  private isKittySpotted(dogs: GuardDogState[]): boolean {
+  private getSpottingDogIds(dogs: GuardDogState[]): string[] {
     const currentTile = this.getTileAt(this.gx, this.gz);
     const hiddenInGrass = this.isHiding && currentTile?.type === 'tall_grass';
+    const spottingIds: string[] = [];
 
     for (const dog of dogs) {
       if (dog.x === this.gx && dog.z === this.gz) {
-        return true;
+        spottingIds.push(dog.id);
+        continue;
       }
       if (!hiddenInGrass && dog.visionCells.some((c) => c.x === this.gx && c.z === this.gz)) {
-        return true;
+        spottingIds.push(dog.id);
       }
     }
-    return false;
+    return spottingIds;
   }
 
   private getTileAt(gx: number, gz: number): TileDefinition | null {

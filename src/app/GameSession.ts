@@ -30,8 +30,13 @@ export interface GameSessionOptions {
   initialLevel: LevelDefinition;
   initialWorkspaceState?: Record<string, unknown>;
   onStateChange: (state: GameSessionState) => void;
+  onComplete?: (result: LevelResult, level: LevelDefinition) => void;
   onOutcome?: (outcome: SimulationOutcome) => void;
-  onBlockEdit?: (levelId: string, workspaceJson: Record<string, unknown>) => void;
+  onBlockEdit?: (
+    levelId: string,
+    workspaceJson: Record<string, unknown>,
+    playSnap: boolean,
+  ) => void;
 }
 
 /**
@@ -42,10 +47,12 @@ export class GameSession {
   private readonly blockly: BlocklyController;
   private readonly scene: Scene3DController;
   private readonly onStateChange: (state: GameSessionState) => void;
+  private readonly onCompleteCallback?: (result: LevelResult, level: LevelDefinition) => void;
   private readonly onOutcomeCallback?: (outcome: SimulationOutcome) => void;
   private readonly onBlockEditCallback?: (
     levelId: string,
     workspaceJson: Record<string, unknown>,
+    playSnap: boolean,
   ) => void;
 
   private simulation: WorldSimulation;
@@ -56,14 +63,15 @@ export class GameSession {
 
   constructor(options: GameSessionOptions) {
     this.onStateChange = options.onStateChange;
+    this.onCompleteCallback = options.onComplete;
     this.onOutcomeCallback = options.onOutcome;
     this.onBlockEditCallback = options.onBlockEdit;
 
     this.scene = new Scene3DController(options.sceneContainer);
     this.blockly = new BlocklyController(options.blocklyContainer, {
       allowedBlocks: options.initialLevel.pedagogy.allowedBlocks,
-      onWorkspaceChange: () => {
-        this.handleWorkspaceChanged();
+      onWorkspaceChange: (meta) => {
+        this.handleWorkspaceChanged(meta.playSnap);
       },
     });
 
@@ -101,7 +109,7 @@ export class GameSession {
     this.engine.setSpeed(this.state.speed);
 
     if (level.movementMode === 'grid') {
-      this.scene.loadGridLevel(level);
+      this.scene.loadGridLevel(level, this.simulation.getInitialWorldSnapshot());
     }
 
     this.isApplyingWorkspaceLoad = true;
@@ -248,6 +256,7 @@ export class GameSession {
             lastResult: result,
             loopInfo: undefined,
           });
+          this.onCompleteCallback?.(result, this.state.level);
         },
         onError: (messagePtBr) => {
           this.updateState({ errorMessage: messagePtBr });
@@ -256,7 +265,7 @@ export class GameSession {
     });
   }
 
-  private handleWorkspaceChanged(): void {
+  private handleWorkspaceChanged(playSnap: boolean): void {
     if (this.isDisposed || this.isApplyingWorkspaceLoad) return;
 
     // ADR-003: editar após concluir ou falhar reseta automaticamente o personagem ao início
@@ -264,7 +273,7 @@ export class GameSession {
       this.engine.reset();
     }
 
-    this.onBlockEditCallback?.(this.state.level.id, this.blockly.getStateJson());
+    this.onBlockEditCallback?.(this.state.level.id, this.blockly.getStateJson(), playSnap);
 
     this.updateState({
       blocksUsed: this.blockly.getConnectedBlockCount(),

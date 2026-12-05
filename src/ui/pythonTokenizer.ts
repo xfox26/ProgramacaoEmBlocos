@@ -3,6 +3,7 @@ export type PythonTokenType =
   | 'function'
   | 'number'
   | 'comment'
+  | 'operator'
   | 'punctuation'
   | 'identifier'
   | 'whitespace';
@@ -30,7 +31,7 @@ const PYTHON_KEYWORDS = new Set([
   'not',
 ]);
 
-const TOKEN_PATTERN = /(\s+|#.*$|[A-Za-z_][A-Za-z0-9_]*|\d+|[():,])/;
+const TOKEN_PATTERN = /(\s+|#.*$|[A-Za-z_][A-Za-z0-9_]*|\d+|[():,]|[=+\-*])/;
 
 /**
  * Tokeniza uma linha de código Python para colorização leve (somente leitura),
@@ -54,6 +55,8 @@ export function tokenizePythonLine(line: string): PythonToken[] {
       tokens.push({ type: 'comment', value: part });
     } else if (/^\d+$/.test(part)) {
       tokens.push({ type: 'number', value: part });
+    } else if (/^[=+\-*]$/.test(part)) {
+      tokens.push({ type: 'operator', value: part });
     } else if (/^[():,]$/.test(part)) {
       tokens.push({ type: 'punctuation', value: part });
     } else if (PYTHON_KEYWORDS.has(part)) {

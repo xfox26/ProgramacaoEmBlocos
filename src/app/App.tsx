@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SoundManager } from '../audio';
-import { MVP_LEVELS, getLevelById } from '../levels';
+import { GRID_LEVELS, getLevelById } from '../levels';
 import { ProgressStore } from '../storage';
 import type { LevelDefinition, SimulationOutcome, StarRating } from '../types';
 import {
@@ -24,7 +24,7 @@ export function App() {
   const initialLevel = useMemo(
     () =>
       (initialProgress.lastLevelId ? getLevelById(initialProgress.lastLevelId) : undefined) ??
-      MVP_LEVELS[0]!,
+      GRID_LEVELS[0]!,
     [initialProgress.lastLevelId],
   );
 
@@ -41,7 +41,7 @@ export function App() {
     initialProgress.starsByLevel,
   );
   const [hintStepByLevel, setHintStepByLevel] = useState<Record<string, number>>({});
-  const [failedCountByLevel, setFailedCountByLevel] = useState<Record<string, number>>({});
+  const failedCountRef = useRef<Record<string, number>>({});
   const [sessionState, setSessionState] = useState<GameSessionState>({
     level: initialLevel,
     status: 'IDLE',
@@ -95,35 +95,29 @@ export function App() {
       initialLevel,
       initialWorkspaceState: savedWorkspace,
       onOutcome: handleOutcomeSound,
-      onBlockEdit: (levelId, workspaceJson) => {
-        soundManager.playSnap();
+      onBlockEdit: (levelId, workspaceJson, playSnap) => {
+        if (playSnap) {
+          soundManager.playSnap();
+        }
         progressStore.saveWorkspace(levelId, workspaceJson);
+      },
+      onComplete: (result, completedLevel) => {
+        if (result.passed) {
+          soundManager.playVictory();
+          const updated = progressStore.saveStars(result.levelId, result.stars);
+          setStarsByLevel(updated.starsByLevel);
+          failedCountRef.current[result.levelId] = 0;
+          setActiveHint(null);
+        } else {
+          const nextCount = (failedCountRef.current[result.levelId] ?? 0) + 1;
+          failedCountRef.current[result.levelId] = nextCount;
+          if (nextCount >= 2) {
+            setActiveHint(getProgressiveHint(completedLevel, nextCount - 2));
+          }
+        }
       },
       onStateChange: (nextState) => {
         setSessionState(nextState);
-        if (nextState.lastResult) {
-          if (nextState.lastResult.passed) {
-            soundManager.playVictory();
-            const updated = progressStore.saveStars(
-              nextState.lastResult.levelId,
-              nextState.lastResult.stars,
-            );
-            setStarsByLevel(updated.starsByLevel);
-            setFailedCountByLevel((prev) => ({
-              ...prev,
-              [nextState.lastResult!.levelId]: 0,
-            }));
-          } else {
-            const levelId = nextState.lastResult.levelId;
-            setFailedCountByLevel((prev) => {
-              const nextCount = (prev[levelId] ?? 0) + 1;
-              if (nextCount >= 2) {
-                setActiveHint(getProgressiveHint(nextState.level, nextCount - 2));
-              }
-              return { ...prev, [levelId]: nextCount };
-            });
-          }
-        }
       },
     });
     sessionRef.current = session;
@@ -162,14 +156,11 @@ export function App() {
     });
   };
 
-  const currentIndex = MVP_LEVELS.findIndex((l) => l.id === sessionState.level.id);
+  const currentIndex = GRID_LEVELS.findIndex((l) => l.id === sessionState.level.id);
   const nextLevel =
-    currentIndex >= 0 && currentIndex + 1 < MVP_LEVELS.length
-      ? MVP_LEVELS[currentIndex + 1]!
+    currentIndex >= 0 && currentIndex + 1 < GRID_LEVELS.length
+      ? GRID_LEVELS[currentIndex + 1]!
       : null;
-
-  const autoHintAfterRetries =
-    (failedCountByLevel[sessionState.level.id] ?? 0) >= 2 ? activeHint : null;
 
   return (
     <>
@@ -238,7 +229,7 @@ export function App() {
             <FeedbackOverlay
               result={sessionState.lastResult}
               errorMessage={sessionState.errorMessage}
-              activeHint={activeHint ?? autoHintAfterRetries}
+              activeHint={activeHint}
               hasNextLevel={nextLevel !== null}
               onRetry={() => sessionRef.current?.reset()}
               onNextLevel={() => {
@@ -263,7 +254,7 @@ export function App() {
 
       <LevelSelectModal
         isOpen={isLevelSelectOpen}
-        levels={MVP_LEVELS}
+        levels={GRID_LEVELS}
         currentLevelId={sessionState.level.id}
         starsByLevel={starsByLevel}
         onSelectLevel={handleSelectLevel}

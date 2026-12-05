@@ -86,6 +86,7 @@ export interface SimulationOutcome {
   dropZoneId?: string;
   carriedItem?: CarriedItemInfo | null;
   worldSnapshot?: DynamicWorldSnapshot;
+  spottedDogIds?: string[];
   messagePtBr?: string;
 }
 

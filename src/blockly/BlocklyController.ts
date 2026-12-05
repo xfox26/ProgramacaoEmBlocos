@@ -80,22 +80,28 @@ function ensureBlocklySetup(): Blockly.Theme {
   return catTheme;
 }
 
+export interface WorkspaceChangeMeta {
+  playSnap: boolean;
+}
+
 export interface BlocklyControllerOptions {
   allowedBlocks?: BlockTypeId[];
-  onWorkspaceChange?: () => void;
+  onWorkspaceChange?: (meta: WorkspaceChangeMeta) => void;
 }
 
 /**
  * Controlador TypeScript puro do workspace Blockly (zero dependência de React).
  */
 export class BlocklyController {
+  private readonly container: HTMLElement;
   private readonly workspace: Blockly.WorkspaceSvg;
   private readonly resizeObserver: ResizeObserver;
-  private readonly changeListeners = new Set<() => void>();
+  private readonly changeListeners = new Set<(meta: WorkspaceChangeMeta) => void>();
   private isLocked = false;
   private isDisposed = false;
 
   constructor(container: HTMLElement, options: BlocklyControllerOptions = {}) {
+    this.container = container;
     const theme = ensureBlocklySetup();
     const allowed = options.allowedBlocks ?? DEFAULT_ALLOWED_BLOCKS;
 
@@ -144,8 +150,20 @@ export class BlocklyController {
       }
 
       if (!event.isUiEvent) {
+        const isDisabledChange =
+          event.type === Blockly.Events.BLOCK_CHANGE &&
+          (event as Blockly.Events.BlockChange).element === 'disabled';
+        if (isDisabledChange) {
+          return;
+        }
+
+        const isSnap =
+          event.type === Blockly.Events.BLOCK_CREATE ||
+          (event.type === Blockly.Events.BLOCK_MOVE &&
+            Boolean((event as Blockly.Events.BlockMove).newParentId));
+
         for (const listener of this.changeListeners) {
-          listener();
+          listener({ playSnap: isSnap });
         }
       }
     });
@@ -191,12 +209,16 @@ export class BlocklyController {
   }
 
   /**
-   * Trava ou destrava a edição dos blocos (ADR-003: travado enquanto RUNNING).
+   * Trava ou destrava a edição dos blocos e a toolbox/flyout (ADR-003: travado enquanto RUNNING/STEP_PAUSED).
    */
   public setLocked(locked: boolean): void {
     if (this.isDisposed || this.isLocked === locked) return;
     this.isLocked = locked;
+    this.container.classList.toggle('blockly-locked', locked);
+    this.applyLockToBlocks(locked);
+  }
 
+  private applyLockToBlocks(locked: boolean): void {
     for (const block of this.workspace.getAllBlocks(false)) {
       if (block.type === START_BLOCK_TYPE) {
         block.setDeletable(false);
@@ -260,7 +282,7 @@ export class BlocklyController {
     } finally {
       Blockly.Events.enable();
     }
-    this.setLocked(this.isLocked);
+    this.applyLockToBlocks(this.isLocked);
   }
 
   public resetToStartBlock(): void {
@@ -274,7 +296,7 @@ export class BlocklyController {
     }
   }
 
-  public onChange(listener: () => void): () => void {
+  public onChange(listener: (meta: WorkspaceChangeMeta) => void): () => void {
     this.changeListeners.add(listener);
     return () => {
       this.changeListeners.delete(listener);
@@ -289,6 +311,7 @@ export class BlocklyController {
   public dispose(): void {
     if (this.isDisposed) return;
     this.isDisposed = true;
+    this.container.classList.remove('blockly-locked');
     this.resizeObserver.disconnect();
     this.changeListeners.clear();
     this.workspace.dispose();

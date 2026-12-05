@@ -196,7 +196,8 @@ export function registerJavascriptGenerators(): void {
   javascriptGenerator.forBlock['definir_funcao_2'] = (block: Blockly.Block, generator) => {
     const name = sanitizeRoutineName(block.getFieldValue('NAME'));
     const param1 = sanitizeRoutineName(block.getFieldValue('PARAM1'));
-    const param2 = sanitizeRoutineName(block.getFieldValue('PARAM2'));
+    const rawParam2 = sanitizeRoutineName(block.getFieldValue('PARAM2'));
+    const param2 = rawParam2 === param1 ? `${rawParam2}_2` : rawParam2;
     const branch = generator.statementToCode(block, 'BODY');
     return (
       `async function __fn_${name}(__arg0 = 0, __arg1 = 0) {\n` +
@@ -247,12 +248,28 @@ export function registerJavascriptGenerators(): void {
     const name = sanitizeRoutineName(block.getFieldValue('NAME'));
     const arg = generator.valueToCode(block, 'ARG', JavascriptOrder.NONE) || '0';
     return [
-      `(typeof __fn_${name} === 'function' ? (await __fn_${name}(${arg})) : 0)`,
+      `(await api.callRoutine(${JSON.stringify(block.id)}), typeof __fn_${name} === 'function' ? (await __fn_${name}(${arg})) : 0)`,
       JavascriptOrder.ATOMIC,
     ];
   };
 
   javascriptGenerator.forBlock['retornar_valor'] = (block: Blockly.Block, generator) => {
+    let parent = block.getSurroundParent();
+    let insideFn = false;
+    while (parent) {
+      if (
+        parent.type === 'definir_rotina' ||
+        parent.type === 'definir_funcao_1' ||
+        parent.type === 'definir_funcao_2'
+      ) {
+        insideFn = true;
+        break;
+      }
+      parent = parent.getSurroundParent();
+    }
+    if (!insideFn) {
+      return `/* return fora de função ignorado */\n`;
+    }
     const value = generator.valueToCode(block, 'VALUE', JavascriptOrder.NONE) || '0';
     return `return (Number(${value}) || 0);\n`;
   };

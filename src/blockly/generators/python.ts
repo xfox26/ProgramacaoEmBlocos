@@ -15,6 +15,35 @@ import {
 
 let pythonRegistered = false;
 
+const LOOP_VAR_NAMES = ['i', 'j', 'k', 'm', 'n'] as const;
+
+function getPythonLoopVarName(block: Blockly.Block): string {
+  let depth = 0;
+  let parent = block.getSurroundParent();
+  while (parent) {
+    if (parent.type === 'repita' || parent.type === 'repita_expr') {
+      depth += 1;
+    }
+    parent = parent.getSurroundParent();
+  }
+  return LOOP_VAR_NAMES[depth] ?? `i_${depth + 1}`;
+}
+
+function isInsideFunctionBlock(block: Blockly.Block): boolean {
+  let parent = block.getSurroundParent();
+  while (parent) {
+    if (
+      parent.type === 'definir_rotina' ||
+      parent.type === 'definir_funcao_1' ||
+      parent.type === 'definir_funcao_2'
+    ) {
+      return true;
+    }
+    parent = parent.getSurroundParent();
+  }
+  return false;
+}
+
 /**
  * Registra os geradores Python instrumentados para exibição sincronizada (ADR-005 e ADR-007).
  */
@@ -60,9 +89,10 @@ export function registerPythonGenerators(): void {
 
   pythonGenerator.forBlock['repita'] = (block: Blockly.Block, generator) => {
     const times = sanitizeRepeatCount(block.getFieldValue('TIMES'), 20);
+    const loopVar = getPythonLoopVarName(block);
     const branch = generator.statementToCode(block, 'DO');
     const body = branch.trim().length > 0 ? branch : `${generator.INDENT}pass\n`;
-    return `for i in range(${times}):${formatBlockMarker(block.id)}\n${body}`;
+    return `for ${loopVar} in range(${times}):${formatBlockMarker(block.id)}\n${body}`;
   };
 
   pythonGenerator.forBlock['definir_rotina'] = (block: Blockly.Block, generator) => {
@@ -151,9 +181,10 @@ export function registerPythonGenerators(): void {
 
   pythonGenerator.forBlock['repita_expr'] = (block: Blockly.Block, generator) => {
     const times = generator.valueToCode(block, 'TIMES', PythonOrder.NONE) || '0';
+    const loopVar = getPythonLoopVarName(block);
     const branch = generator.statementToCode(block, 'DO');
     const body = branch.trim().length > 0 ? branch : `${generator.INDENT}pass\n`;
-    return `for i in range(${times}):${formatBlockMarker(block.id)}\n${body}`;
+    return `for ${loopVar} in range(${times}):${formatBlockMarker(block.id)}\n${body}`;
   };
 
   pythonGenerator.forBlock['definir_funcao_1'] = (block: Blockly.Block, generator) => {
@@ -167,7 +198,8 @@ export function registerPythonGenerators(): void {
   pythonGenerator.forBlock['definir_funcao_2'] = (block: Blockly.Block, generator) => {
     const name = sanitizeRoutineName(block.getFieldValue('NAME'));
     const param1 = sanitizeRoutineName(block.getFieldValue('PARAM1'));
-    const param2 = sanitizeRoutineName(block.getFieldValue('PARAM2'));
+    const rawParam2 = sanitizeRoutineName(block.getFieldValue('PARAM2'));
+    const param2 = rawParam2 === param1 ? `${rawParam2}_2` : rawParam2;
     const branch = generator.statementToCode(block, 'BODY');
     const body = branch.trim().length > 0 ? branch : `${generator.INDENT}pass\n`;
     return `def ${name}(${param1}, ${param2}):${formatBlockMarker(block.id)}\n${body}`;
@@ -193,6 +225,9 @@ export function registerPythonGenerators(): void {
   };
 
   pythonGenerator.forBlock['retornar_valor'] = (block: Blockly.Block, generator) => {
+    if (!isInsideFunctionBlock(block)) {
+      return `# return fora de funcao (ignorado)${formatBlockMarker(block.id)}\n`;
+    }
     const value = generator.valueToCode(block, 'VALUE', PythonOrder.NONE) || '0';
     return `return ${value}${formatBlockMarker(block.id)}\n`;
   };
