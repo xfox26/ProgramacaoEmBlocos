@@ -35,6 +35,9 @@ export function registerPythonGenerators(): void {
   pythonGenerator.forBlock['pegar'] = (block: Blockly.Block) =>
     `${PYTHON_FUNCTION_NAMES.PICK_ITEM}()${formatBlockMarker(block.id)}\n`;
 
+  pythonGenerator.forBlock['soltar'] = (block: Blockly.Block) =>
+    `${PYTHON_FUNCTION_NAMES.DROP_ITEM}()${formatBlockMarker(block.id)}\n`;
+
   pythonGenerator.forBlock['repita'] = (block: Blockly.Block, generator) => {
     const times = sanitizeRepeatCount(block.getFieldValue('TIMES'), 20);
     const branch = generator.statementToCode(block, 'DO');

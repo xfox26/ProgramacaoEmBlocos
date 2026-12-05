@@ -8,6 +8,7 @@ export type BlockTypeId =
   | 'virar_direita'
   | 'pular'
   | 'pegar'
+  | 'soltar'
   | 'repita';
 
 /**
@@ -18,7 +19,8 @@ export type ActionType =
   | 'TURN_LEFT'
   | 'TURN_RIGHT'
   | 'JUMP'
-  | 'PICK_ITEM';
+  | 'PICK_ITEM'
+  | 'DROP_ITEM';
 
 /**
  * Velocidades disponíveis para a execução e animações 3D.
@@ -43,6 +45,7 @@ export const PYTHON_FUNCTION_NAMES: Record<ActionType, string> = {
   TURN_RIGHT: 'turn_right',
   JUMP: 'jump',
   PICK_ITEM: 'pick_item',
+  DROP_ITEM: 'drop_item',
 };
 
 /**

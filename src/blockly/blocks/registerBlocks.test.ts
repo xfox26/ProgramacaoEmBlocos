@@ -25,6 +25,7 @@ describe('Definições dos blocos Blockly em PT-BR (Etapa 1.2)', () => {
       'virar_direita',
       'pular',
       'pegar',
+      'soltar',
       'repita',
     ]);
 
@@ -35,8 +36,10 @@ describe('Definições dos blocos Blockly em PT-BR (Etapa 1.2)', () => {
 
     const jump = actionBlockDefinitions.find((b) => b.type === 'pular');
     const pick = actionBlockDefinitions.find((b) => b.type === 'pegar');
+    const drop = actionBlockDefinitions.find((b) => b.type === 'soltar');
     expect(jump?.message0).toContain('pular');
     expect(pick?.message0).toContain('pegar');
+    expect(drop?.message0).toContain('soltar');
   });
 
   it('configura o bloco repita com limite numérico seguro para crianças (1..20)', () => {

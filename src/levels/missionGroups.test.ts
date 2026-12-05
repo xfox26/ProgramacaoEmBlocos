@@ -17,7 +17,15 @@ describe('groupLevelsByBlock (Etapa 5.1)', () => {
       'A.4',
       'A.5',
     ]);
-    expect(groupB?.levels.map((l) => l.missionCode)).toEqual(['B.1', 'B.2']);
+    expect(groupB?.levels.map((l) => l.missionCode)).toEqual([
+      'B.1',
+      'B.2',
+      'B.3',
+      'B.4',
+      'B.5',
+      'B.6',
+      'B.7',
+    ]);
     expect(groupC?.levels).toEqual([]);
   });
 });

@@ -14,6 +14,7 @@ const DEFAULT_ALLOWED_BLOCKS: BlockTypeId[] = [
   'virar_direita',
   'pular',
   'pegar',
+  'soltar',
   'repita',
 ];
 

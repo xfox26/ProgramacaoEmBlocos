@@ -1,5 +1,6 @@
 import type {
   ActionCommand,
+  CollectibleDefinition,
   GridLevelDefinition,
   Pose3D,
   SimulationOutcome,
@@ -26,7 +27,7 @@ function yawDegToGridDelta(yawDeg: number): { dx: number; dz: number } {
 }
 
 /**
- * Implementação de movimentação em grade 3D para o MVP (regras em docs/LEVEL_SCHEMA.md).
+ * Implementação de movimentação em grade 3D para o MVP e Blocos A–F (regras em docs/LEVEL_SCHEMA.md).
  */
 export class GridMovementStrategy implements MovementStrategy {
   private readonly level: GridLevelDefinition;
@@ -35,6 +36,8 @@ export class GridMovementStrategy implements MovementStrategy {
   private height = 0;
   private yawDeg = 0;
   private readonly collectedIds = new Set<string>();
+  private carriedItem: CollectibleDefinition | null = null;
+  private readonly deliveredZoneIds = new Map<string, string>();
 
   constructor(level: GridLevelDefinition) {
     this.level = level;
@@ -67,6 +70,8 @@ export class GridMovementStrategy implements MovementStrategy {
     this.height = tile?.height ?? 0;
     this.yawDeg = normalizeYawDeg(start.yawDeg);
     this.collectedIds.clear();
+    this.carriedItem = null;
+    this.deliveredZoneIds.clear();
   }
 
   public applyAction(command: ActionCommand): SimulationOutcome {
@@ -105,16 +110,36 @@ export class GridMovementStrategy implements MovementStrategy {
 
       case 'PICK_ITEM':
         return this.handlePickItem(command.blockId, fromPose);
+
+      case 'DROP_ITEM':
+        return this.handleDropItem(command.blockId, fromPose);
     }
   }
 
   public isGoalReached(requireAllCollectibles: boolean): GoalCheckResult {
-    const { goal, collectibles } = this.level.world;
+    const { goal, collectibles, dropZones } = this.level.world;
     if (this.gx !== goal.x || this.gz !== goal.z) {
       return {
         reached: false,
         reasonPtBr: 'Quase lá! O gatinho ainda não chegou na caminha.',
       };
+    }
+
+    const hasDropZones = (dropZones?.length ?? 0) > 0;
+    if (hasDropZones && dropZones) {
+      if (this.carriedItem !== null) {
+        return {
+          reached: false,
+          reasonPtBr: 'O gatinho ainda está carregando um item na mochila! Solte-o no cesto da cor certa.',
+        };
+      }
+      if (this.deliveredZoneIds.size < dropZones.length) {
+        return {
+          reached: false,
+          reasonPtBr: 'Falta entregar todos os novelos nos cestos da cor certa!',
+        };
+      }
+      return { reached: true };
     }
 
     if (requireAllCollectibles && this.collectedIds.size < collectibles.length) {
@@ -330,6 +355,19 @@ export class GridMovementStrategy implements MovementStrategy {
   }
 
   private handlePickItem(blockId: string, fromPose: Pose3D): SimulationOutcome {
+    const hasDropZones = (this.level.world.dropZones?.length ?? 0) > 0;
+    if (hasDropZones && this.carriedItem !== null) {
+      return {
+        action: 'PICK_ITEM',
+        blockId,
+        fromPose,
+        toPose: fromPose,
+        status: 'BAG_FULL',
+        fatal: false,
+        messagePtBr: 'A mochila já está cheia! Solte o item no cesto da mesma cor primeiro.',
+      };
+    }
+
     const item = this.level.world.collectibles.find(
       (c) => c.x === this.gx && c.z === this.gz && !this.collectedIds.has(c.id),
     );
@@ -347,6 +385,10 @@ export class GridMovementStrategy implements MovementStrategy {
     }
 
     this.collectedIds.add(item.id);
+    if (hasDropZones) {
+      this.carriedItem = item;
+    }
+
     return {
       action: 'PICK_ITEM',
       blockId,
@@ -355,6 +397,79 @@ export class GridMovementStrategy implements MovementStrategy {
       status: 'COLLECTED',
       fatal: false,
       collectedItemId: item.id,
+      carriedItem: hasDropZones
+        ? { id: item.id, visual: item.visual, color: item.color }
+        : undefined,
+    };
+  }
+
+  private handleDropItem(blockId: string, fromPose: Pose3D): SimulationOutcome {
+    if (!this.carriedItem) {
+      return {
+        action: 'DROP_ITEM',
+        blockId,
+        fromPose,
+        toPose: fromPose,
+        status: 'NOTHING_TO_DROP',
+        fatal: false,
+        messagePtBr: 'A mochila está vazia! Pegue um item primeiro.',
+      };
+    }
+
+    const zone = this.level.world.dropZones?.find(
+      (z) => z.x === this.gx && z.z === this.gz,
+    );
+
+    if (!zone) {
+      return {
+        action: 'DROP_ITEM',
+        blockId,
+        fromPose,
+        toPose: fromPose,
+        status: 'WRONG_DROP_TARGET',
+        fatal: false,
+        messagePtBr: 'Aqui não tem cesto! Vá até o cesto da cor certa para soltar.',
+      };
+    }
+
+    if (this.deliveredZoneIds.has(zone.id)) {
+      return {
+        action: 'DROP_ITEM',
+        blockId,
+        fromPose,
+        toPose: fromPose,
+        status: 'WRONG_DROP_TARGET',
+        fatal: false,
+        messagePtBr: 'Esse cesto já recebeu um item!',
+      };
+    }
+
+    if (this.carriedItem.color && zone.acceptedColor !== this.carriedItem.color) {
+      return {
+        action: 'DROP_ITEM',
+        blockId,
+        fromPose,
+        toPose: fromPose,
+        status: 'WRONG_DROP_TARGET',
+        fatal: false,
+        messagePtBr: 'Ops! Esse cesto é de outra cor. Procure o cesto da mesma cor do novelo!',
+      };
+    }
+
+    const dropped = this.carriedItem;
+    this.carriedItem = null;
+    this.deliveredZoneIds.set(zone.id, dropped.id);
+
+    return {
+      action: 'DROP_ITEM',
+      blockId,
+      fromPose,
+      toPose: fromPose,
+      status: 'DROPPED',
+      fatal: false,
+      droppedItemId: dropped.id,
+      dropZoneId: zone.id,
+      carriedItem: null,
     };
   }
 

@@ -146,6 +146,20 @@ export class Scene3DController implements IAnimationPlayer {
     }
   }
 
+  public setDropZoneFilled(zoneId: string, filled: boolean): void {
+    const builtZone = this.builtLevel?.dropZones.get(zoneId);
+    if (builtZone) {
+      builtZone.depositedMesh.visible = filled;
+    }
+  }
+
+  public resetDropZones(): void {
+    if (!this.builtLevel) return;
+    for (const builtZone of this.builtLevel.dropZones.values()) {
+      builtZone.depositedMesh.visible = false;
+    }
+  }
+
   public setCameraFocus(center: [number, number, number], config?: CameraConfig): void {
     this.orbitState = createOrbitState(center, config);
     this.currentOrbitRad = 0;
@@ -193,6 +207,9 @@ export class Scene3DController implements IAnimationPlayer {
         onCollectItem: (itemId) => {
           this.setCollectibleVisible(itemId, false);
         },
+        onDropItem: (zoneId) => {
+          this.setDropZoneFilled(zoneId, true);
+        },
       },
     );
   }
@@ -215,10 +232,12 @@ export class Scene3DController implements IAnimationPlayer {
     this.animator.cancelActive();
     this.particles.clear();
     if (this.characterRig) {
+      this.characterRig.setCarriedItem(null);
       this.characterRig.resetPoseTransforms();
       this.characterRig.setPose(pose);
     }
     this.resetCollectibles(collectibleIds);
+    this.resetDropZones();
   }
 
   public clearLevelRoot(): void {

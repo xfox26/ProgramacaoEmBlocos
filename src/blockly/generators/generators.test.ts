@@ -62,13 +62,15 @@ describe('Geradores Python e JS a partir de workspace headless', () => {
       loop.setFieldValue(3, 'TIMES');
       const jump = workspace.newBlock('pular');
       const pick = workspace.newBlock('pegar');
+      const drop = workspace.newBlock('soltar');
       const turnLeft = workspace.newBlock('virar_esquerda');
 
-      // Conecta: start -> move1 -> loop { jump -> pick } -> turnLeft
+      // Conecta: start -> move1 -> loop { jump -> pick -> drop } -> turnLeft
       start.nextConnection!.connect(move1.previousConnection!);
       move1.nextConnection!.connect(loop.previousConnection!);
       loop.getInput('DO')!.connection!.connect(jump.previousConnection!);
       jump.nextConnection!.connect(pick.previousConnection!);
+      pick.nextConnection!.connect(drop.previousConnection!);
       loop.nextConnection!.connect(turnLeft.previousConnection!);
 
       // Bloco órfão que NÃO deve aparecer no código gerado
@@ -80,19 +82,22 @@ describe('Geradores Python e JS a partir de workspace headless', () => {
         'for i in range(3):',
         '    jump()',
         '    pick_item()',
+        '    drop_item()',
         'turn_left()',
       ]);
       expect(projection.blockToLines.get(move1.id)).toEqual([1]);
       expect(projection.blockToLines.get(loop.id)).toEqual([2]);
       expect(projection.blockToLines.get(jump.id)).toEqual([3]);
       expect(projection.blockToLines.get(pick.id)).toEqual([4]);
-      expect(projection.blockToLines.get(turnLeft.id)).toEqual([5]);
+      expect(projection.blockToLines.get(drop.id)).toEqual([5]);
+      expect(projection.blockToLines.get(turnLeft.id)).toEqual([6]);
 
       const js = generateExecutableJsFromWorkspace(workspace);
       expect(js).toContain(`await api.exec('MOVE_FORWARD', ${JSON.stringify(move1.id)});`);
       expect(js).toContain(`await api.loopTick(${JSON.stringify(loop.id)},`);
       expect(js).toContain(`await api.exec('JUMP', ${JSON.stringify(jump.id)});`);
       expect(js).toContain(`await api.exec('PICK_ITEM', ${JSON.stringify(pick.id)});`);
+      expect(js).toContain(`await api.exec('DROP_ITEM', ${JSON.stringify(drop.id)});`);
       expect(js).toContain(`await api.exec('TURN_LEFT', ${JSON.stringify(turnLeft.id)});`);
       expect(js).not.toContain('TURN_RIGHT');
     } finally {

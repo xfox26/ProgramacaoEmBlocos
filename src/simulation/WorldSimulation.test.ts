@@ -176,4 +176,48 @@ describe('WorldSimulation & GridMovementStrategy (Etapa 3.1)', () => {
     expect(out.status).toBe('FALL_VOID');
     expect(out.fatal).toBe(true);
   });
+
+  it('impõe limite de 1 item na mochila e valida depósito na cor certa', () => {
+    const level = createTestLevel();
+    level.world.map = ['WWWWWWW', 'WGGGGGW', 'WWWWWWW'];
+    level.world.start = { x: 1, z: 1, yawDeg: 90 };
+    level.world.goal = { x: 5, z: 1 };
+    level.world.collectibles = [
+      { id: 'yarn-b', x: 2, z: 1, visual: 'yarn', color: 'blue' },
+      { id: 'yarn-y', x: 3, z: 1, visual: 'yarn', color: 'yellow' },
+    ];
+    level.world.dropZones = [
+      { id: 'zone-b', x: 4, z: 1, acceptedColor: 'blue', visual: 'basket' },
+      { id: 'zone-y', x: 5, z: 1, acceptedColor: 'yellow', visual: 'basket' },
+    ];
+
+    const sim = new WorldSimulation(level);
+
+    // Soltar com mochila vazia
+    const emptyDrop = sim.applyAction({ type: 'DROP_ITEM', blockId: 'd0' });
+    expect(emptyDrop.status).toBe('NOTHING_TO_DROP');
+
+    // Pegar novelo azul em (2,1)
+    sim.applyAction({ type: 'MOVE_FORWARD', blockId: 'm1' });
+    const pickBlue = sim.applyAction({ type: 'PICK_ITEM', blockId: 'p1' });
+    expect(pickBlue.status).toBe('COLLECTED');
+    expect(pickBlue.carriedItem).toEqual({ id: 'yarn-b', visual: 'yarn', color: 'blue' });
+
+    // Tentar pegar o amarelo em (3,1) com mochila cheia -> BAG_FULL
+    sim.applyAction({ type: 'MOVE_FORWARD', blockId: 'm2' });
+    const bagFull = sim.applyAction({ type: 'PICK_ITEM', blockId: 'p2' });
+    expect(bagFull.status).toBe('BAG_FULL');
+    expect(bagFull.fatal).toBe(false);
+
+    // Tentar soltar fora de um cesto em (3,1) -> WRONG_DROP_TARGET
+    const wrongTile = sim.applyAction({ type: 'DROP_ITEM', blockId: 'd1' });
+    expect(wrongTile.status).toBe('WRONG_DROP_TARGET');
+
+    // Ir até (5,1) (cesto amarelo) com novelo azul -> cor errada
+    sim.applyAction({ type: 'MOVE_FORWARD', blockId: 'm3' }); // (4,1)
+    sim.applyAction({ type: 'MOVE_FORWARD', blockId: 'm4' }); // (5,1)
+    const wrongColor = sim.applyAction({ type: 'DROP_ITEM', blockId: 'd2' });
+    expect(wrongColor.status).toBe('WRONG_DROP_TARGET');
+    expect(wrongColor.messagePtBr).toContain('outra cor');
+  });
 });

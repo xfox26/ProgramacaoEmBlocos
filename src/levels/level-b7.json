@@ -1,0 +1,55 @@
+{
+  "id": "level-b7",
+  "order": 12,
+  "blockGroup": "B",
+  "missionCode": "B.7",
+  "title": "Fábrica de Carinho",
+  "subtitle": "Desafio final do Bloco B! Combine loop aninhado com pegar e soltar cada novelo no cesto certo.",
+  "hint": "Em cada lado: ande 3 vezes com um repita, pegue o novelo, ande 1 vez, solte no cesto e vire à direita. Repita isso 3 vezes e dê 1 passo final!",
+  "progressiveHints": [
+    "Dentro do 'repita 3 vezes' principal, coloque 'repita 3 vezes { andar }', depois 'pegar', 'andar', 'soltar' e 'virar à direita'.",
+    "Depois que o laço terminar no cesto verde, dê 1 passo para frente até a caminha!"
+  ],
+  "movementMode": "grid",
+  "theme": "park",
+  "pedagogy": {
+    "concept": "loop_aninhado_entregas",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "pegar", "soltar", "repita"],
+    "idealBlockCount": 8,
+    "requireAllCollectibles": true
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" }
+    },
+    "map": [
+      "WWWWWWW",
+      "WGGGGGW",
+      "WWWTWGW",
+      "WWTWTGW",
+      "WGWTWGW",
+      "WGGGGGW",
+      "WWWWWWW"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 1, "z": 4 },
+    "collectibles": [
+      { "id": "yarn-blue", "x": 4, "z": 1, "visual": "yarn", "color": "blue" },
+      { "id": "yarn-yellow", "x": 5, "z": 4, "visual": "yarn", "color": "yellow" },
+      { "id": "yarn-green", "x": 2, "z": 5, "visual": "yarn", "color": "green" }
+    ],
+    "dropZones": [
+      { "id": "zone-blue", "x": 5, "z": 1, "acceptedColor": "blue", "visual": "basket" },
+      { "id": "zone-yellow", "x": 5, "z": 5, "acceptedColor": "yellow", "visual": "basket" },
+      { "id": "zone-green", "x": 1, "z": 5, "acceptedColor": "green", "visual": "basket" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8.2, 8.2],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

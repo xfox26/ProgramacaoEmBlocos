@@ -6,6 +6,11 @@ import level03 from './level-03.json';
 import levelA5 from './level-a5.json';
 import level04 from './level-04.json';
 import level05 from './level-05.json';
+import levelB3 from './level-b3.json';
+import levelB4 from './level-b4.json';
+import levelB5 from './level-b5.json';
+import levelB6 from './level-b6.json';
+import levelB7 from './level-b7.json';
 
 /**
  * Valida invariantes estruturais de uma fase em grade (para evitar mapas quebrados).
@@ -54,6 +59,15 @@ export function validateGridLevel(level: GridLevelDefinition): void {
     }
   }
 
+  for (const zone of level.world.dropZones ?? []) {
+    const zoneTile = getTile(zone.x, zone.z);
+    if (!zoneTile || zoneTile.type !== 'ground') {
+      throw new Error(
+        `Fase "${level.id}": zona de depósito "${zone.id}" deve estar em um tile "ground".`,
+      );
+    }
+  }
+
   if (level.pedagogy.idealBlockCount <= 0) {
     throw new Error(`Fase "${level.id}": idealBlockCount deve ser maior que zero.`);
   }
@@ -71,6 +85,11 @@ const rawLevels: GridLevelDefinition[] = [
   levelA5 as unknown as GridLevelDefinition,
   level04 as unknown as GridLevelDefinition,
   level05 as unknown as GridLevelDefinition,
+  levelB3 as unknown as GridLevelDefinition,
+  levelB4 as unknown as GridLevelDefinition,
+  levelB5 as unknown as GridLevelDefinition,
+  levelB6 as unknown as GridLevelDefinition,
+  levelB7 as unknown as GridLevelDefinition,
 ];
 
 rawLevels.forEach(validateGridLevel);

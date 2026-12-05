@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import type { Pose3D } from '../types';
+import type { CarriedItemInfo, Pose3D } from '../types';
 import { yawDegToThreeRotationY } from './gridCoordinates';
+import { createCollectibleVisualGroup } from './itemMeshes';
 
 /**
  * Rig procedural low-poly/voxel do Gatinho Aventureiro.
@@ -12,6 +13,7 @@ export class CharacterRig {
   public readonly headGroup: THREE.Group;
   public readonly tailGroup: THREE.Group;
   public readonly guideArrow: THREE.Group;
+  public readonly carriedSlot: THREE.Group;
   public readonly paws: {
     frontLeft: THREE.Mesh;
     frontRight: THREE.Mesh;
@@ -27,6 +29,9 @@ export class CharacterRig {
     this.headGroup = new THREE.Group();
     this.tailGroup = new THREE.Group();
     this.guideArrow = new THREE.Group();
+    this.carriedSlot = new THREE.Group();
+    this.carriedSlot.position.set(0, 0.56, 0.14);
+    this.bodyGroup.add(this.carriedSlot);
 
     const furMat = new THREE.MeshStandardMaterial({ color: '#f28c38', roughness: 0.65 });
     const creamMat = new THREE.MeshStandardMaterial({ color: '#fff3dc', roughness: 0.7 });
@@ -198,11 +203,36 @@ export class CharacterRig {
   }
 
   /**
+   * Exibe ou remove o item carregado sobre a mochilinha do gatinho (Etapa 6.2).
+   */
+  public setCarriedItem(item: Omit<CarriedItemInfo, 'id'> | null): void {
+    while (this.carriedSlot.children.length > 0) {
+      const child = this.carriedSlot.children[0];
+      if (!child) break;
+      this.carriedSlot.remove(child);
+      child.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) {
+          obj.geometry.dispose();
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => m.dispose());
+        }
+      });
+    }
+
+    if (!item) return;
+    const mesh = createCollectibleVisualGroup(item.visual, item.color, 0.72);
+    this.carriedSlot.add(mesh);
+  }
+
+  /**
    * Animação suave de espera: respiração leve, rabo balançando e seta guia pulsando.
    */
   public updateIdle(elapsedSeconds: number): void {
     this.bodyGroup.position.y = Math.sin(elapsedSeconds * 2.8) * 0.015;
     this.tailGroup.rotation.z = Math.sin(elapsedSeconds * 4.2) * 0.28;
     this.guideMat.emissiveIntensity = 0.35 + (Math.sin(elapsedSeconds * 3.5) + 1) * 0.18;
+    if (this.carriedSlot.children.length > 0) {
+      this.carriedSlot.rotation.y = elapsedSeconds * 1.8;
+    }
   }
 }

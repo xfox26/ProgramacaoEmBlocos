@@ -1,0 +1,46 @@
+{
+  "id": "level-b6",
+  "order": 11,
+  "blockGroup": "B",
+  "missionCode": "B.6",
+  "title": "Escada Repetida",
+  "subtitle": "Use um laço dentro de outro laço (loop aninhado) para percorrer os 3 lados compridos!",
+  "hint": "Cada lado tem 4 passos e 1 curva à direita. Coloque 'repita 4 vezes { andar }' e 'virar à direita' dentro de 'repita 3 vezes'!",
+  "progressiveHints": [
+    "Você precisa repetir 3 vezes o conjunto de 'andar 4 casas' + 'virar à direita'.",
+    "Para 3 estrelas, use apenas 4 blocos: repita 3 -> (repita 4 -> andar) + virar à direita."
+  ],
+  "movementMode": "grid",
+  "theme": "meadow",
+  "pedagogy": {
+    "concept": "loop_aninhado",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "repita"],
+    "idealBlockCount": 4,
+    "requireAllCollectibles": false
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" }
+    },
+    "map": [
+      "WWWWWWW",
+      "WGGGGGW",
+      "WWWTWGW",
+      "WWTWTGW",
+      "WWWTWGW",
+      "WGGGGGW",
+      "WWWWWWW"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 1, "z": 5 },
+    "collectibles": []
+  },
+  "camera": {
+    "offset": [0, 8.2, 8.2],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

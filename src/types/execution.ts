@@ -1,4 +1,5 @@
 import type { ActionType } from './actions';
+import type { CollectibleVisual, ItemColor } from './level';
 
 /**
  * Pose contínua unificada no espaço 3D (usada tanto no modo grade quanto no futuro modo 360°).
@@ -23,9 +24,19 @@ export type ActionOutcomeStatus =
   | 'SUCCESS'
   | 'COLLECTED'
   | 'NOTHING_TO_PICK'
+  | 'BAG_FULL'
+  | 'DROPPED'
+  | 'NOTHING_TO_DROP'
+  | 'WRONG_DROP_TARGET'
   | 'BUMP_OBSTACLE'
   | 'FALL_WATER'
   | 'FALL_VOID';
+
+export interface CarriedItemInfo {
+  id: string;
+  visual: CollectibleVisual;
+  color?: ItemColor;
+}
 
 export interface SimulationOutcome {
   action: ActionType;
@@ -35,6 +46,9 @@ export interface SimulationOutcome {
   status: ActionOutcomeStatus;
   fatal: boolean;
   collectedItemId?: string;
+  droppedItemId?: string;
+  dropZoneId?: string;
+  carriedItem?: CarriedItemInfo | null;
   messagePtBr?: string;
 }
 

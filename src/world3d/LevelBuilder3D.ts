@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type {
   CollectibleDefinition,
+  DropZoneDefinition,
   GridLevelDefinition,
   LevelTheme,
   TileDefinition,
@@ -10,6 +11,7 @@ import {
   getTileHeightAt,
   gridToWorldPosition,
 } from './gridCoordinates';
+import { ITEM_COLOR_PALETTES, createCollectibleVisualGroup } from './itemMeshes';
 
 export interface PuddleRippleEffect {
   ring: THREE.Mesh;
@@ -22,10 +24,16 @@ export interface GrassTuftEffect {
   phaseOffset: number;
 }
 
+export interface BuiltDropZone {
+  group: THREE.Group;
+  depositedMesh: THREE.Group;
+}
+
 export interface BuiltGridLevel {
   root: THREE.Group;
   center: [number, number, number];
   collectibles: Map<string, THREE.Group>;
+  dropZones: Map<string, BuiltDropZone>;
   waterMeshes: THREE.Mesh[];
   puddleRipples: PuddleRippleEffect[];
   grassTufts: GrassTuftEffect[];
@@ -300,90 +308,61 @@ function createCollectibleMesh(
   wy: number,
   wz: number,
 ): THREE.Group {
-  const group = new THREE.Group();
+  const group = createCollectibleVisualGroup(item.visual, item.color, 1);
   group.position.set(wx, wy + 0.34, wz);
   group.userData.baseY = wy + 0.34;
-
-  if (item.visual === 'yarn') {
-    const coreMat = new THREE.MeshStandardMaterial({ color: '#ff6b9d', roughness: 0.75 });
-    const strandLightMat = new THREE.MeshStandardMaterial({
-      color: '#ff94ba',
-      roughness: 0.7,
-    });
-    const strandDarkMat = new THREE.MeshStandardMaterial({
-      color: '#e64980',
-      roughness: 0.72,
-    });
-
-    const core = new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 12), coreMat);
-    core.castShadow = true;
-    group.add(core);
-
-    // Fios enrolados em diferentes ângulos para dar aparência de novelo
-    const ringGeo = new THREE.TorusGeometry(0.148, 0.022, 6, 18);
-    const ringAngles: Array<[number, number, number]> = [
-      [0.35, 0.2, 0],
-      [1.25, -0.4, 0.5],
-      [-0.6, 1.1, 0.3],
-      [0.85, 1.8, -0.4],
-      [-1.1, -0.7, 0.8],
-    ];
-    ringAngles.forEach(([rx, ry, rz], idx) => {
-      const strand = new THREE.Mesh(
-        ringGeo,
-        idx % 2 === 0 ? strandLightMat : strandDarkMat,
-      );
-      strand.rotation.set(rx, ry, rz);
-      strand.castShadow = true;
-      group.add(strand);
-    });
-
-    // Fiozinho solto escapando do novelo em curva suave
-    const looseCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.12, -0.05, 0.06),
-      new THREE.Vector3(0.22, -0.14, 0.12),
-      new THREE.Vector3(0.28, -0.19, 0.02),
-      new THREE.Vector3(0.24, -0.22, -0.09),
-    ]);
-    const looseThread = new THREE.Mesh(
-      new THREE.TubeGeometry(looseCurve, 12, 0.016, 6, false),
-      strandLightMat,
-    );
-    looseThread.castShadow = true;
-    group.add(looseThread);
-  } else if (item.visual === 'star') {
-    const star = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.22, 0),
-      new THREE.MeshStandardMaterial({
-        color: '#ffd43b',
-        emissive: '#f59f00',
-        emissiveIntensity: 0.25,
-        roughness: 0.3,
-      }),
-    );
-    star.castShadow = true;
-    group.add(star);
-  } else {
-    // Peixinho dourado low-poly
-    const fishMat = new THREE.MeshStandardMaterial({
-      color: '#ffb703',
-      emissive: '#fb8500',
-      emissiveIntensity: 0.2,
-      roughness: 0.35,
-    });
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), fishMat);
-    body.scale.set(1.35, 0.85, 0.75);
-    body.castShadow = true;
-    group.add(body);
-
-    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.16, 4), fishMat);
-    tail.rotation.z = -Math.PI / 2;
-    tail.position.x = -0.22;
-    tail.castShadow = true;
-    group.add(tail);
-  }
-
   return group;
+}
+
+function createDropZoneVisual(
+  zone: DropZoneDefinition,
+  wx: number,
+  wy: number,
+  wz: number,
+): BuiltDropZone {
+  const palette = ITEM_COLOR_PALETTES[zone.acceptedColor];
+  const group = new THREE.Group();
+  group.position.set(wx, wy, wz);
+
+  // Base do cesto/caminha colorida
+  const rim = new THREE.Mesh(
+    new THREE.TorusGeometry(0.32, 0.08, 10, 20),
+    new THREE.MeshStandardMaterial({ color: palette.main, roughness: 0.65 }),
+  );
+  rim.rotation.x = Math.PI / 2;
+  rim.position.y = 0.08;
+  rim.castShadow = true;
+  rim.receiveShadow = true;
+  group.add(rim);
+
+  const innerMat = new THREE.MeshStandardMaterial({ color: palette.light, roughness: 0.8 });
+  const cushion = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 16), innerMat);
+  cushion.position.y = 0.04;
+  cushion.receiveShadow = true;
+  group.add(cushion);
+
+  // Postinho indicador colorido no canto do cesto
+  const post = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.02, 0.02, 0.28, 6),
+    new THREE.MeshStandardMaterial({ color: '#8d5b36', roughness: 0.85 }),
+  );
+  post.position.set(0.3, 0.14, -0.28);
+  group.add(post);
+
+  const flag = new THREE.Mesh(
+    new THREE.BoxGeometry(0.14, 0.1, 0.03),
+    new THREE.MeshStandardMaterial({ color: palette.main, roughness: 0.45 }),
+  );
+  flag.position.set(0.36, 0.24, -0.28);
+  group.add(flag);
+
+  // Novelo depositado que aparece dentro do cesto após soltar()
+  const depositedMesh = createCollectibleVisualGroup('yarn', zone.acceptedColor, 0.88);
+  depositedMesh.position.set(0, 0.18, 0);
+  depositedMesh.visible = false;
+  group.add(depositedMesh);
+
+  return { group, depositedMesh };
 }
 
 function createGoalCatBed(wx: number, wy: number, wz: number): {
@@ -438,6 +417,7 @@ export function buildGridLevel3D(level: GridLevelDefinition): BuiltGridLevel {
   const palette = THEME_PALETTES[level.theme] ?? THEME_PALETTES.meadow;
   const root = new THREE.Group();
   const collectibles = new Map<string, THREE.Group>();
+  const dropZones = new Map<string, BuiltDropZone>();
   const waterMeshes: THREE.Mesh[] = [];
   const puddleRipples: PuddleRippleEffect[] = [];
   const grassTufts: GrassTuftEffect[] = [];
@@ -495,6 +475,15 @@ export function buildGridLevel3D(level: GridLevelDefinition): BuiltGridLevel {
     root.add(meshGroup);
   }
 
+  // Zonas de depósito coloridas (Bloco B.4+)
+  for (const zone of world.dropZones ?? []) {
+    const height = getTileHeightAt(world, zone.x, zone.z);
+    const pos = gridToWorldPosition(world, zone.x, zone.z, height);
+    const builtZone = createDropZoneVisual(zone, pos.x, pos.y, pos.z);
+    dropZones.set(zone.id, builtZone);
+    root.add(builtZone.group);
+  }
+
   // Objetivo (caminha aconchegante do gatinho)
   const goalHeight = getTileHeightAt(world, world.goal.x, world.goal.z);
   const goalPos = gridToWorldPosition(world, world.goal.x, world.goal.z, goalHeight);
@@ -505,6 +494,7 @@ export function buildGridLevel3D(level: GridLevelDefinition): BuiltGridLevel {
     root,
     center: computeGridMapCenter(world),
     collectibles,
+    dropZones,
     waterMeshes,
     puddleRipples,
     grassTufts,
