@@ -2,6 +2,8 @@ import type { BlockTypeId } from './actions';
 
 export type MovementMode = 'grid' | 'free360';
 
+export type BlockGroupId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G';
+
 export type LevelTheme = 'meadow' | 'park' | 'beach' | 'night';
 
 export type TileType = 'void' | 'water' | 'ground' | 'low_obstacle' | 'obstacle';
@@ -113,6 +115,8 @@ export interface Free360WorldDefinition {
 interface BaseLevelDefinition {
   id: string;
   order: number;
+  blockGroup?: BlockGroupId;
+  missionCode?: string;
   title: string;
   subtitle: string;
   hint: string;

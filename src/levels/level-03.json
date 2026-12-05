@@ -1,6 +1,8 @@
 {
   "id": "level-03",
   "order": 3,
+  "blockGroup": "A",
+  "missionCode": "A.4",
   "title": "Pulo e Tesouro!",
   "subtitle": "Pule a poça de água, pegue o peixinho dourado e suba o degrau até a caminha!",
   "hint": "Use Pular para passar por cima da poça, Pegar em cima do peixinho e Pular de novo para subir o degrau.",

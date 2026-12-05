@@ -1,6 +1,8 @@
 {
   "id": "level-05",
   "order": 5,
+  "blockGroup": "B",
+  "missionCode": "B.2",
   "title": "Volta na Praça",
   "subtitle": "Pegue os 3 novelos pela praça usando um laço com vários comandos dentro!",
   "hint": "O caminho se repete 3 vezes: andar 2 casas, pegar o novelo e virar à direita.",

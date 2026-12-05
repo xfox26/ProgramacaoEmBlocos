@@ -168,6 +168,7 @@ export function App() {
         header={
           <LevelHeader
             levelOrder={sessionState.level.order}
+            missionCode={sessionState.level.missionCode}
             levelTitle={sessionState.level.title}
             levelSubtitle={sessionState.level.subtitle}
             blocksUsed={sessionState.blocksUsed}

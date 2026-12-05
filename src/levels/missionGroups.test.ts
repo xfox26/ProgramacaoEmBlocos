@@ -1,0 +1,17 @@
+import { describe, expect, it } from 'vitest';
+import { MVP_LEVELS, groupLevelsByBlock } from './index';
+
+describe('groupLevelsByBlock (Etapa 5.1)', () => {
+  it('agrupa as fases existentes nos Blocos A e B mantendo os blocos futuros preparados', () => {
+    const groups = groupLevelsByBlock(MVP_LEVELS);
+    expect(groups.map((g) => g.meta.id)).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G']);
+
+    const groupA = groups.find((g) => g.meta.id === 'A');
+    const groupB = groups.find((g) => g.meta.id === 'B');
+    const groupC = groups.find((g) => g.meta.id === 'C');
+
+    expect(groupA?.levels.map((l) => l.missionCode)).toEqual(['A.1', 'A.2', 'A.4']);
+    expect(groupB?.levels.map((l) => l.missionCode)).toEqual(['B.1', 'B.2']);
+    expect(groupC?.levels).toEqual([]);
+  });
+});

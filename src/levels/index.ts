@@ -78,3 +78,10 @@ export const MVP_LEVELS: readonly LevelDefinition[] = [...rawLevels].sort(
 export function getLevelById(id: string): LevelDefinition | undefined {
   return MVP_LEVELS.find((level) => level.id === id);
 }
+
+export {
+  BLOCK_GROUP_META,
+  groupLevelsByBlock,
+  type BlockGroupMeta,
+  type GroupedMissions,
+} from './missionGroups';

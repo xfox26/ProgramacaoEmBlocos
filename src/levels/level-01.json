@@ -1,6 +1,8 @@
 {
   "id": "level-01",
   "order": 1,
+  "blockGroup": "A",
+  "missionCode": "A.1",
   "title": "Primeiros Passos",
   "subtitle": "Ajude o gatinho a andar em linha reta até a caminha aconchegante!",
   "hint": "Encaixe 3 blocos de 'andar para frente' abaixo de 'Quando clicar em Executar'.",

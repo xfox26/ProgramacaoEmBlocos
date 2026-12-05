@@ -2,6 +2,7 @@ import styles from './LevelHeader.module.css';
 
 export interface LevelHeaderProps {
   levelOrder: number;
+  missionCode?: string;
   levelTitle: string;
   levelSubtitle: string;
   blocksUsed: number;
@@ -12,6 +13,7 @@ export interface LevelHeaderProps {
 
 export function LevelHeader({
   levelOrder,
+  missionCode,
   levelTitle,
   levelSubtitle,
   blocksUsed,
@@ -38,10 +40,10 @@ export function LevelHeader({
           type="button"
           className={styles.levelButton}
           onClick={onOpenLevelSelect}
-          title="Escolher outra fase"
+          title="Escolher outra missão"
         >
           <span aria-hidden="true">🐾</span>
-          <span>Fase {levelOrder} ▾</span>
+          <span>Missão {missionCode ?? levelOrder} ▾</span>
         </button>
 
         <div className={styles.titles}>
