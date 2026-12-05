@@ -1,0 +1,61 @@
+{
+  "id": "level-c6",
+  "blockGroup": "C",
+  "missionCode": "C.6",
+  "order": 18,
+  "title": "Armazém dos Cães",
+  "subtitle": "Use empurrar e puxar para abrir caminho entre 2 cães!",
+  "hint": "Empurre a primeira caixa para tapar o primeiro cão, depois puxe a segunda caixa 2 vezes para trás e contorne por baixo.",
+  "movementMode": "grid",
+  "theme": "night",
+  "pedagogy": {
+    "concept": "puzzle espacial com empurrar e puxar múltiplas caixas",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "empurrar", "puxar"],
+    "idealBlockCount": 24,
+    "requireAllCollectibles": false
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" },
+      "G": { "type": "ground", "height": 0, "visual": "stone" }
+    },
+    "map": [
+      "TTTTTTTTT",
+      "TGTGTGTTT",
+      "TGGGTGTTT",
+      "TTGGGGTTT",
+      "TTTGGGGGT",
+      "TTTGGGTTT",
+      "TTTTTTTTT"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 180 },
+    "goal": { "x": 7, "z": 4 },
+    "collectibles": [],
+    "movableBoxes": [
+      { "id": "box-c6-1", "x": 2, "z": 2 },
+      { "id": "box-c6-2", "x": 6, "z": 4 }
+    ],
+    "guardDogs": [
+      {
+        "id": "dog-c6-1",
+        "visionRange": 3,
+        "path": [
+          { "x": 3, "z": 1, "yawDeg": 180 }
+        ]
+      },
+      {
+        "id": "dog-c6-2",
+        "visionRange": 2,
+        "path": [
+          { "x": 5, "z": 1, "yawDeg": 180 }
+        ]
+      }
+    ]
+  },
+  "camera": {
+    "offset": [0, 9.8, 9.8],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

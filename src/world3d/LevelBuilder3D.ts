@@ -2,10 +2,14 @@ import * as THREE from 'three';
 import type {
   CollectibleDefinition,
   DropZoneDefinition,
+  GateDefinition,
   GridLevelDefinition,
   LevelTheme,
+  MovableBoxDefinition,
+  PressurePlateDefinition,
   TileDefinition,
 } from '../types';
+import { GuardDogRig } from './GuardDogRig';
 import {
   computeGridMapCenter,
   getTileHeightAt,
@@ -29,11 +33,32 @@ export interface BuiltDropZone {
   depositedMesh: THREE.Group;
 }
 
+export interface BuiltPressurePlate {
+  group: THREE.Group;
+  pad: THREE.Mesh;
+  mat: THREE.MeshStandardMaterial;
+  x: number;
+  z: number;
+  gateId: string;
+}
+
+export interface BuiltGate {
+  group: THREE.Group;
+  barrier: THREE.Object3D;
+  visual: 'gate' | 'bridge';
+  x: number;
+  z: number;
+}
+
 export interface BuiltGridLevel {
   root: THREE.Group;
   center: [number, number, number];
   collectibles: Map<string, THREE.Group>;
   dropZones: Map<string, BuiltDropZone>;
+  boxes: Map<string, THREE.Group>;
+  guardDogs: Map<string, GuardDogRig>;
+  pressurePlates: Map<string, BuiltPressurePlate>;
+  gates: Map<string, BuiltGate>;
   waterMeshes: THREE.Mesh[];
   puddleRipples: PuddleRippleEffect[];
   grassTufts: GrassTuftEffect[];
@@ -89,7 +114,9 @@ function createGroundTile(
 
   const isEven = (x + z) % 2 === 0;
   let topColor = isEven ? palette.grassLight : palette.grassDark;
-  if (tile.visual === 'stone') {
+  if (tile.type === 'tall_grass') {
+    topColor = isEven ? '#4da852' : '#3d9142';
+  } else if (tile.visual === 'stone') {
     topColor = isEven ? '#cbd5e1' : '#b6c2d1';
   } else if (tile.visual === 'wood') {
     topColor = isEven ? '#d9a066' : '#c78c52';
@@ -409,6 +436,197 @@ function createGoalCatBed(wx: number, wy: number, wz: number): {
   return { group, beacon };
 }
 
+function createTallGrassTuftsForTile(
+  wx: number,
+  wy: number,
+  wz: number,
+): GrassTuftEffect[] {
+  const effects: GrassTuftEffect[] = [];
+  const bladeMatDark = new THREE.MeshStandardMaterial({ color: '#2b7a38', roughness: 0.72 });
+  const bladeMatLight = new THREE.MeshStandardMaterial({ color: '#3ea34b', roughness: 0.68 });
+  const bladeGeo = new THREE.ConeGeometry(0.048, 0.48, 4);
+  bladeGeo.translate(0, 0.24, 0);
+
+  const clusterOffsets: Array<[number, number]> = [
+    [-0.24, -0.22],
+    [0.24, -0.22],
+    [-0.22, 0.24],
+    [0.24, 0.22],
+    [0.0, 0.0],
+  ];
+
+  clusterOffsets.forEach(([ox, oz], idx) => {
+    const tuft = new THREE.Group();
+    tuft.position.set(wx + ox, wy, wz + oz);
+
+    for (let b = 0; b < 3; b++) {
+      const blade = new THREE.Mesh(bladeGeo, (b + idx) % 2 === 0 ? bladeMatDark : bladeMatLight);
+      blade.position.set((b - 1) * 0.055, 0, ((b + idx) % 2) * 0.04 - 0.02);
+      blade.rotation.z = (b - 1) * 0.16;
+      blade.rotation.x = (idx % 2 === 0 ? 1 : -1) * 0.08;
+      blade.scale.y = idx === 4 ? 0.78 + (b % 2) * 0.12 : 0.95 + (b % 3) * 0.15;
+      blade.castShadow = true;
+      tuft.add(blade);
+    }
+
+    effects.push({
+      group: tuft,
+      phaseOffset: wx * 0.8 + wz * 0.6 + idx * 1.1,
+    });
+  });
+
+  return effects;
+}
+
+function createMovableBoxVisual(
+  box: MovableBoxDefinition,
+  wx: number,
+  wy: number,
+  wz: number,
+): THREE.Group {
+  const group = new THREE.Group();
+  group.name = `movable-box-${box.id}`;
+  group.position.set(wx, wy, wz);
+
+  const cardboardMat = new THREE.MeshStandardMaterial({ color: '#d49a59', roughness: 0.85 });
+  const flapMat = new THREE.MeshStandardMaterial({ color: '#c48645', roughness: 0.85 });
+  const tapeMat = new THREE.MeshStandardMaterial({ color: '#ead2a8', roughness: 0.55 });
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.64, 0.68), cardboardMat);
+  body.position.y = 0.32;
+  body.castShadow = true;
+  body.receiveShadow = true;
+  group.add(body);
+
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(0.71, 0.05, 0.71), flapMat);
+  lid.position.y = 0.63;
+  lid.castShadow = true;
+  group.add(lid);
+
+  const tapeTop = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 0.72), tapeMat);
+  tapeTop.position.y = 0.635;
+  group.add(tapeTop);
+
+  const tapeFront = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.7), tapeMat);
+  tapeFront.position.y = 0.52;
+  group.add(tapeFront);
+
+  return group;
+}
+
+function createPressurePlateVisual(
+  plate: PressurePlateDefinition,
+  wx: number,
+  wy: number,
+  wz: number,
+): BuiltPressurePlate {
+  const group = new THREE.Group();
+  group.position.set(wx, wy, wz);
+
+  const frameMat = new THREE.MeshStandardMaterial({ color: '#495057', roughness: 0.7 });
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.04, 0.74), frameMat);
+  frame.position.y = 0.02;
+  frame.receiveShadow = true;
+  group.add(frame);
+
+  const mat = new THREE.MeshStandardMaterial({
+    color: '#ff922b',
+    emissive: '#e8590c',
+    emissiveIntensity: 0.35,
+    roughness: 0.4,
+  });
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.07, 0.56), mat);
+  pad.position.y = 0.065;
+  pad.castShadow = true;
+  group.add(pad);
+
+  return {
+    group,
+    pad,
+    mat,
+    x: plate.x,
+    z: plate.z,
+    gateId: plate.gateId,
+  };
+}
+
+function createGateVisual(
+  gate: GateDefinition,
+  wx: number,
+  wy: number,
+  wz: number,
+  tileSize: number,
+): BuiltGate {
+  const visual = gate.visual ?? 'gate';
+  const group = new THREE.Group();
+  group.position.set(wx, wy, wz);
+
+  if (visual === 'bridge') {
+    const deckGroup = new THREE.Group();
+    const plankMat = new THREE.MeshStandardMaterial({ color: '#b0723b', roughness: 0.8 });
+    const railMat = new THREE.MeshStandardMaterial({ color: '#7f4f24', roughness: 0.85 });
+
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(tileSize * 0.9, 0.1, tileSize * 0.9), plankMat);
+    deck.position.set(0, 0.05, tileSize * 0.45);
+    deck.castShadow = true;
+    deck.receiveShadow = true;
+    deckGroup.add(deck);
+
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(tileSize * 0.94, 0.14, 0.08), railMat);
+    trim.position.set(0, 0.06, tileSize * 0.05);
+    deckGroup.add(trim);
+
+    // Pivot na borda traseira (-Z ou +Z): fechado = levantado em pé, aberto = abaixado sobre a água
+    deckGroup.position.set(0, -0.02, -tileSize * 0.45);
+    deckGroup.rotation.x = -Math.PI / 2.2;
+    group.add(deckGroup);
+
+    return {
+      group,
+      barrier: deckGroup,
+      visual,
+      x: gate.x,
+      z: gate.z,
+    };
+  }
+
+  const barrier = new THREE.Group();
+  const postMat = new THREE.MeshStandardMaterial({ color: '#8d5524', roughness: 0.78 });
+  const barMat = new THREE.MeshStandardMaterial({ color: '#c68642', roughness: 0.72 });
+
+  const leftPost = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.75, 0.12), postMat);
+  leftPost.position.set(-0.34, 0.375, 0);
+  leftPost.castShadow = true;
+  const rightPost = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.75, 0.12), postMat);
+  rightPost.position.set(0.34, 0.375, 0);
+  rightPost.castShadow = true;
+  const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.14, 0.09), barMat);
+  topBar.position.set(0, 0.56, 0);
+  topBar.castShadow = true;
+  const midBar = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.14, 0.09), barMat);
+  midBar.position.set(0, 0.28, 0);
+  midBar.castShadow = true;
+
+  barrier.add(leftPost, rightPost, topBar, midBar);
+  group.add(barrier);
+
+  return {
+    group,
+    barrier,
+    visual,
+    x: gate.x,
+    z: gate.z,
+  };
+}
+
+function yawDegToDelta(yawDeg: number): { dx: number; dz: number } {
+  const n = ((yawDeg % 360) + 360) % 360;
+  if (n === 0) return { dx: 0, dz: -1 };
+  if (n === 90) return { dx: 1, dz: 0 };
+  if (n === 180) return { dx: 0, dz: 1 };
+  return { dx: -1, dz: 0 };
+}
+
 /**
  * Constrói a cena 3D completa de uma fase em grade a partir do JSON (LevelDefinition).
  */
@@ -418,6 +636,10 @@ export function buildGridLevel3D(level: GridLevelDefinition): BuiltGridLevel {
   const root = new THREE.Group();
   const collectibles = new Map<string, THREE.Group>();
   const dropZones = new Map<string, BuiltDropZone>();
+  const boxes = new Map<string, THREE.Group>();
+  const guardDogs = new Map<string, GuardDogRig>();
+  const pressurePlates = new Map<string, BuiltPressurePlate>();
+  const gates = new Map<string, BuiltGate>();
   const waterMeshes: THREE.Mesh[] = [];
   const puddleRipples: PuddleRippleEffect[] = [];
   const grassTufts: GrassTuftEffect[] = [];
@@ -437,7 +659,7 @@ export function buildGridLevel3D(level: GridLevelDefinition): BuiltGridLevel {
         continue;
       }
 
-      // Ground, low_obstacle e obstacle possuem uma base de chão
+      // Ground, tall_grass, low_obstacle e obstacle possuem uma base de chão
       root.add(
         createGroundTile(
           tile,
@@ -450,7 +672,13 @@ export function buildGridLevel3D(level: GridLevelDefinition): BuiltGridLevel {
       );
 
       const pos = gridToWorldPosition(world, gx, gz, tile.height ?? 0);
-      if (tile.type === 'ground' && (!tile.visual || tile.visual === 'grass')) {
+      if (tile.type === 'tall_grass') {
+        const tallTufts = createTallGrassTuftsForTile(pos.x, pos.y, pos.z);
+        for (const tuft of tallTufts) {
+          grassTufts.push(tuft);
+          root.add(tuft.group);
+        }
+      } else if (tile.type === 'ground' && (!tile.visual || tile.visual === 'grass')) {
         const tufts = createGrassTuftsForTile(pos.x, pos.y, pos.z, palette);
         for (const tuft of tufts) {
           grassTufts.push(tuft);
@@ -484,6 +712,67 @@ export function buildGridLevel3D(level: GridLevelDefinition): BuiltGridLevel {
     root.add(builtZone.group);
   }
 
+  // Botões de pressão (Bloco C.7+)
+  for (const plate of world.pressurePlates ?? []) {
+    const height = getTileHeightAt(world, plate.x, plate.z);
+    const pos = gridToWorldPosition(world, plate.x, plate.z, height);
+    const builtPlate = createPressurePlateVisual(plate, pos.x, pos.y, pos.z);
+    pressurePlates.set(plate.id, builtPlate);
+    root.add(builtPlate.group);
+  }
+
+  // Portões / pontes retráteis (Bloco C.7+)
+  for (const gate of world.gates ?? []) {
+    const tile = world.legend[world.map[gate.z]?.[gate.x] ?? ''];
+    const height = tile?.type === 'water' || tile?.type === 'void' ? 0 : getTileHeightAt(world, gate.x, gate.z);
+    const pos = gridToWorldPosition(world, gate.x, gate.z, height);
+    const builtGate = createGateVisual(gate, pos.x, pos.y, pos.z, world.tileSize);
+    gates.set(gate.id, builtGate);
+    root.add(builtGate.group);
+  }
+
+  // Caixas de papelão empurráveis/puxáveis (Bloco C.5+)
+  for (const box of world.movableBoxes ?? []) {
+    const height = getTileHeightAt(world, box.x, box.z);
+    const pos = gridToWorldPosition(world, box.x, box.z, height);
+    const boxGroup = createMovableBoxVisual(box, pos.x, pos.y, pos.z);
+    boxes.set(box.id, boxGroup);
+    root.add(boxGroup);
+  }
+
+  // Cães de guarda por turno (Bloco C.1+)
+  for (const dog of world.guardDogs ?? []) {
+    const dogRig = new GuardDogRig(dog.id, world.tileSize);
+    const step = dog.path[0] ?? { x: 0, z: 0, yawDeg: 0 };
+    const dogHeight = getTileHeightAt(world, step.x, step.z);
+    dogRig.setGridPose(step.x, step.z, step.yawDeg, dogHeight * world.elevationStep, world.tileSize);
+
+    const visionRange = dog.visionRange ?? 3;
+    const { dx, dz } = yawDegToDelta(step.yawDeg);
+    const initialCells: Array<{ x: number; z: number }> = [];
+    for (let s = 1; s <= visionRange; s++) {
+      const cx = step.x + dx * s;
+      const cz = step.z + dz * s;
+      const symbol = world.map[cz]?.[cx];
+      const t = symbol ? world.legend[symbol] : undefined;
+      const hasBox = (world.movableBoxes ?? []).some((b) => b.x === cx && b.z === cz);
+      const hasClosedGate = (world.gates ?? []).some((g) => g.x === cx && g.z === cz);
+      if (!t || t.type === 'obstacle' || hasBox || hasClosedGate) {
+        break;
+      }
+      initialCells.push({ x: cx, z: cz });
+    }
+    dogRig.updateVisionCells(
+      { visionCells: initialCells },
+      (cx, cz) => getTileHeightAt(world, cx, cz) * world.elevationStep,
+      world.tileSize,
+    );
+
+    guardDogs.set(dog.id, dogRig);
+    root.add(dogRig.root);
+    root.add(dogRig.visionGroup);
+  }
+
   // Objetivo (caminha aconchegante do gatinho)
   const goalHeight = getTileHeightAt(world, world.goal.x, world.goal.z);
   const goalPos = gridToWorldPosition(world, world.goal.x, world.goal.z, goalHeight);
@@ -495,6 +784,10 @@ export function buildGridLevel3D(level: GridLevelDefinition): BuiltGridLevel {
     center: computeGridMapCenter(world),
     collectibles,
     dropZones,
+    boxes,
+    guardDogs,
+    pressurePlates,
+    gates,
     waterMeshes,
     puddleRipples,
     grassTufts,

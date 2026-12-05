@@ -22,6 +22,7 @@ export class CharacterRig {
   };
 
   private readonly guideMat: THREE.MeshStandardMaterial;
+  private hiding = false;
 
   constructor() {
     this.root = new THREE.Group();
@@ -189,17 +190,30 @@ export class CharacterRig {
   }
 
   /**
-   * Restaura o corpo e membros para postura neutra após animações de ação.
+   * Restaura o corpo e membros para postura neutra (ou agachada se escondido) após animações de ação.
    */
   public resetPoseTransforms(): void {
-    this.bodyGroup.position.set(0, 0, 0);
+    this.bodyGroup.position.set(0, this.hiding ? -0.02 : 0, 0);
     this.bodyGroup.rotation.set(0, 0, 0);
-    this.bodyGroup.scale.set(1, 1, 1);
-    this.headGroup.rotation.set(0, 0, 0);
+    if (this.hiding) {
+      this.bodyGroup.scale.set(1.08, 0.54, 1.08);
+      this.headGroup.rotation.set(0.22, 0, 0);
+    } else {
+      this.bodyGroup.scale.set(1, 1, 1);
+      this.headGroup.rotation.set(0, 0, 0);
+    }
     this.paws.frontLeft.position.y = 0.06;
     this.paws.frontRight.position.y = 0.06;
     this.paws.backLeft.position.y = 0.06;
     this.paws.backRight.position.y = 0.06;
+  }
+
+  /**
+   * Alterna a postura agachada na grama alta (Bloco C).
+   */
+  public setHiding(hiding: boolean): void {
+    this.hiding = hiding;
+    this.resetPoseTransforms();
   }
 
   /**
@@ -228,8 +242,9 @@ export class CharacterRig {
    * Animação suave de espera: respiração leve, rabo balançando e seta guia pulsando.
    */
   public updateIdle(elapsedSeconds: number): void {
-    this.bodyGroup.position.y = Math.sin(elapsedSeconds * 2.8) * 0.015;
-    this.tailGroup.rotation.z = Math.sin(elapsedSeconds * 4.2) * 0.28;
+    const baseY = this.hiding ? -0.02 : 0;
+    this.bodyGroup.position.y = baseY + Math.sin(elapsedSeconds * 2.8) * (this.hiding ? 0.008 : 0.015);
+    this.tailGroup.rotation.z = Math.sin(elapsedSeconds * (this.hiding ? 2.4 : 4.2)) * (this.hiding ? 0.14 : 0.28);
     this.guideMat.emissiveIntensity = 0.35 + (Math.sin(elapsedSeconds * 3.5) + 1) * 0.18;
     if (this.carriedSlot.children.length > 0) {
       this.carriedSlot.rotation.y = elapsedSeconds * 1.8;

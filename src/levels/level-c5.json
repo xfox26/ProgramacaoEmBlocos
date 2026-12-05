@@ -1,0 +1,51 @@
+{
+  "id": "level-c5",
+  "blockGroup": "C",
+  "missionCode": "C.5",
+  "order": 17,
+  "title": "Esconde-Esconde com Caixa",
+  "subtitle": "Empurre a caixa de papelão para bloquear a visão do cão!",
+  "hint": "Empurre a caixa 2 vezes até ela ficar bem na frente do cão de guarda, depois contorne por baixo.",
+  "movementMode": "grid",
+  "theme": "meadow",
+  "pedagogy": {
+    "concept": "objetos móveis bloqueando visão (empurrar / puxar)",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "empurrar", "puxar"],
+    "idealBlockCount": 8,
+    "requireAllCollectibles": false
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" }
+    },
+    "map": [
+      "TTTTTTTT",
+      "TTTTGTTT",
+      "TGGGGTTT",
+      "TTTGGGGT",
+      "TTTTTTTT"
+    ],
+    "start": { "x": 1, "z": 2, "yawDeg": 90 },
+    "goal": { "x": 6, "z": 3 },
+    "collectibles": [],
+    "movableBoxes": [
+      { "id": "box-c5-1", "x": 2, "z": 2 }
+    ],
+    "guardDogs": [
+      {
+        "id": "dog-c5-1",
+        "visionRange": 3,
+        "path": [
+          { "x": 4, "z": 1, "yawDeg": 180 }
+        ]
+      }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8.4, 8.4],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

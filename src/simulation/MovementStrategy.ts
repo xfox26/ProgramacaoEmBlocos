@@ -1,4 +1,9 @@
-import type { ActionCommand, Pose3D, SimulationOutcome } from '../types';
+import type {
+  ActionCommand,
+  DynamicWorldSnapshot,
+  Pose3D,
+  SimulationOutcome,
+} from '../types';
 
 export interface GoalCheckResult {
   reached: boolean;
@@ -11,6 +16,7 @@ export interface GoalCheckResult {
 export interface MovementStrategy {
   getInitialPose(): Pose3D;
   getInitialCollectibleIds(): string[];
+  getInitialWorldSnapshot?(): DynamicWorldSnapshot | undefined;
   getCurrentPose(): Pose3D;
   getCollectedIds(): string[];
   reset(): void;

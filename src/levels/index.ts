@@ -11,6 +11,13 @@ import levelB4 from './level-b4.json';
 import levelB5 from './level-b5.json';
 import levelB6 from './level-b6.json';
 import levelB7 from './level-b7.json';
+import levelC1 from './level-c1.json';
+import levelC2 from './level-c2.json';
+import levelC3 from './level-c3.json';
+import levelC4 from './level-c4.json';
+import levelC5 from './level-c5.json';
+import levelC6 from './level-c6.json';
+import levelC7 from './level-c7.json';
 
 /**
  * Valida invariantes estruturais de uma fase em grade (para evitar mapas quebrados).
@@ -52,9 +59,9 @@ export function validateGridLevel(level: GridLevelDefinition): void {
 
   for (const item of level.world.collectibles) {
     const itemTile = getTile(item.x, item.z);
-    if (!itemTile || itemTile.type !== 'ground') {
+    if (!itemTile || (itemTile.type !== 'ground' && itemTile.type !== 'tall_grass')) {
       throw new Error(
-        `Fase "${level.id}": coletável "${item.id}" deve estar em um tile "ground".`,
+        `Fase "${level.id}": coletável "${item.id}" deve estar em um tile "ground" ou "tall_grass".`,
       );
     }
   }
@@ -64,6 +71,38 @@ export function validateGridLevel(level: GridLevelDefinition): void {
     if (!zoneTile || zoneTile.type !== 'ground') {
       throw new Error(
         `Fase "${level.id}": zona de depósito "${zone.id}" deve estar em um tile "ground".`,
+      );
+    }
+  }
+
+  for (const dog of level.world.guardDogs ?? []) {
+    if (dog.path.length === 0) {
+      throw new Error(`Fase "${level.id}": cão "${dog.id}" deve ter ao menos 1 passo em path.`);
+    }
+    for (const step of dog.path) {
+      const stepTile = getTile(step.x, step.z);
+      if (!stepTile || (stepTile.type !== 'ground' && stepTile.type !== 'tall_grass')) {
+        throw new Error(
+          `Fase "${level.id}": posição (${step.x}, ${step.z}) do cão "${dog.id}" deve ser caminhável.`,
+        );
+      }
+    }
+  }
+
+  for (const box of level.world.movableBoxes ?? []) {
+    const boxTile = getTile(box.x, box.z);
+    if (!boxTile || (boxTile.type !== 'ground' && boxTile.type !== 'tall_grass')) {
+      throw new Error(
+        `Fase "${level.id}": caixa "${box.id}" deve iniciar em um tile caminhável.`,
+      );
+    }
+  }
+
+  for (const plate of level.world.pressurePlates ?? []) {
+    const plateTile = getTile(plate.x, plate.z);
+    if (!plateTile || plateTile.type !== 'ground') {
+      throw new Error(
+        `Fase "${level.id}": botão de pressão "${plate.id}" deve estar em um tile "ground".`,
       );
     }
   }
@@ -90,6 +129,13 @@ const rawLevels: GridLevelDefinition[] = [
   levelB5 as unknown as GridLevelDefinition,
   levelB6 as unknown as GridLevelDefinition,
   levelB7 as unknown as GridLevelDefinition,
+  levelC1 as unknown as GridLevelDefinition,
+  levelC2 as unknown as GridLevelDefinition,
+  levelC3 as unknown as GridLevelDefinition,
+  levelC4 as unknown as GridLevelDefinition,
+  levelC5 as unknown as GridLevelDefinition,
+  levelC6 as unknown as GridLevelDefinition,
+  levelC7 as unknown as GridLevelDefinition,
 ];
 
 rawLevels.forEach(validateGridLevel);

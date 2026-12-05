@@ -6,10 +6,11 @@ export type BlockGroupId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G';
 
 export type LevelTheme = 'meadow' | 'park' | 'beach' | 'night';
 
-export type TileType = 'void' | 'water' | 'ground' | 'low_obstacle' | 'obstacle';
+export type TileType = 'void' | 'water' | 'ground' | 'tall_grass' | 'low_obstacle' | 'obstacle';
 
 export type TileVisual =
   | 'grass'
+  | 'tall_grass'
   | 'stone'
   | 'wood'
   | 'water'
@@ -17,7 +18,9 @@ export type TileVisual =
   | 'log'
   | 'tree'
   | 'rock'
-  | 'bush';
+  | 'bush'
+  | 'pressure_plate'
+  | 'gate';
 
 export type CollectibleVisual = 'fish' | 'yarn' | 'star';
 
@@ -61,6 +64,39 @@ export interface DropZoneDefinition {
   visual?: 'basket' | 'bed';
 }
 
+export interface GuardDogStep {
+  x: number;
+  z: number;
+  yawDeg: number;
+}
+
+export interface GuardDogDefinition {
+  id: string;
+  path: GuardDogStep[];
+  visionRange?: number;
+  distractTurns?: number;
+}
+
+export interface MovableBoxDefinition {
+  id: string;
+  x: number;
+  z: number;
+}
+
+export interface PressurePlateDefinition {
+  id: string;
+  x: number;
+  z: number;
+  gateId: string;
+}
+
+export interface GateDefinition {
+  id: string;
+  x: number;
+  z: number;
+  visual?: 'gate' | 'bridge';
+}
+
 export interface LevelPedagogy {
   concept: string;
   allowedBlocks: BlockTypeId[];
@@ -82,6 +118,10 @@ export interface GridWorldDefinition {
   goal: GridCoord;
   collectibles: CollectibleDefinition[];
   dropZones?: DropZoneDefinition[];
+  guardDogs?: GuardDogDefinition[];
+  movableBoxes?: MovableBoxDefinition[];
+  pressurePlates?: PressurePlateDefinition[];
+  gates?: GateDefinition[];
 }
 
 export interface Free360ObstacleDefinition {

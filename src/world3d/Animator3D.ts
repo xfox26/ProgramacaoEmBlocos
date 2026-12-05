@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Pose3D, SimulationOutcome } from '../types';
+import type { DynamicWorldSnapshot, Pose3D, SimulationOutcome } from '../types';
 import type { CharacterRig } from './CharacterRig';
 import type { ParticleEffects } from './ParticleEffects';
 
@@ -32,6 +32,12 @@ interface ActiveTween {
 export interface AnimatorHooks {
   onCollectItem?: (itemId: string) => void;
   onDropItem?: (zoneId: string) => void;
+  onDynamicWorldStep?: (
+    snapshot: DynamicWorldSnapshot,
+    progress: number,
+    spotted: boolean,
+    isEnd: boolean,
+  ) => void;
 }
 
 /**
@@ -82,6 +88,10 @@ export class Animator3D {
     const baseDuration = this.getBaseDuration(outcome);
     const duration = baseDuration / safeSpeed;
 
+    if (outcome.action !== 'HIDE') {
+      rig.setHiding(false);
+    }
+
     const from = outcome.fromPose;
     const to = outcome.toPose;
     const yawDelta = shortestAngleDeltaDeg(from.yawDeg, to.yawDeg);
@@ -89,6 +99,36 @@ export class Animator3D {
 
     return this.runTween(duration, signal, (rawT) => {
       const t = easeInOutQuad(rawT);
+
+      if (outcome.worldSnapshot) {
+        hooks.onDynamicWorldStep?.(
+          outcome.worldSnapshot,
+          t,
+          outcome.status === 'SPOTTED_BY_DOG',
+          rawT >= 1,
+        );
+      }
+
+      if (outcome.status === 'SPOTTED_BY_DOG') {
+        const moveT = Math.min(1, rawT / 0.55);
+        const easedMove = easeInOutQuad(moveT);
+        rig.setPose({
+          x: from.x + (to.x - from.x) * easedMove,
+          y: from.y + (to.y - from.y) * easedMove,
+          z: from.z + (to.z - from.z) * easedMove,
+          yawDeg: from.yawDeg + yawDelta * easedMove,
+        });
+        if (rawT >= 0.55) {
+          const alertPhase = (rawT - 0.55) / 0.45;
+          rig.bodyGroup.position.y = Math.abs(Math.sin(alertPhase * Math.PI * 2)) * 0.24;
+          rig.bodyGroup.scale.set(0.95, 1.1, 0.95);
+          if (!effectTriggered) {
+            effectTriggered = true;
+            particles.spawnBumpStars(new THREE.Vector3(to.x, to.y, to.z));
+          }
+        }
+        return;
+      }
 
       if (outcome.status === 'BUMP_OBSTACLE') {
         const yawRad = (from.yawDeg * Math.PI) / 180;
@@ -124,6 +164,42 @@ export class Animator3D {
         if (!effectTriggered && outcome.status === 'FALL_WATER' && rawT >= 0.5) {
           effectTriggered = true;
           particles.spawnWaterSplash(new THREE.Vector3(to.x, to.y, to.z));
+        }
+        return;
+      }
+
+      if (outcome.action === 'HIDE') {
+        if (outcome.status === 'HIDING') {
+          const crouchT = easeInOutQuad(rawT);
+          rig.bodyGroup.scale.set(1 + 0.08 * crouchT, 1 - 0.46 * crouchT, 1 + 0.08 * crouchT);
+          rig.bodyGroup.position.y = -0.02 * crouchT;
+          rig.headGroup.rotation.x = 0.22 * crouchT;
+          if (rawT >= 1) {
+            rig.setHiding(true);
+          }
+        } else {
+          rig.headGroup.rotation.y = Math.sin(rawT * Math.PI * 3) * 0.28;
+        }
+        return;
+      }
+
+      if (outcome.action === 'WAIT') {
+        rig.headGroup.rotation.y = Math.sin(rawT * Math.PI * 2) * 0.36;
+        rig.bodyGroup.position.y = Math.sin(rawT * Math.PI * 2) * 0.02;
+        return;
+      }
+
+      if (outcome.action === 'MEOW') {
+        rig.headGroup.rotation.x = -Math.sin(rawT * Math.PI) * 0.32;
+        rig.tailGroup.rotation.z = Math.sin(rawT * Math.PI * 4) * 0.35;
+        rig.bodyGroup.scale.set(
+          1 + Math.sin(rawT * Math.PI) * 0.06,
+          1 + Math.sin(rawT * Math.PI) * 0.08,
+          1,
+        );
+        if (!effectTriggered && rawT >= 0.25) {
+          effectTriggered = true;
+          particles.spawnMeowWave(new THREE.Vector3(from.x, from.y, from.z));
         }
         return;
       }
@@ -177,8 +253,10 @@ export class Animator3D {
         return;
       }
 
-      // MOVE_FORWARD, TURN_LEFT, TURN_RIGHT
-      const hopY = Math.sin(rawT * Math.PI) * (outcome.action === 'MOVE_FORWARD' ? 0.08 : 0.06);
+      // MOVE_FORWARD, PUSH, PULL, TURN_LEFT, TURN_RIGHT
+      const isPushOrPull = outcome.action === 'PUSH' || outcome.action === 'PULL';
+      const hopY =
+        Math.sin(rawT * Math.PI) * (outcome.action === 'MOVE_FORWARD' ? 0.08 : isPushOrPull ? 0.03 : 0.06);
       rig.setPose({
         x: from.x + (to.x - from.x) * t,
         y: from.y + (to.y - from.y) * t + hopY,
@@ -186,7 +264,11 @@ export class Animator3D {
         yawDeg: from.yawDeg + yawDelta * t,
       });
 
-      if (outcome.action === 'MOVE_FORWARD') {
+      if (isPushOrPull) {
+        rig.headGroup.rotation.x = outcome.action === 'PUSH' ? 0.18 : -0.08;
+      }
+
+      if (outcome.action === 'MOVE_FORWARD' || isPushOrPull) {
         const stride = Math.sin(rawT * Math.PI * 2) * 0.045;
         rig.paws.frontLeft.position.y = 0.06 + Math.max(0, stride);
         rig.paws.backRight.position.y = 0.06 + Math.max(0, stride);
@@ -220,10 +302,15 @@ export class Animator3D {
   }
 
   private getBaseDuration(outcome: SimulationOutcome): number {
+    if (outcome.status === 'SPOTTED_BY_DOG') return 0.58;
     if (outcome.status === 'BUMP_OBSTACLE') return 0.48;
     if (outcome.status === 'FALL_WATER' || outcome.status === 'FALL_VOID') return 0.65;
     if (outcome.action === 'JUMP') return 0.48;
+    if (outcome.action === 'PUSH' || outcome.action === 'PULL') return 0.42;
     if (outcome.action === 'PICK_ITEM' || outcome.action === 'DROP_ITEM') return 0.4;
+    if (outcome.action === 'MEOW' || outcome.action === 'HIDE' || outcome.action === 'WAIT') {
+      return 0.36;
+    }
     if (outcome.action === 'TURN_LEFT' || outcome.action === 'TURN_RIGHT') return 0.32;
     return 0.38;
   }

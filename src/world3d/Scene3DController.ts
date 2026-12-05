@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import type {
   CameraConfig,
+  DynamicWorldSnapshot,
   GridLevelDefinition,
   IAnimationPlayer,
   Pose3D,
   SimulationOutcome,
 } from '../types';
-import { Animator3D } from './Animator3D';
+import { Animator3D, shortestAngleDeltaDeg } from './Animator3D';
 import { CharacterRig } from './CharacterRig';
 import { type BuiltGridLevel, buildGridLevel3D } from './LevelBuilder3D';
 import { ParticleEffects } from './ParticleEffects';
@@ -16,7 +17,11 @@ import {
   createOrbitState,
   quarterTurnsToRadians,
 } from './cameraRig';
-import { getStartPoseFromGrid } from './gridCoordinates';
+import {
+  getStartPoseFromGrid,
+  getTileHeightAt,
+  gridToWorldPosition,
+} from './gridCoordinates';
 
 function disposeObjectTree(root: THREE.Object3D): void {
   root.traverse((obj) => {
@@ -52,6 +57,7 @@ export class Scene3DController implements IAnimationPlayer {
   private elapsedSeconds = 0;
   private isDisposed = false;
   private builtLevel: BuiltGridLevel | null = null;
+  private currentGridLevel: GridLevelDefinition | null = null;
   private characterRig: CharacterRig | null = null;
 
   constructor(container: HTMLElement) {
@@ -119,6 +125,7 @@ export class Scene3DController implements IAnimationPlayer {
     if (this.isDisposed) return;
     this.clearLevelRoot();
 
+    this.currentGridLevel = level;
     const built = buildGridLevel3D(level);
     this.builtLevel = built;
     this.levelRoot.add(built.root);
@@ -197,6 +204,28 @@ export class Scene3DController implements IAnimationPlayer {
       return Promise.resolve();
     }
 
+    const startBoxPositions = new Map<string, THREE.Vector3>();
+    const startDogPoses = new Map<string, Pose3D>();
+    const startGateOpen = new Map<string, boolean>();
+
+    if (this.builtLevel && outcome.worldSnapshot) {
+      for (const [id, boxGroup] of this.builtLevel.boxes.entries()) {
+        startBoxPositions.set(id, boxGroup.position.clone());
+      }
+      for (const [id, dogRig] of this.builtLevel.guardDogs.entries()) {
+        const g = dogRig.getGridPose();
+        startDogPoses.set(id, {
+          x: dogRig.root.position.x,
+          y: dogRig.root.position.y,
+          z: dogRig.root.position.z,
+          yawDeg: g.yawDeg,
+        });
+      }
+      for (const [id, gate] of this.builtLevel.gates.entries()) {
+        startGateOpen.set(id, Boolean(gate.barrier.userData.isOpen));
+      }
+    }
+
     return this.animator.playAction(
       this.characterRig,
       outcome,
@@ -209,6 +238,17 @@ export class Scene3DController implements IAnimationPlayer {
         },
         onDropItem: (zoneId) => {
           this.setDropZoneFilled(zoneId, true);
+        },
+        onDynamicWorldStep: (snapshot, progress, spotted, isEnd) => {
+          this.applyDynamicWorldStep(
+            snapshot,
+            progress,
+            spotted,
+            isEnd,
+            startBoxPositions,
+            startDogPoses,
+            startGateOpen,
+          );
         },
       },
     );
@@ -227,29 +267,176 @@ export class Scene3DController implements IAnimationPlayer {
   /**
    * Restaura instantaneamente o personagem, partículas e coletáveis ao estado inicial (IAnimationPlayer).
    */
-  public resetToPose(pose: Pose3D, collectibleIds: string[]): void {
+  public resetToPose(
+    pose: Pose3D,
+    collectibleIds: string[],
+    snapshot?: DynamicWorldSnapshot,
+  ): void {
     if (this.isDisposed) return;
     this.animator.cancelActive();
     this.particles.clear();
     if (this.characterRig) {
       this.characterRig.setCarriedItem(null);
+      this.characterRig.setHiding(Boolean(snapshot?.isHiding));
       this.characterRig.resetPoseTransforms();
       this.characterRig.setPose(pose);
     }
     this.resetCollectibles(collectibleIds);
     this.resetDropZones();
+    if (snapshot) {
+      this.applyDynamicSnapshot(snapshot);
+    }
   }
 
   public clearLevelRoot(): void {
     this.animator.cancelActive();
     this.particles.clear();
     this.builtLevel = null;
+    this.currentGridLevel = null;
     this.characterRig = null;
     while (this.levelRoot.children.length > 0) {
       const child = this.levelRoot.children[0];
       if (!child) break;
       this.levelRoot.remove(child);
       disposeObjectTree(child);
+    }
+  }
+
+  private applyDynamicWorldStep(
+    snapshot: DynamicWorldSnapshot,
+    progress: number,
+    spotted: boolean,
+    isEnd: boolean,
+    startBoxPositions: Map<string, THREE.Vector3>,
+    startDogPoses: Map<string, Pose3D>,
+    startGateOpen: Map<string, boolean>,
+  ): void {
+    if (!this.builtLevel || !this.currentGridLevel) return;
+    const { world } = this.currentGridLevel;
+
+    // 1. Caixas em movimento suave
+    for (const boxState of snapshot.boxes) {
+      const mesh = this.builtLevel.boxes.get(boxState.id);
+      if (!mesh) continue;
+      const startPos = startBoxPositions.get(boxState.id) ?? mesh.position;
+      const h = getTileHeightAt(world, boxState.x, boxState.z);
+      const targetPos = gridToWorldPosition(world, boxState.x, boxState.z, h);
+      mesh.position.set(
+        startPos.x + (targetPos.x - startPos.x) * progress,
+        startPos.y + (targetPos.y - startPos.y) * progress,
+        startPos.z + (targetPos.z - startPos.z) * progress,
+      );
+    }
+
+    // 2. Botões de pressão
+    for (const plate of this.builtLevel.pressurePlates.values()) {
+      const pressed = snapshot.boxes.some((b) => b.x === plate.x && b.z === plate.z);
+      plate.pad.position.y = pressed ? 0.032 : 0.065;
+      plate.mat.color.set(pressed ? '#51cf66' : '#ff922b');
+      plate.mat.emissive.set(pressed ? '#2b8a3e' : '#e8590c');
+    }
+
+    // 3. Portões / pontes retráteis
+    for (const gateState of snapshot.gates) {
+      const builtGate = this.builtLevel.gates.get(gateState.id);
+      if (!builtGate) continue;
+      const wasOpen = startGateOpen.get(gateState.id) ?? false;
+      const openProgress = wasOpen === gateState.open ? (gateState.open ? 1 : 0) : gateState.open ? progress : 1 - progress;
+      if (builtGate.visual === 'bridge') {
+        builtGate.barrier.rotation.x = (-Math.PI / 2.2) * (1 - openProgress);
+      } else {
+        builtGate.barrier.position.y = -0.68 * openProgress;
+        builtGate.barrier.scale.y = Math.max(0.12, 1 - 0.88 * openProgress);
+      }
+      if (isEnd) {
+        builtGate.barrier.userData.isOpen = gateState.open;
+      }
+    }
+
+    // 4. Cães de guarda + cones de visão
+    for (const dogState of snapshot.guardDogs) {
+      const dogRig = this.builtLevel.guardDogs.get(dogState.id);
+      if (!dogRig) continue;
+      const startPose = startDogPoses.get(dogState.id);
+      const dogHeight = getTileHeightAt(world, dogState.x, dogState.z);
+      const targetWorld = gridToWorldPosition(world, dogState.x, dogState.z, dogHeight);
+
+      if (startPose) {
+        const yawDelta = shortestAngleDeltaDeg(startPose.yawDeg, dogState.yawDeg);
+        dogRig.setWorldPose({
+          x: startPose.x + (targetWorld.x - startPose.x) * progress,
+          y: startPose.y + (targetWorld.y - startPose.y) * progress,
+          z: startPose.z + (targetWorld.z - startPose.z) * progress,
+          yawDeg: startPose.yawDeg + yawDelta * progress,
+        });
+      }
+
+      if (progress >= 0.45 || isEnd) {
+        dogRig.setDistracted(dogState.distracted);
+        dogRig.setSpotted(spotted);
+        dogRig.updateVisionCells(
+          dogState,
+          (cx, cz) => getTileHeightAt(world, cx, cz) * world.elevationStep,
+          world.tileSize,
+        );
+      }
+
+      if (isEnd) {
+        dogRig.setGridPose(
+          dogState.x,
+          dogState.z,
+          dogState.yawDeg,
+          dogHeight * world.elevationStep,
+          world.tileSize,
+        );
+      }
+    }
+  }
+
+  private applyDynamicSnapshot(snapshot: DynamicWorldSnapshot): void {
+    if (!this.builtLevel || !this.currentGridLevel) return;
+    const { world } = this.currentGridLevel;
+
+    for (const boxState of snapshot.boxes) {
+      const mesh = this.builtLevel.boxes.get(boxState.id);
+      if (!mesh) continue;
+      const h = getTileHeightAt(world, boxState.x, boxState.z);
+      const pos = gridToWorldPosition(world, boxState.x, boxState.z, h);
+      mesh.position.set(pos.x, pos.y, pos.z);
+    }
+
+    for (const plate of this.builtLevel.pressurePlates.values()) {
+      const pressed = snapshot.boxes.some((b) => b.x === plate.x && b.z === plate.z);
+      plate.pad.position.y = pressed ? 0.032 : 0.065;
+      plate.mat.color.set(pressed ? '#51cf66' : '#ff922b');
+      plate.mat.emissive.set(pressed ? '#2b8a3e' : '#e8590c');
+    }
+
+    for (const gateState of snapshot.gates) {
+      const builtGate = this.builtLevel.gates.get(gateState.id);
+      if (!builtGate) continue;
+      const openProgress = gateState.open ? 1 : 0;
+      if (builtGate.visual === 'bridge') {
+        builtGate.barrier.rotation.x = (-Math.PI / 2.2) * (1 - openProgress);
+      } else {
+        builtGate.barrier.position.y = -0.68 * openProgress;
+        builtGate.barrier.scale.y = Math.max(0.12, 1 - 0.88 * openProgress);
+      }
+      builtGate.barrier.userData.isOpen = gateState.open;
+    }
+
+    for (const dogState of snapshot.guardDogs) {
+      const dogRig = this.builtLevel.guardDogs.get(dogState.id);
+      if (!dogRig) continue;
+      const h = getTileHeightAt(world, dogState.x, dogState.z);
+      dogRig.setGridPose(dogState.x, dogState.z, dogState.yawDeg, h * world.elevationStep, world.tileSize);
+      dogRig.setSpotted(false);
+      dogRig.setDistracted(dogState.distracted);
+      dogRig.updateVisionCells(
+        dogState,
+        (cx, cz) => getTileHeightAt(world, cx, cz) * world.elevationStep,
+        world.tileSize,
+      );
     }
   }
 
@@ -385,6 +572,11 @@ export class Scene3DController implements IAnimationPlayer {
         for (const tuft of this.builtLevel.grassTufts) {
           tuft.group.rotation.z = Math.sin(t * 2.3 + tuft.phaseOffset) * 0.14;
           tuft.group.rotation.x = Math.cos(t * 1.7 + tuft.phaseOffset) * 0.06;
+        }
+
+        // 4. Respiração e rabinho dos cães de guarda
+        for (const dogRig of this.builtLevel.guardDogs.values()) {
+          dogRig.updateIdle(t);
         }
 
         const beacon = this.builtLevel.goalBeacon;

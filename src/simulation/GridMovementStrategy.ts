@@ -1,12 +1,27 @@
 import type {
   ActionCommand,
   CollectibleDefinition,
+  DynamicWorldSnapshot,
+  GateState,
   GridLevelDefinition,
+  GuardDogDefinition,
+  GuardDogState,
+  MovableBoxState,
   Pose3D,
   SimulationOutcome,
   TileDefinition,
 } from '../types';
 import type { GoalCheckResult, MovementStrategy } from './MovementStrategy';
+
+interface InternalDogState {
+  def: GuardDogDefinition;
+  stepIndex: number;
+  x: number;
+  z: number;
+  yawDeg: number;
+  distractedRemaining: number;
+  overrideYawDeg: number | null;
+}
 
 function normalizeYawDeg(yawDeg: number): number {
   return ((yawDeg % 360) + 360) % 360;
@@ -26,6 +41,13 @@ function yawDegToGridDelta(yawDeg: number): { dx: number; dz: number } {
   };
 }
 
+function gridDeltaToYawDeg(dx: number, dz: number): number {
+  if (Math.abs(dx) >= Math.abs(dz)) {
+    return dx >= 0 ? 90 : 270;
+  }
+  return dz >= 0 ? 180 : 0;
+}
+
 /**
  * Implementação de movimentação em grade 3D para o MVP e Blocos A–F (regras em docs/LEVEL_SCHEMA.md).
  */
@@ -38,6 +60,10 @@ export class GridMovementStrategy implements MovementStrategy {
   private readonly collectedIds = new Set<string>();
   private carriedItem: CollectibleDefinition | null = null;
   private readonly deliveredZoneIds = new Map<string, string>();
+  private isHiding = false;
+  private boxes: MovableBoxState[] = [];
+  private dogs: InternalDogState[] = [];
+  private gateStates: GateState[] = [];
 
   constructor(level: GridLevelDefinition) {
     this.level = level;
@@ -52,6 +78,40 @@ export class GridMovementStrategy implements MovementStrategy {
 
   public getInitialCollectibleIds(): string[] {
     return this.level.world.collectibles.map((item) => item.id);
+  }
+
+  public getInitialWorldSnapshot(): DynamicWorldSnapshot | undefined {
+    if (!this.hasDynamicElements()) {
+      return undefined;
+    }
+
+    const initialBoxes: MovableBoxState[] = (this.level.world.movableBoxes ?? []).map((b) => ({
+      id: b.id,
+      x: b.x,
+      z: b.z,
+    }));
+    const initialGates = this.computeGateStatesForBoxes(initialBoxes);
+    const initialDogs: GuardDogState[] = (this.level.world.guardDogs ?? []).map((def) => {
+      const step = def.path[0] ?? { x: 0, z: 0, yawDeg: 0 };
+      const yaw = normalizeYawDeg(step.yawDeg);
+      const range = def.visionRange ?? 3;
+      return {
+        id: def.id,
+        x: step.x,
+        z: step.z,
+        yawDeg: yaw,
+        visionRange: range,
+        visionCells: this.computeVisionCells(step.x, step.z, yaw, range, initialBoxes, initialGates),
+        distracted: false,
+      };
+    });
+
+    return {
+      isHiding: false,
+      guardDogs: initialDogs,
+      boxes: initialBoxes,
+      gates: initialGates,
+    };
   }
 
   public getCurrentPose(): Pose3D {
@@ -72,15 +132,39 @@ export class GridMovementStrategy implements MovementStrategy {
     this.collectedIds.clear();
     this.carriedItem = null;
     this.deliveredZoneIds.clear();
+    this.isHiding = false;
+    this.boxes = (this.level.world.movableBoxes ?? []).map((b) => ({
+      id: b.id,
+      x: b.x,
+      z: b.z,
+    }));
+    this.dogs = (this.level.world.guardDogs ?? []).map((def) => {
+      const step = def.path[0] ?? { x: 0, z: 0, yawDeg: 0 };
+      return {
+        def,
+        stepIndex: 0,
+        x: step.x,
+        z: step.z,
+        yawDeg: normalizeYawDeg(step.yawDeg),
+        distractedRemaining: 0,
+        overrideYawDeg: null,
+      };
+    });
+    this.gateStates = this.computeGateStatesForBoxes(this.boxes);
   }
 
   public applyAction(command: ActionCommand): SimulationOutcome {
     const fromPose = this.getCurrentPose();
+    if (command.type !== 'HIDE') {
+      this.isHiding = false;
+    }
+
+    let outcome: SimulationOutcome;
 
     switch (command.type) {
       case 'TURN_LEFT': {
         this.yawDeg = normalizeYawDeg(this.yawDeg - 90);
-        return {
+        outcome = {
           action: command.type,
           blockId: command.blockId,
           fromPose,
@@ -88,11 +172,12 @@ export class GridMovementStrategy implements MovementStrategy {
           status: 'SUCCESS',
           fatal: false,
         };
+        break;
       }
 
       case 'TURN_RIGHT': {
         this.yawDeg = normalizeYawDeg(this.yawDeg + 90);
-        return {
+        outcome = {
           action: command.type,
           blockId: command.blockId,
           fromPose,
@@ -100,20 +185,75 @@ export class GridMovementStrategy implements MovementStrategy {
           status: 'SUCCESS',
           fatal: false,
         };
+        break;
       }
 
       case 'MOVE_FORWARD':
-        return this.handleMoveForward(command.blockId, fromPose);
+        outcome = this.handleMoveForward(command.blockId, fromPose);
+        break;
 
       case 'JUMP':
-        return this.handleJump(command.blockId, fromPose);
+        outcome = this.handleJump(command.blockId, fromPose);
+        break;
 
       case 'PICK_ITEM':
-        return this.handlePickItem(command.blockId, fromPose);
+        outcome = this.handlePickItem(command.blockId, fromPose);
+        break;
 
       case 'DROP_ITEM':
-        return this.handleDropItem(command.blockId, fromPose);
+        outcome = this.handleDropItem(command.blockId, fromPose);
+        break;
+
+      case 'HIDE':
+        outcome = this.handleHide(command.blockId, fromPose);
+        break;
+
+      case 'WAIT':
+        outcome = this.handleWait(command.blockId, fromPose);
+        break;
+
+      case 'MEOW':
+        outcome = this.handleMeow(command.blockId, fromPose);
+        break;
+
+      case 'PUSH':
+        outcome = this.handlePush(command.blockId, fromPose);
+        break;
+
+      case 'PULL':
+        outcome = this.handlePull(command.blockId, fromPose);
+        break;
     }
+
+    if (!this.hasDynamicElements()) {
+      return outcome;
+    }
+
+    if (outcome.fatal) {
+      return {
+        ...outcome,
+        worldSnapshot: this.buildWorldSnapshot(),
+      };
+    }
+
+    this.gateStates = this.computeGateStatesForBoxes(this.boxes);
+    this.advanceGuardDogs(outcome.action === 'MEOW');
+    const worldSnapshot = this.buildWorldSnapshot();
+
+    if (this.isKittySpotted(worldSnapshot.guardDogs)) {
+      return {
+        ...outcome,
+        status: 'SPOTTED_BY_DOG',
+        fatal: true,
+        worldSnapshot,
+        messagePtBr: 'Au au! O cão de guarda viu o gatinho!',
+      };
+    }
+
+    return {
+      ...outcome,
+      worldSnapshot,
+    };
   }
 
   public isGoalReached(requireAllCollectibles: boolean): GoalCheckResult {
@@ -157,8 +297,21 @@ export class GridMovementStrategy implements MovementStrategy {
     const nx = this.gx + dx;
     const nz = this.gz + dz;
     const nextTile = this.getTileAt(nx, nz);
+    const nextGate = this.getGateAt(nx, nz);
 
-    if (!nextTile || nextTile.type === 'void') {
+    if (nextGate && !nextGate.open) {
+      return {
+        action: 'MOVE_FORWARD',
+        blockId,
+        fromPose,
+        toPose: fromPose,
+        status: 'BUMP_OBSTACLE',
+        fatal: true,
+        messagePtBr: 'A passagem está fechada! Coloque uma caixa no botão de pressão para abrir.',
+      };
+    }
+
+    if (!nextTile || (nextTile.type === 'void' && !nextGate?.open)) {
       return {
         action: 'MOVE_FORWARD',
         blockId,
@@ -170,7 +323,7 @@ export class GridMovementStrategy implements MovementStrategy {
       };
     }
 
-    if (nextTile.type === 'water') {
+    if (nextTile.type === 'water' && !nextGate?.open) {
       return {
         action: 'MOVE_FORWARD',
         blockId,
@@ -206,7 +359,31 @@ export class GridMovementStrategy implements MovementStrategy {
       };
     }
 
-    const nextHeight = nextTile.height ?? 0;
+    if (this.getBoxAt(nx, nz)) {
+      return {
+        action: 'MOVE_FORWARD',
+        blockId,
+        fromPose,
+        toPose: fromPose,
+        status: 'BUMP_OBSTACLE',
+        fatal: true,
+        messagePtBr: 'Tem uma caixa na frente! Use empurrar ou puxar para movê-la.',
+      };
+    }
+
+    if (this.getDogAt(nx, nz)) {
+      return {
+        action: 'MOVE_FORWARD',
+        blockId,
+        fromPose,
+        toPose: fromPose,
+        status: 'SPOTTED_BY_DOG',
+        fatal: true,
+        messagePtBr: 'Au au! O gatinho esbarrou no cão de guarda!',
+      };
+    }
+
+    const nextHeight = this.getEffectiveHeight(nextTile, nextGate);
     if (nextHeight > this.height) {
       return {
         action: 'MOVE_FORWARD',
@@ -250,6 +427,31 @@ export class GridMovementStrategy implements MovementStrategy {
     const x1 = this.gx + dx;
     const z1 = this.gz + dz;
     const tile1 = this.getTileAt(x1, z1);
+    const gate1 = this.getGateAt(x1, z1);
+
+    if (gate1 && !gate1.open) {
+      return {
+        action: 'JUMP',
+        blockId,
+        fromPose,
+        toPose: fromPose,
+        status: 'BUMP_OBSTACLE',
+        fatal: true,
+        messagePtBr: 'A passagem está fechada! Coloque uma caixa no botão de pressão para abrir.',
+      };
+    }
+
+    if (this.getBoxAt(x1, z1)) {
+      return {
+        action: 'JUMP',
+        blockId,
+        fromPose,
+        toPose: fromPose,
+        status: 'BUMP_OBSTACLE',
+        fatal: true,
+        messagePtBr: 'Tem uma caixa na frente! Use empurrar ou puxar em vez de pular.',
+      };
+    }
 
     // Obstáculo alto bloqueia o pulo
     if (tile1?.type === 'obstacle') {
@@ -266,18 +468,20 @@ export class GridMovementStrategy implements MovementStrategy {
 
     // Caso 1: pular por cima de poça/tronco, água ou vão até +2 se +2 for chão acessível
     const isGapOrLowObstacle =
-      !tile1 ||
-      tile1.type === 'void' ||
-      tile1.type === 'water' ||
-      (tile1.type === 'low_obstacle' && tile1.jumpable !== false);
+      !gate1?.open &&
+      (!tile1 ||
+        tile1.type === 'void' ||
+        tile1.type === 'water' ||
+        (tile1.type === 'low_obstacle' && tile1.jumpable !== false));
 
     if (isGapOrLowObstacle) {
       const x2 = this.gx + dx * 2;
       const z2 = this.gz + dz * 2;
       const tile2 = this.getTileAt(x2, z2);
-      const height2 = tile2?.height ?? 0;
+      const gate2 = this.getGateAt(x2, z2);
+      const height2 = this.getEffectiveHeight(tile2, gate2);
 
-      if (tile2?.type === 'ground' && height2 <= this.height) {
+      if (this.isTileWalkable(tile2, gate2) && !this.getBoxAt(x2, z2) && height2 <= this.height) {
         this.gx = x2;
         this.gz = z2;
         this.height = height2;
@@ -327,7 +531,7 @@ export class GridMovementStrategy implements MovementStrategy {
     }
 
     // Caso 2 e 3: +1 é chão — permite subir 1 degrau ou dar um pulo alegre no plano/descida
-    const height1 = tile1.height ?? 0;
+    const height1 = this.getEffectiveHeight(tile1, gate1);
     if (height1 > this.height + 1) {
       return {
         action: 'JUMP',
@@ -471,6 +675,346 @@ export class GridMovementStrategy implements MovementStrategy {
       dropZoneId: zone.id,
       carriedItem: null,
     };
+  }
+
+  private handleHide(blockId: string, fromPose: Pose3D): SimulationOutcome {
+    const tile = this.getTileAt(this.gx, this.gz);
+    if (tile?.type === 'tall_grass') {
+      this.isHiding = true;
+      return {
+        action: 'HIDE',
+        blockId,
+        fromPose,
+        toPose: fromPose,
+        status: 'HIDING',
+        fatal: false,
+      };
+    }
+
+    this.isHiding = false;
+    return {
+      action: 'HIDE',
+      blockId,
+      fromPose,
+      toPose: fromPose,
+      status: 'SUCCESS',
+      fatal: false,
+      messagePtBr: 'Aqui não tem grama alta para se esconder!',
+    };
+  }
+
+  private handleWait(blockId: string, fromPose: Pose3D): SimulationOutcome {
+    this.isHiding = false;
+    return {
+      action: 'WAIT',
+      blockId,
+      fromPose,
+      toPose: fromPose,
+      status: 'WAITED',
+      fatal: false,
+    };
+  }
+
+  private handleMeow(blockId: string, fromPose: Pose3D): SimulationOutcome {
+    this.isHiding = false;
+    return {
+      action: 'MEOW',
+      blockId,
+      fromPose,
+      toPose: fromPose,
+      status: 'MEOWED',
+      fatal: false,
+    };
+  }
+
+  private handlePush(blockId: string, fromPose: Pose3D): SimulationOutcome {
+    const { dx, dz } = yawDegToGridDelta(this.yawDeg);
+    const bx = this.gx + dx;
+    const bz = this.gz + dz;
+    const box = this.getBoxAt(bx, bz);
+
+    if (!box) {
+      return {
+        action: 'PUSH',
+        blockId,
+        fromPose,
+        toPose: fromPose,
+        status: 'BUMP_OBSTACLE',
+        fatal: true,
+        messagePtBr: 'Não há nenhuma caixa na frente para empurrar!',
+      };
+    }
+
+    const tx = this.gx + dx * 2;
+    const tz = this.gz + dz * 2;
+    const boxTile = this.getTileAt(bx, bz);
+    const boxGate = this.getGateAt(bx, bz);
+    if (this.getEffectiveHeight(boxTile, boxGate) !== this.height) {
+      return {
+        action: 'PUSH',
+        blockId,
+        fromPose,
+        toPose: fromPose,
+        status: 'BUMP_OBSTACLE',
+        fatal: true,
+        messagePtBr: 'A caixa está em outro nível e não pode ser empurrada daqui!',
+      };
+    }
+
+    if (!this.canBoxMoveTo(tx, tz, this.height)) {
+      return {
+        action: 'PUSH',
+        blockId,
+        fromPose,
+        toPose: fromPose,
+        status: 'BUMP_OBSTACLE',
+        fatal: true,
+        messagePtBr: 'Não há espaço livre para empurrar a caixa!',
+      };
+    }
+
+    box.x = tx;
+    box.z = tz;
+    this.gx = bx;
+    this.gz = bz;
+
+    return {
+      action: 'PUSH',
+      blockId,
+      fromPose,
+      toPose: this.getCurrentPose(),
+      status: 'PUSHED_BOX',
+      fatal: false,
+    };
+  }
+
+  private handlePull(blockId: string, fromPose: Pose3D): SimulationOutcome {
+    const { dx, dz } = yawDegToGridDelta(this.yawDeg);
+    const bx = this.gx + dx;
+    const bz = this.gz + dz;
+    const box = this.getBoxAt(bx, bz);
+
+    if (!box) {
+      return {
+        action: 'PULL',
+        blockId,
+        fromPose,
+        toPose: fromPose,
+        status: 'BUMP_OBSTACLE',
+        fatal: true,
+        messagePtBr: 'Não há nenhuma caixa na frente para puxar!',
+      };
+    }
+
+    const rx = this.gx - dx;
+    const rz = this.gz - dz;
+    const retreatTile = this.getTileAt(rx, rz);
+    const retreatGate = this.getGateAt(rx, rz);
+
+    if (
+      !this.isTileWalkable(retreatTile, retreatGate) ||
+      this.getEffectiveHeight(retreatTile, retreatGate) !== this.height ||
+      this.getBoxAt(rx, rz) ||
+      this.getDogAt(rx, rz)
+    ) {
+      return {
+        action: 'PULL',
+        blockId,
+        fromPose,
+        toPose: fromPose,
+        status: 'BUMP_OBSTACLE',
+        fatal: true,
+        messagePtBr: 'Não há espaço atrás do gatinho para puxar a caixa!',
+      };
+    }
+
+    box.x = this.gx;
+    box.z = this.gz;
+    this.gx = rx;
+    this.gz = rz;
+
+    return {
+      action: 'PULL',
+      blockId,
+      fromPose,
+      toPose: this.getCurrentPose(),
+      status: 'PULLED_BOX',
+      fatal: false,
+    };
+  }
+
+  private hasDynamicElements(): boolean {
+    const w = this.level.world;
+    return Boolean(
+      w.guardDogs?.length ||
+        w.movableBoxes?.length ||
+        w.pressurePlates?.length ||
+        w.gates?.length,
+    );
+  }
+
+  private isTileWalkable(tile: TileDefinition | null, gate?: GateState): boolean {
+    if (gate) {
+      return gate.open;
+    }
+    return tile?.type === 'ground' || tile?.type === 'tall_grass';
+  }
+
+  private getEffectiveHeight(tile: TileDefinition | null, gate?: GateState): number {
+    if (gate?.open && tile?.type !== 'ground' && tile?.type !== 'tall_grass') {
+      return 0;
+    }
+    return tile?.height ?? 0;
+  }
+
+  private canBoxMoveTo(gx: number, gz: number, requiredHeight: number): boolean {
+    const tile = this.getTileAt(gx, gz);
+    const gate = this.getGateAt(gx, gz);
+    if (!this.isTileWalkable(tile, gate)) {
+      return false;
+    }
+    if (this.getEffectiveHeight(tile, gate) !== requiredHeight) {
+      return false;
+    }
+    if (this.getBoxAt(gx, gz) || this.getDogAt(gx, gz)) {
+      return false;
+    }
+    const { goal } = this.level.world;
+    if (goal.x === gx && goal.z === gz) {
+      return false;
+    }
+    return true;
+  }
+
+  private getBoxAt(gx: number, gz: number): MovableBoxState | undefined {
+    return this.boxes.find((b) => b.x === gx && b.z === gz);
+  }
+
+  private getDogAt(gx: number, gz: number): InternalDogState | undefined {
+    return this.dogs.find((d) => d.x === gx && d.z === gz);
+  }
+
+  private getGateAt(gx: number, gz: number): GateState | undefined {
+    return this.gateStates.find((g) => g.x === gx && g.z === gz);
+  }
+
+  private computeGateStatesForBoxes(boxes: MovableBoxState[]): GateState[] {
+    const plates = this.level.world.pressurePlates ?? [];
+    const gates = this.level.world.gates ?? [];
+    return gates.map((gate) => {
+      const matchingPlates = plates.filter((p) => p.gateId === gate.id);
+      const open = matchingPlates.some((plate) =>
+        boxes.some((box) => box.x === plate.x && box.z === plate.z),
+      );
+      return {
+        id: gate.id,
+        x: gate.x,
+        z: gate.z,
+        open,
+      };
+    });
+  }
+
+  private advanceGuardDogs(isMeowTurn: boolean): void {
+    for (const dog of this.dogs) {
+      const distToKitty = Math.abs(this.gx - dog.x) + Math.abs(this.gz - dog.z);
+      if (isMeowTurn && distToKitty <= 5) {
+        const distractTurns = dog.def.distractTurns ?? 2;
+        const targetYaw = gridDeltaToYawDeg(this.gx - dog.x, this.gz - dog.z);
+        dog.distractedRemaining = distractTurns;
+        dog.overrideYawDeg = targetYaw;
+        dog.yawDeg = targetYaw;
+        continue;
+      }
+
+      if (dog.distractedRemaining > 0 && dog.overrideYawDeg !== null) {
+        dog.distractedRemaining -= 1;
+        dog.yawDeg = dog.overrideYawDeg;
+        continue;
+      }
+
+      dog.overrideYawDeg = null;
+      if (dog.def.path.length > 0) {
+        dog.stepIndex = (dog.stepIndex + 1) % dog.def.path.length;
+        const step = dog.def.path[dog.stepIndex];
+        dog.x = step.x;
+        dog.z = step.z;
+        dog.yawDeg = normalizeYawDeg(step.yawDeg);
+      }
+    }
+  }
+
+  private computeVisionCells(
+    dogX: number,
+    dogZ: number,
+    yawDeg: number,
+    visionRange: number,
+    boxes: MovableBoxState[],
+    gates: GateState[],
+  ): Array<{ x: number; z: number }> {
+    const { dx, dz } = yawDegToGridDelta(yawDeg);
+    const cells: Array<{ x: number; z: number }> = [];
+
+    for (let step = 1; step <= visionRange; step += 1) {
+      const cx = dogX + dx * step;
+      const cz = dogZ + dz * step;
+      const tile = this.getTileAt(cx, cz);
+      const gate = gates.find((g) => g.x === cx && g.z === cz);
+
+      if (!tile || tile.type === 'obstacle' || (gate && !gate.open)) {
+        break;
+      }
+      if (boxes.some((b) => b.x === cx && b.z === cz)) {
+        break;
+      }
+      cells.push({ x: cx, z: cz });
+    }
+
+    return cells;
+  }
+
+  private buildWorldSnapshot(): DynamicWorldSnapshot {
+    const guardDogs: GuardDogState[] = this.dogs.map((dog) => {
+      const range = dog.def.visionRange ?? 3;
+      return {
+        id: dog.def.id,
+        x: dog.x,
+        z: dog.z,
+        yawDeg: dog.yawDeg,
+        visionRange: range,
+        visionCells: this.computeVisionCells(
+          dog.x,
+          dog.z,
+          dog.yawDeg,
+          range,
+          this.boxes,
+          this.gateStates,
+        ),
+        distracted: dog.overrideYawDeg !== null,
+      };
+    });
+
+    return {
+      isHiding: this.isHiding,
+      guardDogs,
+      boxes: this.boxes.map((b) => ({ id: b.id, x: b.x, z: b.z })),
+      gates: this.gateStates.map((g) => ({ id: g.id, x: g.x, z: g.z, open: g.open })),
+    };
+  }
+
+  private isKittySpotted(dogs: GuardDogState[]): boolean {
+    const currentTile = this.getTileAt(this.gx, this.gz);
+    const hiddenInGrass = this.isHiding && currentTile?.type === 'tall_grass';
+
+    for (const dog of dogs) {
+      if (dog.x === this.gx && dog.z === this.gz) {
+        return true;
+      }
+      if (!hiddenInGrass && dog.visionCells.some((c) => c.x === this.gx && c.z === this.gz)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private getTileAt(gx: number, gz: number): TileDefinition | null {

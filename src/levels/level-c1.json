@@ -1,0 +1,51 @@
+{
+  "id": "level-c1",
+  "blockGroup": "C",
+  "missionCode": "C.1",
+  "order": 13,
+  "title": "Silêncio na Grama Alta",
+  "subtitle": "Espere o momento certo e abaixe-se na grama alta!",
+  "hint": "O cão vigia 2 turnos para o oeste e 2 turnos para o sul. Use esperar antes de entrar e esconder na grama alta quando ele olhar!",
+  "movementMode": "grid",
+  "theme": "park",
+  "pedagogy": {
+    "concept": "tempo por turno e furtividade (esconder / esperar)",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "esconder", "esperar"],
+    "idealBlockCount": 8,
+    "requireAllCollectibles": false
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "M": { "type": "tall_grass", "height": 0, "visual": "tall_grass" }
+    },
+    "map": [
+      "TTTTTTTT",
+      "TGMMGGGT",
+      "TTTTGTTT",
+      "TTTTTTTT"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 4, "z": 2 },
+    "collectibles": [],
+    "guardDogs": [
+      {
+        "id": "dog-c1-1",
+        "visionRange": 4,
+        "path": [
+          { "x": 6, "z": 1, "yawDeg": 270 },
+          { "x": 6, "z": 1, "yawDeg": 270 },
+          { "x": 6, "z": 1, "yawDeg": 180 },
+          { "x": 6, "z": 1, "yawDeg": 180 }
+        ]
+      }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8.2, 8.2],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "level-c7",
+  "blockGroup": "C",
+  "missionCode": "C.7",
+  "order": 19,
+  "title": "A Ponte do Botão",
+  "subtitle": "Leve a caixa até o botão de pressão para abaixar a ponte!",
+  "hint": "Empurre a caixa até o botão laranja no chão. Depois suba, mie para distrair o vigia e atravesse a ponte!",
+  "movementMode": "grid",
+  "theme": "beach",
+  "pedagogy": {
+    "concept": "causa e efeito (botão de pressão + ponte/portão + miar)",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "empurrar", "puxar", "miar", "esconder", "esperar"],
+    "idealBlockCount": 10,
+    "requireAllCollectibles": false
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "M": { "type": "tall_grass", "height": 0, "visual": "tall_grass" },
+      "W": { "type": "water", "visual": "water" }
+    },
+    "map": [
+      "TTTTTTTTT",
+      "TTTTGGWTT",
+      "TGGMGGWGT",
+      "TGGGGWTGT",
+      "TTTTTTTTT"
+    ],
+    "start": { "x": 1, "z": 3, "yawDeg": 90 },
+    "goal": { "x": 7, "z": 2 },
+    "collectibles": [],
+    "movableBoxes": [
+      { "id": "box-c7-1", "x": 2, "z": 3 }
+    ],
+    "pressurePlates": [
+      { "id": "plate-c7-1", "x": 4, "z": 3, "gateId": "gate-c7-1" }
+    ],
+    "gates": [
+      { "id": "gate-c7-1", "x": 6, "z": 2, "visual": "bridge" }
+    ],
+    "guardDogs": [
+      {
+        "id": "dog-c7-1",
+        "visionRange": 2,
+        "distractTurns": 2,
+        "path": [
+          { "x": 5, "z": 1, "yawDeg": 180 }
+        ]
+      }
+    ]
+  },
+  "camera": {
+    "offset": [0, 9.4, 9.4],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

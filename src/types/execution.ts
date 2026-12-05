@@ -28,6 +28,12 @@ export type ActionOutcomeStatus =
   | 'DROPPED'
   | 'NOTHING_TO_DROP'
   | 'WRONG_DROP_TARGET'
+  | 'HIDING'
+  | 'WAITED'
+  | 'MEOWED'
+  | 'PUSHED_BOX'
+  | 'PULLED_BOX'
+  | 'SPOTTED_BY_DOG'
   | 'BUMP_OBSTACLE'
   | 'FALL_WATER'
   | 'FALL_VOID';
@@ -36,6 +42,36 @@ export interface CarriedItemInfo {
   id: string;
   visual: CollectibleVisual;
   color?: ItemColor;
+}
+
+export interface GuardDogState {
+  id: string;
+  x: number;
+  z: number;
+  yawDeg: number;
+  visionRange: number;
+  visionCells: Array<{ x: number; z: number }>;
+  distracted: boolean;
+}
+
+export interface MovableBoxState {
+  id: string;
+  x: number;
+  z: number;
+}
+
+export interface GateState {
+  id: string;
+  x: number;
+  z: number;
+  open: boolean;
+}
+
+export interface DynamicWorldSnapshot {
+  isHiding: boolean;
+  guardDogs: GuardDogState[];
+  boxes: MovableBoxState[];
+  gates: GateState[];
 }
 
 export interface SimulationOutcome {
@@ -49,6 +85,7 @@ export interface SimulationOutcome {
   droppedItemId?: string;
   dropZoneId?: string;
   carriedItem?: CarriedItemInfo | null;
+  worldSnapshot?: DynamicWorldSnapshot;
   messagePtBr?: string;
 }
 
@@ -98,5 +135,9 @@ export interface IAnimationPlayer {
     signal: AbortSignal,
   ): Promise<void>;
   playVictory(signal: AbortSignal): Promise<void>;
-  resetToPose(pose: Pose3D, collectibleIds: string[]): void;
+  resetToPose(
+    pose: Pose3D,
+    collectibleIds: string[],
+    snapshot?: DynamicWorldSnapshot,
+  ): void;
 }

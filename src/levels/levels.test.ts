@@ -75,11 +75,11 @@ function chainBlocks(blocks: Blockly.Block[]): void {
   }
 }
 
-describe('Validação e Solubilidade das Missões (Blocos A e B)', () => {
+describe('Validação e Solubilidade das Missões (Blocos A, B e C)', () => {
   it('carrega as missões em ordem e valida integridade dos mapas JSON', () => {
-    expect(MVP_LEVELS).toHaveLength(12);
+    expect(MVP_LEVELS).toHaveLength(19);
     expect(MVP_LEVELS.map((l) => l.order)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
     ]);
     expect(MVP_LEVELS.map((l) => l.missionCode)).toEqual([
       'A.1',
@@ -94,6 +94,13 @@ describe('Validação e Solubilidade das Missões (Blocos A e B)', () => {
       'B.5',
       'B.6',
       'B.7',
+      'C.1',
+      'C.2',
+      'C.3',
+      'C.4',
+      'C.5',
+      'C.6',
+      'C.7',
     ]);
     for (const level of MVP_LEVELS) {
       if (level.movementMode === 'grid') {
@@ -359,6 +366,180 @@ describe('Validação e Solubilidade das Missões (Blocos A e B)', () => {
       inner.getInput('DO')!.connection!.connect(walk.previousConnection!);
       chainBlocks([inner, pick, stepToBasket, drop, turn]);
       outer.nextConnection!.connect(finalStep.previousConnection!);
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.stars).toBe(3);
+    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+  });
+
+  it('C.1 (Silêncio na Grama Alta): esperar e esconder permitem passar 1 cão com 3 estrelas e detecta falha sem esconder', async () => {
+    const level = getLevelById('level-c1') as GridLevelDefinition;
+
+    // Tentativa ingênua sem esperar no turno 1 é vista pelo cão
+    const caught = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      chainBlocks([start, ws.newBlock('andar')]);
+    });
+    expect(caught.passed).toBe(false);
+    expect(caught.failureReason).toContain('cão');
+
+    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      chainBlocks([
+        start,
+        ws.newBlock('esperar'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+        ws.newBlock('esconder'),
+        ws.newBlock('esconder'),
+        ws.newBlock('andar'),
+        ws.newBlock('virar_direita'),
+        ws.newBlock('andar'),
+      ]);
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.stars).toBe(3);
+    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+  });
+
+  it('C.2 (Olhos por Todo Lado): sincroniza 3 cães de guarda atingindo 3 estrelas', async () => {
+    const level = getLevelById('level-c2') as GridLevelDefinition;
+    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      chainBlocks([
+        start,
+        ws.newBlock('esperar'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+        ws.newBlock('virar_direita'),
+        ws.newBlock('andar'),
+        ws.newBlock('esconder'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+        ws.newBlock('virar_direita'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+      ]);
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.stars).toBe(3);
+    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+  });
+
+  it('C.3 (No Ritmo da Patrulha): laço com esconder na grama alta atinge 3 estrelas', async () => {
+    const level = getLevelById('level-c3') as GridLevelDefinition;
+    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      const loop = ws.newBlock('repita');
+      loop.setFieldValue(3, 'TIMES');
+      const m1 = ws.newBlock('andar');
+      const hide = ws.newBlock('esconder');
+      const m2 = ws.newBlock('andar');
+
+      start.nextConnection!.connect(loop.previousConnection!);
+      loop.getInput('DO')!.connection!.connect(m1.previousConnection!);
+      chainBlocks([m1, hide, m2]);
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.stars).toBe(3);
+    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+  });
+
+  it('C.4 (Miau Misterioso): miar distrai o cão por 2 turnos para passar atrás dele com 3 estrelas', async () => {
+    const level = getLevelById('level-c4') as GridLevelDefinition;
+    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      chainBlocks([
+        start,
+        ws.newBlock('miar'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+      ]);
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.stars).toBe(3);
+    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+  });
+
+  it('C.5 (Esconde-Esconde com Caixa): empurra caixa para bloquear cone de visão atingindo 3 estrelas', async () => {
+    const level = getLevelById('level-c5') as GridLevelDefinition;
+    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      chainBlocks([
+        start,
+        ws.newBlock('empurrar'),
+        ws.newBlock('empurrar'),
+        ws.newBlock('virar_direita'),
+        ws.newBlock('andar'),
+        ws.newBlock('virar_esquerda'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+      ]);
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.stars).toBe(3);
+    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+  });
+
+  it('C.6 (Armazém dos Cães): combina empurrar e puxar com 2 caixas e 2 cães atingindo 3 estrelas', async () => {
+    const level = getLevelById('level-c6') as GridLevelDefinition;
+    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      chainBlocks([
+        start,
+        ws.newBlock('andar'),
+        ws.newBlock('virar_esquerda'),
+        ws.newBlock('empurrar'),
+        ws.newBlock('virar_direita'),
+        ws.newBlock('andar'),
+        ws.newBlock('virar_esquerda'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+        ws.newBlock('virar_direita'),
+        ws.newBlock('andar'),
+        ws.newBlock('virar_esquerda'),
+        ws.newBlock('andar'),
+        ws.newBlock('puxar'),
+        ws.newBlock('puxar'),
+        ws.newBlock('virar_direita'),
+        ws.newBlock('andar'),
+        ws.newBlock('virar_esquerda'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+        ws.newBlock('virar_esquerda'),
+        ws.newBlock('andar'),
+        ws.newBlock('virar_direita'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+      ]);
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.stars).toBe(3);
+    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+  });
+
+  it('C.7 (A Ponte do Botão): empurra caixa no botão de pressão para abrir ponte e distrai o cão com miar', async () => {
+    const level = getLevelById('level-c7') as GridLevelDefinition;
+    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      chainBlocks([
+        start,
+        ws.newBlock('empurrar'),
+        ws.newBlock('empurrar'),
+        ws.newBlock('virar_esquerda'),
+        ws.newBlock('andar'),
+        ws.newBlock('virar_direita'),
+        ws.newBlock('andar'),
+        ws.newBlock('miar'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+      ]);
     });
 
     expect(result.passed).toBe(true);

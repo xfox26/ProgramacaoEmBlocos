@@ -45,13 +45,13 @@ Este documento define a trilha completa de missões do jogo, organizada em **3 g
 
 | Código | Título | Status | Conceito Pedagógico | Resumo da Missão |
 | :--- | :--- | :---: | :--- | :--- |
-| **C.1** | Silêncio na Grama Alta | 🔜 Nova | Furtividade e tempo por turno | Atravessar grama alta usando `esconder()` e `esperar()` enquanto 1 cão de guarda gira em ciclos determinísticos. |
-| **C.2** | Olhos por Todo Lado | 🔜 Nova | Sincronização com 3 cães | Caminho mais longo exigindo planejar turnos entre 3 cães de guarda com padrões de rotação distintos. |
-| **C.3** | No Ritmo da Patrulha | 🔜 Nova | Furtividade + laço (`repita`) | Corredor com moitas de grama alta espaçadas em compasso regular para cruzar usando `repita`. |
-| **C.4** | Miau Misterioso | 🔜 Nova | Distração (`miar()`) | Sem caixa disponível: usar `miar()` para fazer o cão de guarda olhar para o outro lado por 2 turnos e passar atrás dele. |
-| **C.5** | Esconde-Esconde com Caixa | 🔜 Nova | Interação com objeto móvel (`empurrar`, `puxar`) | Empurrar e puxar uma caixa de papelão para a frente do cão de guarda, bloqueando seu cone de visão. |
-| **C.6** | Armazém dos Cães | 🔜 Nova | Puzzle espacial com múltiplas caixas | Posicionar 2 caixas para criar corredor seguro entre vários cães de guarda e alcançar a caminha. |
-| **C.7** | A Ponte do Botão | 🔜 Nova | Causa e efeito (`pressure_plate` + `gate`) | Empurrar/puxar a caixa até um botão de pressão no chão para abrir o portão (ou estender a ponte) evitando o vigia. |
+| **C.1** | Silêncio na Grama Alta | ✅ (`level-c1`) | Furtividade e tempo por turno | Atravessar grama alta usando `esconder()` e `esperar()` enquanto 1 cão de guarda gira em ciclos determinísticos. |
+| **C.2** | Olhos por Todo Lado | ✅ (`level-c2`) | Sincronização com 3 cães | Caminho mais longo exigindo planejar turnos entre 3 cães de guarda com padrões de rotação distintos. |
+| **C.3** | No Ritmo da Patrulha | ✅ (`level-c3`) | Furtividade + laço (`repita`) | Corredor com moitas de grama alta espaçadas em compasso regular para cruzar usando `repita`. |
+| **C.4** | Miau Misterioso | ✅ (`level-c4`) | Distração (`miar()`) | Sem caixa disponível: usar `miar()` para fazer o cão de guarda olhar para o outro lado por 2 turnos e passar atrás dele. |
+| **C.5** | Esconde-Esconde com Caixa | ✅ (`level-c5`) | Interação com objeto móvel (`empurrar`, `puxar`) | Empurrar e puxar uma caixa de papelão para a frente do cão de guarda, bloqueando seu cone de visão. |
+| **C.6** | Armazém dos Cães | ✅ (`level-c6`) | Puzzle espacial com múltiplas caixas | Posicionar 2 caixas para criar corredor seguro entre vários cães de guarda e alcançar a caminha. |
+| **C.7** | A Ponte do Botão | ✅ (`level-c7`) | Causa e efeito (`pressure_plate` + `gate`) | Empurrar/puxar a caixa até um botão de pressão no chão para abrir o portão (ou estender a ponte) evitando o vigia. |
 
 ---
 

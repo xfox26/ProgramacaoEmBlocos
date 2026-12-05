@@ -220,4 +220,123 @@ describe('WorldSimulation & GridMovementStrategy (Etapa 3.1)', () => {
     expect(wrongColor.status).toBe('WRONG_DROP_TARGET');
     expect(wrongColor.messagePtBr).toContain('outra cor');
   });
+
+  it('protege o gatinho ao usar HIDE na grama alta e detecta SPOTTED_BY_DOG se exposto', () => {
+    const level = createTestLevel();
+    level.world.legend['M'] = { type: 'tall_grass', height: 0, visual: 'tall_grass' };
+    level.world.map = ['WWWWWW', 'WGMGGW', 'WWWWWW'];
+    level.world.start = { x: 1, z: 1, yawDeg: 90 };
+    level.world.goal = { x: 3, z: 1 };
+    // Cão em (4,1): turno 0 olha Norte (0), turno 1 olha Oeste (270), turno 2 olha Sul (180)
+    level.world.guardDogs = [
+      {
+        id: 'dog-1',
+        visionRange: 3,
+        path: [
+          { x: 4, z: 1, yawDeg: 0 },
+          { x: 4, z: 1, yawDeg: 270 },
+          { x: 4, z: 1, yawDeg: 180 },
+        ],
+      },
+    ];
+
+    const sim = new WorldSimulation(level);
+    // Passo 1: entra na grama alta (2,1) no momento que o cão olha Oeste (270) -> sem esconder, é visto!
+    const spotted = sim.applyAction({ type: 'MOVE_FORWARD', blockId: 'b1' });
+    expect(spotted.status).toBe('SPOTTED_BY_DOG');
+    expect(spotted.fatal).toBe(true);
+
+    // Reset e espera 1 turno antes ou usa ciclo diferente:
+    // Se avançar em turno onde cão olha Sul (180) vs esperar primeiro:
+    sim.reset();
+    sim.applyAction({ type: 'WAIT', blockId: 'w1' }); // cão vira Oeste (270), gatinho está em (1,1) -> mas 3 casas de (4,1) = 3,2,1!
+    // Com visionRange = 2, (1,1) fica fora, mas (2,1) está dentro:
+    level.world.guardDogs[0].visionRange = 2;
+    const sim2 = new WorldSimulation(level);
+    const w1 = sim2.applyAction({ type: 'WAIT', blockId: 'w1' }); // cão olha 270 -> (3,1),(2,1)
+    expect(w1.status).toBe('WAITED');
+    const stepIntoGrass = sim2.applyAction({ type: 'MOVE_FORWARD', blockId: 'm1' }); // (2,1), cão olha Sul (180)
+    expect(stepIntoGrass.status).toBe('SUCCESS');
+    // Avançando para o cão olhar Norte (0) e depois Oeste (270): esconder na grama alta evita detecção!
+    sim2.applyAction({ type: 'HIDE', blockId: 'h1' }); // cão -> 0
+    const hidSafe = sim2.applyAction({ type: 'HIDE', blockId: 'h2' }); // cão -> 270 (vê (2,1), mas está escondido!)
+    expect(hidSafe.status).toBe('HIDING');
+    expect(hidSafe.fatal).toBe(false);
+    expect(hidSafe.worldSnapshot?.isHiding).toBe(true);
+  });
+
+  it('permite distrair o cão com MEOW por 2 turnos após o miado', () => {
+    const level = createTestLevel();
+    level.world.map = ['WWWWWW', 'WGGGGW', 'WGGGGW', 'WWWWWW'];
+    level.world.start = { x: 1, z: 2, yawDeg: 90 };
+    level.world.goal = { x: 4, z: 2 };
+    level.world.collectibles = [];
+    // Cão em (3,1) olhando Sul (180) cobrindo (3,2)
+    level.world.guardDogs = [
+      {
+        id: 'dog-1',
+        visionRange: 2,
+        distractTurns: 2,
+        path: [{ x: 3, z: 1, yawDeg: 180 }],
+      },
+    ];
+
+    const sim = new WorldSimulation(level);
+    // Miado em (1,2): cão em (3,1) dx=-2, dz=+1 -> vira Oeste (270), olhando (2,1),(1,1) e liberando (3,2)!
+    const meow = sim.applyAction({ type: 'MEOW', blockId: 'm1' });
+    expect(meow.status).toBe('MEOWED');
+    expect(meow.worldSnapshot?.guardDogs[0].yawDeg).toBe(270);
+    expect(meow.worldSnapshot?.guardDogs[0].distracted).toBe(true);
+
+    // 2 turnos após o miado passando atrás/embaixo do cão sem ser visto
+    const s1 = sim.applyAction({ type: 'MOVE_FORWARD', blockId: 'f1' }); // (2,2)
+    expect(s1.fatal).toBe(false);
+    const s2 = sim.applyAction({ type: 'MOVE_FORWARD', blockId: 'f2' }); // (3,2) — ainda distraído!
+    expect(s2.fatal).toBe(false);
+    expect(s2.worldSnapshot?.guardDogs[0].distracted).toBe(true);
+    const s3 = sim.applyAction({ type: 'MOVE_FORWARD', blockId: 'f3' }); // (4,2) — cão volta para 180 em (3,2), já passou!
+    expect(s3.fatal).toBe(false);
+    expect(s3.worldSnapshot?.guardDogs[0].distracted).toBe(false);
+    expect(sim.isGoalReached().reached).toBe(true);
+  });
+
+  it('empurra/puxa caixa para bloquear visão do cão e acionar botão de pressão que abre portão', () => {
+    const level = createTestLevel();
+    level.world.map = ['WWWWWWWW', 'WGGGGGGW', 'WGGGGGGW', 'WWWWWWWW'];
+    level.world.start = { x: 1, z: 2, yawDeg: 90 };
+    level.world.goal = { x: 6, z: 1 };
+    level.world.collectibles = [];
+    level.world.movableBoxes = [{ id: 'box-1', x: 2, z: 2 }];
+    level.world.pressurePlates = [{ id: 'plate-1', x: 3, z: 2, gateId: 'gate-1' }];
+    level.world.gates = [{ id: 'gate-1', x: 5, z: 1, visual: 'gate' }];
+    // Cão em (3,1) olhando Sul (180) por 2 casas: inicialmente vê (3,2) -> empurrar caixa para (3,2) bloqueia o cone e abre gate-1!
+    level.world.guardDogs = [
+      {
+        id: 'dog-1',
+        visionRange: 2,
+        path: [{ x: 3, z: 1, yawDeg: 180 }],
+      },
+    ];
+
+    const sim = new WorldSimulation(level);
+    // Inicialmente portão fechado e cone do cão cobre (3,2)
+    expect(sim.getInitialWorldSnapshot()?.gates[0].open).toBe(false);
+    expect(sim.getInitialWorldSnapshot()?.guardDogs[0].visionCells).toEqual([
+      { x: 3, z: 2 },
+      { x: 3, z: 3 },
+    ]);
+
+    // Empurrar caixa de (2,2) para (3,2) -> ativa plate-1, abre gate-1 e bloqueia cone do cão!
+    const pushed = sim.applyAction({ type: 'PUSH', blockId: 'p1' });
+    expect(pushed.status).toBe('PUSHED_BOX');
+    expect(pushed.worldSnapshot?.boxes[0]).toEqual({ id: 'box-1', x: 3, z: 2 });
+    expect(pushed.worldSnapshot?.gates[0].open).toBe(true);
+    expect(pushed.worldSnapshot?.guardDogs[0].visionCells).toEqual([]);
+
+    // Puxar caixa de volta para (2,2) fecha o portão de novo
+    const pulled = sim.applyAction({ type: 'PULL', blockId: 'pl1' });
+    expect(pulled.status).toBe('PULLED_BOX');
+    expect(pulled.worldSnapshot?.boxes[0]).toEqual({ id: 'box-1', x: 2, z: 2 });
+    expect(pulled.worldSnapshot?.gates[0].open).toBe(false);
+  });
 });

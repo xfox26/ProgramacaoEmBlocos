@@ -64,7 +64,9 @@ export function App() {
     if (!blocklyEl || !sceneEl) return;
 
     const handleOutcomeSound = (outcome: SimulationOutcome) => {
-      if (
+      if (outcome.status === 'SPOTTED_BY_DOG') {
+        soundManager.playAlert();
+      } else if (
         outcome.status === 'BUMP_OBSTACLE' ||
         outcome.status === 'NOTHING_TO_PICK' ||
         outcome.status === 'BAG_FULL' ||
@@ -76,6 +78,8 @@ export function App() {
         soundManager.playSplash();
       } else if (outcome.status === 'COLLECTED' || outcome.status === 'DROPPED') {
         soundManager.playCollect();
+      } else if (outcome.status === 'MEOWED') {
+        soundManager.playMeow();
       } else if (outcome.action === 'JUMP') {
         soundManager.playJump();
       } else {

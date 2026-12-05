@@ -38,6 +38,21 @@ export function registerJavascriptGenerators(): void {
   javascriptGenerator.forBlock['soltar'] = (block: Blockly.Block) =>
     `await api.exec('DROP_ITEM', ${JSON.stringify(block.id)});\n`;
 
+  javascriptGenerator.forBlock['esconder'] = (block: Blockly.Block) =>
+    `await api.exec('HIDE', ${JSON.stringify(block.id)});\n`;
+
+  javascriptGenerator.forBlock['esperar'] = (block: Blockly.Block) =>
+    `await api.exec('WAIT', ${JSON.stringify(block.id)});\n`;
+
+  javascriptGenerator.forBlock['miar'] = (block: Blockly.Block) =>
+    `await api.exec('MEOW', ${JSON.stringify(block.id)});\n`;
+
+  javascriptGenerator.forBlock['empurrar'] = (block: Blockly.Block) =>
+    `await api.exec('PUSH', ${JSON.stringify(block.id)});\n`;
+
+  javascriptGenerator.forBlock['puxar'] = (block: Blockly.Block) =>
+    `await api.exec('PULL', ${JSON.stringify(block.id)});\n`;
+
   javascriptGenerator.forBlock['repita'] = (block: Blockly.Block, generator) => {
     const times = sanitizeRepeatCount(block.getFieldValue('TIMES'), 20);
     const loopVar = buildSafeLoopVar(block.id);
