@@ -1,0 +1,49 @@
+{
+  "id": "level-d3",
+  "blockGroup": "D",
+  "missionCode": "D.3",
+  "order": 22,
+  "title": "Escadaria no Jardim",
+  "subtitle": "Use um laço repita dentro da sua rotina para subir e descer os degraus!",
+  "hint": "Crie 'subir_escada' com repita 2 (pular + pegar): ela funciona tanto para subir quanto para descer os degraus!",
+  "movementMode": "grid",
+  "theme": "meadow",
+  "pedagogy": {
+    "concept": "rotina combinada com laço repita em degraus 3D",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "pular", "pegar", "repita", "definir_rotina", "chamar_rotina"],
+    "idealBlockCount": 11,
+    "requireAllCollectibles": true
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "A": { "type": "ground", "height": 1, "visual": "stone" },
+      "B": { "type": "ground", "height": 2, "visual": "stone" }
+    },
+    "map": [
+      "WWWWWWWW",
+      "WGABWWWW",
+      "WWWBWWWW",
+      "WWWAWWWW",
+      "WWWGGABW",
+      "WWWWWWWW"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 6, "z": 4 },
+    "collectibles": [
+      { "id": "fish-d3-1", "x": 2, "z": 1, "visual": "fish" },
+      { "id": "fish-d3-2", "x": 3, "z": 1, "visual": "fish" },
+      { "id": "fish-d3-3", "x": 3, "z": 3, "visual": "fish" },
+      { "id": "fish-d3-4", "x": 3, "z": 4, "visual": "fish" },
+      { "id": "fish-d3-5", "x": 5, "z": 4, "visual": "fish" },
+      { "id": "fish-d3-6", "x": 6, "z": 4, "visual": "fish" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 9.2, 8.8],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

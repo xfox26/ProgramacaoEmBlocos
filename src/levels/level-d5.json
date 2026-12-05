@@ -1,0 +1,80 @@
+{
+  "id": "level-d5",
+  "blockGroup": "D",
+  "missionCode": "D.5",
+  "order": 24,
+  "title": "O Grande Resgate Felino",
+  "subtitle": "Combine 2 rotinas, entregas por cor, caixa no botão, miado e salto final!",
+  "hint": "Crie 'atravessar_poca' (andar + pular + andar) e chame-a dentro de 'entregar_novelo' e também após atravessar a ponte!",
+  "movementMode": "grid",
+  "theme": "beach",
+  "pedagogy": {
+    "concept": "integração total do Grid e composição de rotinas",
+    "allowedBlocks": [
+      "andar",
+      "virar_esquerda",
+      "virar_direita",
+      "pular",
+      "pegar",
+      "soltar",
+      "empurrar",
+      "miar",
+      "repita",
+      "definir_rotina",
+      "chamar_rotina"
+    ],
+    "idealBlockCount": 27,
+    "requireAllCollectibles": true
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "P": { "type": "low_obstacle", "height": 0, "visual": "puddle", "jumpable": true }
+    },
+    "map": [
+      "WWWWWWWWWWWWW",
+      "WGGPGGWWWWWWW",
+      "WGGPGGWWWWWWW",
+      "WGGGGWWWWWWWW",
+      "WWWGGGGWGPGGW",
+      "WWWWWGGWWWWWW",
+      "WWWWWWWWWWWWW"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 11, "z": 4 },
+    "collectibles": [
+      { "id": "yarn-d5-1", "x": 1, "z": 1, "visual": "yarn", "color": "blue" },
+      { "id": "yarn-d5-2", "x": 5, "z": 2, "visual": "yarn", "color": "yellow" }
+    ],
+    "dropZones": [
+      { "id": "zone-d5-1", "x": 5, "z": 1, "acceptedColor": "blue", "visual": "basket" },
+      { "id": "zone-d5-2", "x": 1, "z": 2, "acceptedColor": "yellow", "visual": "basket" }
+    ],
+    "movableBoxes": [
+      { "id": "box-d5-1", "x": 2, "z": 3 }
+    ],
+    "pressurePlates": [
+      { "id": "plate-d5-1", "x": 4, "z": 3, "gateId": "gate-d5-1" }
+    ],
+    "gates": [
+      { "id": "gate-d5-1", "x": 7, "z": 4, "visual": "bridge" }
+    ],
+    "guardDogs": [
+      {
+        "id": "dog-d5-1",
+        "visionRange": 2,
+        "distractTurns": 2,
+        "path": [
+          { "x": 6, "z": 5, "yawDeg": 0 }
+        ]
+      }
+    ]
+  },
+  "camera": {
+    "offset": [0, 12.2, 11.4],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

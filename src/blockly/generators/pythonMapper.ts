@@ -20,6 +20,17 @@ export function sanitizeRepeatCount(rawValue: unknown, max = 99): number {
 }
 
 /**
+ * Sanitiza nomes de rotinas/funções para identificadores Python e JS seguros.
+ */
+export function sanitizeRoutineName(rawValue: unknown): string {
+  const cleaned = String(rawValue ?? '')
+    .trim()
+    .replace(/[^a-zA-Z0-9_]/g, '_');
+  if (cleaned.length === 0) return 'minha_rotina';
+  return /^[a-zA-Z_]/.test(cleaned) ? cleaned : `rotina_${cleaned}`;
+}
+
+/**
  * Converte o Python instrumentado em projeção limpa para exibição + mapa exato blockId -> linhas.
  */
 export function parseInstrumentedPython(rawPython: string): PythonProjection {

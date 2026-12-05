@@ -346,4 +346,85 @@ describe('ExecutionEngine (Etapa 3.2)', () => {
     expect(results[0]?.passed).toBe(false);
     expect(results[0]?.failureReason).toContain('obstáculo');
   });
+
+  it('executa rotinas (incluindo rotina chamando rotina) e interrompe recursão infinita', async () => {
+    const sim = new WorldSimulation(createLevel());
+    const player = new MockAnimationPlayer();
+    const results: LevelResult[] = [];
+    const highlights: HighlightEvent[] = [];
+
+    const engine = new ExecutionEngine({
+      simulation: sim,
+      player,
+      maxSteps: 10,
+      callbacks: {
+        onHighlight: (ev) => highlights.push(ev),
+        onComplete: (res) => results.push(res),
+      },
+    });
+
+    const projection: PythonProjection = {
+      lines: [],
+      blockToLines: new Map([
+        ['call-1', [4]],
+        ['m1', [2]],
+      ]),
+    };
+
+    await engine.run({
+      jsCode: `
+        async function __fn_um_passo() {
+          await api.exec("MOVE_FORWARD", "m1");
+        }
+        async function __fn_tres_passos() {
+          await api.callRoutine("call-inner");
+          await __fn_um_passo();
+          await __fn_um_passo();
+          await __fn_um_passo();
+        }
+        await api.callRoutine("call-1");
+        await __fn_tres_passos();
+      `,
+      pythonProjection: projection,
+      blocksUsed: 4,
+      mode: 'RUN',
+    });
+
+    expect(engine.getStatus()).toBe('COMPLETED');
+    expect(results[0]?.passed).toBe(true);
+    expect(highlights.some((h) => h.blockId === 'call-1')).toBe(true);
+
+    // Recursão infinita deve parar com InfiniteLoopError sem estourar pilha
+    const infiniteResults: LevelResult[] = [];
+    let infiniteErr = '';
+    const guardedEngine = new ExecutionEngine({
+      simulation: new WorldSimulation(createLevel()),
+      player: new MockAnimationPlayer(),
+      maxSteps: 6,
+      callbacks: {
+        onError: (msg) => {
+          infiniteErr = msg;
+        },
+        onComplete: (res) => infiniteResults.push(res),
+      },
+    });
+
+    await guardedEngine.run({
+      jsCode: `
+        async function __fn_loop() {
+          await api.callRoutine("rec-call");
+          await __fn_loop();
+        }
+        await api.callRoutine("start-call");
+        await __fn_loop();
+      `,
+      pythonProjection: projection,
+      blocksUsed: 2,
+      mode: 'RUN',
+    });
+
+    expect(guardedEngine.getStatus()).toBe('FAILED');
+    expect(infiniteErr).toContain('Muitos passos seguidos');
+    expect(infiniteResults[0]?.passed).toBe(false);
+  });
 });

@@ -1,0 +1,43 @@
+{
+  "id": "level-d1",
+  "blockGroup": "D",
+  "missionCode": "D.1",
+  "order": 20,
+  "title": "Pulo em Dose Dupla",
+  "subtitle": "Crie uma rotina para atravessar as poças e chame-a 3 vezes!",
+  "hint": "Coloque andar → pular → andar → andar dentro de 'definir rotina atravessar_poca' e chame a rotina nos 3 trechos!",
+  "movementMode": "grid",
+  "theme": "meadow",
+  "pedagogy": {
+    "concept": "criar e chamar 1 rotina simples",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "pular", "definir_rotina", "chamar_rotina"],
+    "idealBlockCount": 10,
+    "requireAllCollectibles": false
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "P": { "type": "low_obstacle", "height": 0, "visual": "puddle", "jumpable": true }
+    },
+    "map": [
+      "WWWWWWWWWWWWW",
+      "WGGPGGGWWWWWW",
+      "WWWWWWGWWWWWW",
+      "WWWWWWPWWWWWW",
+      "WWWWWWGWWWWWW",
+      "WWWWWWGWWWWWW",
+      "WWWWWWGGPGGGW",
+      "WWWWWWWWWWWWW"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 11, "z": 6 },
+    "collectibles": []
+  },
+  "camera": {
+    "offset": [0, 12.2, 11.4],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

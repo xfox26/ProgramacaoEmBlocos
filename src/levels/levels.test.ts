@@ -23,9 +23,16 @@ const NOOP_PLAYER: IAnimationPlayer = {
 };
 
 function countConnectedBlocks(workspace: Blockly.Workspace): number {
+  let count = 0;
   const start = workspace.getBlocksByType(START_BLOCK_TYPE, false)[0];
   const first = start?.getNextBlock();
-  return first ? first.getDescendants(false).length : 0;
+  if (first) {
+    count += first.getDescendants(false).length;
+  }
+  for (const routine of workspace.getBlocksByType('definir_rotina', false)) {
+    count += routine.getDescendants(false).length;
+  }
+  return count;
 }
 
 async function runWorkspaceAgainstLevel(
@@ -75,11 +82,11 @@ function chainBlocks(blocks: Blockly.Block[]): void {
   }
 }
 
-describe('Validação e Solubilidade das Missões (Blocos A, B e C)', () => {
+describe('Validação e Solubilidade das Missões (Blocos A, B, C e D)', () => {
   it('carrega as missões em ordem e valida integridade dos mapas JSON', () => {
-    expect(MVP_LEVELS).toHaveLength(19);
+    expect(MVP_LEVELS).toHaveLength(24);
     expect(MVP_LEVELS.map((l) => l.order)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
     ]);
     expect(MVP_LEVELS.map((l) => l.missionCode)).toEqual([
       'A.1',
@@ -101,6 +108,11 @@ describe('Validação e Solubilidade das Missões (Blocos A, B e C)', () => {
       'C.5',
       'C.6',
       'C.7',
+      'D.1',
+      'D.2',
+      'D.3',
+      'D.4',
+      'D.5',
     ]);
     for (const level of MVP_LEVELS) {
       if (level.movementMode === 'grid') {
@@ -539,6 +551,217 @@ describe('Validação e Solubilidade das Missões (Blocos A, B e C)', () => {
         ws.newBlock('andar'),
         ws.newBlock('andar'),
         ws.newBlock('andar'),
+      ]);
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.stars).toBe(3);
+    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+  });
+
+  it('D.1 (Pulo em Dose Dupla): rotina atravessar_poca atinge 3★ (10 blocos vs 14 linear = 2★)', async () => {
+    const level = getLevelById('level-d1') as GridLevelDefinition;
+
+    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      const def = ws.newBlock('definir_rotina');
+      def.setFieldValue('atravessar_poca', 'NAME');
+      const r1 = ws.newBlock('andar');
+      const r2 = ws.newBlock('pular');
+      const r3 = ws.newBlock('andar');
+      const r4 = ws.newBlock('andar');
+      def.getInput('BODY')!.connection!.connect(r1.previousConnection!);
+      chainBlocks([r1, r2, r3, r4]);
+
+      const c1 = ws.newBlock('chamar_rotina');
+      c1.setFieldValue('atravessar_poca', 'NAME');
+      const t1 = ws.newBlock('virar_direita');
+      const c2 = ws.newBlock('chamar_rotina');
+      c2.setFieldValue('atravessar_poca', 'NAME');
+      const t2 = ws.newBlock('virar_esquerda');
+      const c3 = ws.newBlock('chamar_rotina');
+      c3.setFieldValue('atravessar_poca', 'NAME');
+
+      chainBlocks([start, c1, t1, c2, t2, c3]);
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.stars).toBe(3);
+    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+
+    // Sem rotina gasta 14 blocos -> apenas 2 estrelas
+    const linearResult = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      chainBlocks([
+        start,
+        ws.newBlock('andar'),
+        ws.newBlock('pular'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+        ws.newBlock('virar_direita'),
+        ws.newBlock('andar'),
+        ws.newBlock('pular'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+        ws.newBlock('virar_esquerda'),
+        ws.newBlock('andar'),
+        ws.newBlock('pular'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+      ]);
+    });
+    expect(linearResult.passed).toBe(true);
+    expect(linearResult.stars).toBe(2);
+  });
+
+  it('D.2 (Entregador Organizado): rotina entregar_novelo entrega os 3 novelos com 3★', async () => {
+    const level = getLevelById('level-d2') as GridLevelDefinition;
+    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      const def = ws.newBlock('definir_rotina');
+      def.setFieldValue('entregar_novelo', 'NAME');
+      const b1 = ws.newBlock('andar');
+      const b2 = ws.newBlock('pegar');
+      const b3 = ws.newBlock('andar');
+      const b4 = ws.newBlock('soltar');
+      const b5 = ws.newBlock('andar');
+      def.getInput('BODY')!.connection!.connect(b1.previousConnection!);
+      chainBlocks([b1, b2, b3, b4, b5]);
+
+      const c1 = ws.newBlock('chamar_rotina');
+      c1.setFieldValue('entregar_novelo', 'NAME');
+      const t1 = ws.newBlock('virar_direita');
+      const c2 = ws.newBlock('chamar_rotina');
+      c2.setFieldValue('entregar_novelo', 'NAME');
+      const t2 = ws.newBlock('virar_esquerda');
+      const c3 = ws.newBlock('chamar_rotina');
+      c3.setFieldValue('entregar_novelo', 'NAME');
+
+      chainBlocks([start, c1, t1, c2, t2, c3]);
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.stars).toBe(3);
+    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+  });
+
+  it('D.3 (Escadaria no Jardim): rotina com repita dentro coleta os 6 peixinhos com 3★', async () => {
+    const level = getLevelById('level-d3') as GridLevelDefinition;
+    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      const def = ws.newBlock('definir_rotina');
+      def.setFieldValue('subir_escada', 'NAME');
+      const loop = ws.newBlock('repita');
+      loop.setFieldValue(2, 'TIMES');
+      const jump = ws.newBlock('pular');
+      const pick = ws.newBlock('pegar');
+      def.getInput('BODY')!.connection!.connect(loop.previousConnection!);
+      loop.getInput('DO')!.connection!.connect(jump.previousConnection!);
+      jump.nextConnection!.connect(pick.previousConnection!);
+
+      const c1 = ws.newBlock('chamar_rotina');
+      c1.setFieldValue('subir_escada', 'NAME');
+      const t1 = ws.newBlock('virar_direita');
+      const m1 = ws.newBlock('andar');
+      const c2 = ws.newBlock('chamar_rotina');
+      c2.setFieldValue('subir_escada', 'NAME');
+      const t2 = ws.newBlock('virar_esquerda');
+      const m2 = ws.newBlock('andar');
+      const c3 = ws.newBlock('chamar_rotina');
+      c3.setFieldValue('subir_escada', 'NAME');
+
+      chainBlocks([start, c1, t1, m1, c2, t2, m2, c3]);
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.stars).toBe(3);
+    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+    expect(result.collectedIds).toHaveLength(6);
+  });
+
+  it('D.4 (Missão Dupla no Quintal): 2 rotinas (tapar_vigia e passar_escondido) atingem 3★', async () => {
+    const level = getLevelById('level-d4') as GridLevelDefinition;
+    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      const defTapar = ws.newBlock('definir_rotina');
+      defTapar.setFieldValue('tapar_vigia', 'NAME');
+      const p1 = ws.newBlock('empurrar');
+      const p2 = ws.newBlock('empurrar');
+      const td = ws.newBlock('virar_direita');
+      const m1 = ws.newBlock('andar');
+      const te = ws.newBlock('virar_esquerda');
+      const m2 = ws.newBlock('andar');
+      defTapar.getInput('BODY')!.connection!.connect(p1.previousConnection!);
+      chainBlocks([p1, p2, td, m1, te, m2]);
+
+      const defPassar = ws.newBlock('definir_rotina');
+      defPassar.setFieldValue('passar_escondido', 'NAME');
+      const g1 = ws.newBlock('andar');
+      const h1 = ws.newBlock('esconder');
+      const g2 = ws.newBlock('andar');
+      defPassar.getInput('BODY')!.connection!.connect(g1.previousConnection!);
+      chainBlocks([g1, h1, g2]);
+
+      const c1 = ws.newBlock('chamar_rotina');
+      c1.setFieldValue('tapar_vigia', 'NAME');
+      const c2 = ws.newBlock('chamar_rotina');
+      c2.setFieldValue('passar_escondido', 'NAME');
+      const c3 = ws.newBlock('chamar_rotina');
+      c3.setFieldValue('tapar_vigia', 'NAME');
+      const c4 = ws.newBlock('chamar_rotina');
+      c4.setFieldValue('passar_escondido', 'NAME');
+
+      chainBlocks([start, c1, c2, c3, c4]);
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.stars).toBe(3);
+    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+  });
+
+  it('D.5 (O Grande Resgate Felino): integra 2 rotinas aninhadas, entregas por cor, caixa/ponte e miar com 3★', async () => {
+    const level = getLevelById('level-d5') as GridLevelDefinition;
+    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      const defPoca = ws.newBlock('definir_rotina');
+      defPoca.setFieldValue('atravessar_poca', 'NAME');
+      const a1 = ws.newBlock('andar');
+      const j1 = ws.newBlock('pular');
+      const a2 = ws.newBlock('andar');
+      defPoca.getInput('BODY')!.connection!.connect(a1.previousConnection!);
+      chainBlocks([a1, j1, a2]);
+
+      const defEntrega = ws.newBlock('definir_rotina');
+      defEntrega.setFieldValue('entregar_novelo', 'NAME');
+      const pk = ws.newBlock('pegar');
+      const subCall = ws.newBlock('chamar_rotina');
+      subCall.setFieldValue('atravessar_poca', 'NAME');
+      const dr = ws.newBlock('soltar');
+      defEntrega.getInput('BODY')!.connection!.connect(pk.previousConnection!);
+      chainBlocks([pk, subCall, dr]);
+
+      const ce1 = ws.newBlock('chamar_rotina');
+      ce1.setFieldValue('entregar_novelo', 'NAME');
+      const ce2 = ws.newBlock('chamar_rotina');
+      ce2.setFieldValue('entregar_novelo', 'NAME');
+      const cpFinal = ws.newBlock('chamar_rotina');
+      cpFinal.setFieldValue('atravessar_poca', 'NAME');
+
+      chainBlocks([
+        start,
+        ce1,
+        ws.newBlock('virar_direita'),
+        ws.newBlock('andar'),
+        ws.newBlock('virar_direita'),
+        ce2,
+        ws.newBlock('virar_esquerda'),
+        ws.newBlock('andar'),
+        ws.newBlock('virar_esquerda'),
+        ws.newBlock('empurrar'),
+        ws.newBlock('empurrar'),
+        ws.newBlock('virar_direita'),
+        ws.newBlock('andar'),
+        ws.newBlock('virar_esquerda'),
+        ws.newBlock('andar'),
+        ws.newBlock('miar'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+        cpFinal,
       ]);
     });
 

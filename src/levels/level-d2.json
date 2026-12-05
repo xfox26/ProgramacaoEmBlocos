@@ -1,0 +1,49 @@
+{
+  "id": "level-d2",
+  "blockGroup": "D",
+  "missionCode": "D.2",
+  "order": 21,
+  "title": "Entregador Organizado",
+  "subtitle": "Encapsule a entrega de novelos em uma rotina reutilizável!",
+  "hint": "Defina 'entregar_novelo' com andar → pegar → andar → soltar → andar e chame entre as curvas!",
+  "movementMode": "grid",
+  "theme": "park",
+  "pedagogy": {
+    "concept": "encapsular tarefa repetida com pegar e soltar em rotina",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "pegar", "soltar", "definir_rotina", "chamar_rotina"],
+    "idealBlockCount": 11,
+    "requireAllCollectibles": true
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" }
+    },
+    "map": [
+      "TTTTTTTTT",
+      "TGGGGTTTT",
+      "TTTTGTTTT",
+      "TTTTGTTTT",
+      "TTTTGGGGT",
+      "TTTTTTTTT"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 7, "z": 4 },
+    "collectibles": [
+      { "id": "yarn-d2-1", "x": 2, "z": 1, "visual": "yarn", "color": "blue" },
+      { "id": "yarn-d2-2", "x": 4, "z": 2, "visual": "yarn", "color": "yellow" },
+      { "id": "yarn-d2-3", "x": 5, "z": 4, "visual": "yarn", "color": "blue" }
+    ],
+    "dropZones": [
+      { "id": "zone-d2-1", "x": 3, "z": 1, "acceptedColor": "blue", "visual": "basket" },
+      { "id": "zone-d2-2", "x": 4, "z": 3, "acceptedColor": "yellow", "visual": "basket" },
+      { "id": "zone-d2-3", "x": 6, "z": 4, "acceptedColor": "blue", "visual": "basket" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 9.5, 9.2],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

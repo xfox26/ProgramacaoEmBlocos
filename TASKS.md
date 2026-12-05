@@ -1,7 +1,7 @@
 # Checklist de Tarefas — Gatinho Aventureiro 3D
 
 > **Status do MVP (Etapas 0 a 4):** **Concluído e verificado!**
-> **Próxima tarefa imediata (Etapa 8.1):** Implementar blocos simplificados `definir rotina [nome]` + `chamar [nome]` no Blockly e geradores JS/Python (`def nome():`).
+> **Próxima tarefa imediata (Etapa 9.1):** Implementar sensores (`path_clear()`, `has_item_here()`, `dog_watching()`) e blocos `se/senão` + `enquanto` (`while not at_goal()`).
 > **Catálogo completo de missões:** [docs/MISSIONS.md](docs/MISSIONS.md).
 
 ---
@@ -60,8 +60,8 @@
 - [x] **7.3** Criar missões `C.1` a `C.7` + suíte Vitest (incluindo detecção e bloqueio de visão).
 
 ## Etapa 8 — Bloco D (Rotinas / Funções Simplificadas)
-- [ ] **8.1** Implementar blocos simplificados `definir rotina [nome]` + `chamar [nome]` no Blockly e geradores JS/Python (`def nome():`).
-- [ ] **8.2** Criar missões `D.1` a `D.5` + testes de solubilidade 3★.
+- [x] **8.1** Implementar blocos simplificados `definir rotina [nome]` + `chamar [nome]` no Blockly e geradores JS/Python (`def nome():`).
+- [x] **8.2** Criar missões `D.1` a `D.5` + testes de solubilidade 3★.
 
 ## Etapa 9 — Bloco E (Sensores e Condicionais)
 - [ ] **9.1** Implementar sensores (`path_clear()`, `has_item_here()`, `dog_watching()`) e blocos `se/senão` + `enquanto` (`while not at_goal()`).

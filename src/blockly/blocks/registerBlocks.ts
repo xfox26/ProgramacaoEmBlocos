@@ -2,6 +2,7 @@ import * as Blockly from 'blockly';
 import { actionBlockDefinitions } from './actionBlocks';
 import { controlBlockDefinitions } from './controlBlocks';
 import { motionBlockDefinitions } from './motionBlocks';
+import { routineBlockDefinitions } from './routineBlocks';
 import { startBlockDefinition } from './startBlock';
 import { stealthBlockDefinitions } from './stealthBlocks';
 
@@ -13,6 +14,7 @@ export const ALL_BLOCK_DEFINITIONS = [
   ...actionBlockDefinitions,
   ...stealthBlockDefinitions,
   ...controlBlockDefinitions,
+  ...routineBlockDefinitions,
 ];
 
 /**

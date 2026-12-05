@@ -5,6 +5,7 @@ import {
   actionBlockDefinitions,
   controlBlockDefinitions,
   motionBlockDefinitions,
+  routineBlockDefinitions,
   startBlockDefinition,
   stealthBlockDefinitions,
 } from './index';
@@ -33,6 +34,8 @@ describe('Definições dos blocos Blockly em PT-BR (Etapa 1.2)', () => {
       'empurrar',
       'puxar',
       'repita',
+      'definir_rotina',
+      'chamar_rotina',
     ]);
 
     const leftTurn = motionBlockDefinitions.find((b) => b.type === 'virar_esquerda');
@@ -57,6 +60,14 @@ describe('Definições dos blocos Blockly em PT-BR (Etapa 1.2)', () => {
     expect(meow?.message0).toContain('miar');
     expect(push?.message0).toContain('empurrar');
     expect(pull?.message0).toContain('puxar');
+
+    const defRoutine = routineBlockDefinitions.find((b) => b.type === 'definir_rotina');
+    const callRoutine = routineBlockDefinitions.find((b) => b.type === 'chamar_rotina');
+    expect(defRoutine?.message0).toContain('definir rotina');
+    expect('previousStatement' in (defRoutine ?? {})).toBe(false);
+    expect('nextStatement' in (defRoutine ?? {})).toBe(false);
+    expect(callRoutine?.message0).toContain('chamar');
+    expect(callRoutine?.previousStatement).toBeNull();
   });
 
   it('configura o bloco repita com limite numérico seguro para crianças (1..20)', () => {
