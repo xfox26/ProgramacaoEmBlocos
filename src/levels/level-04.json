@@ -1,6 +1,8 @@
 {
   "id": "level-04",
   "order": 4,
+  "blockGroup": "B",
+  "missionCode": "B.1",
   "title": "A Ponte Comprida",
   "subtitle": "Atravesse a ponte de madeira usando o bloco 'repita' para ganhar 3 estrelas!",
   "hint": "Em vez de usar 5 blocos 'andar', coloque 1 'andar' dentro de 'repita 5 vezes'.",

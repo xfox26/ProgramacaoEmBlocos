@@ -11,8 +11,8 @@
 
 .modal {
   width: 100%;
-  max-width: 560px;
-  max-height: 86dvh;
+  max-width: 660px;
+  max-height: 88dvh;
   overflow-y: auto;
   background-color: var(--color-surface);
   border: 2px solid var(--color-border-warm);
@@ -26,7 +26,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .title {
@@ -52,9 +52,93 @@
   background-color: #ebe2d3;
 }
 
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.tabBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--color-border-warm);
+  background-color: var(--color-surface-soft);
+  color: var(--color-text-main);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.tabBtn:hover {
+  border-color: var(--color-cat-orange);
+}
+
+.tabBtnActive {
+  background-color: #fff3e4;
+  border-color: var(--color-cat-orange);
+  color: var(--color-cat-orange-dark);
+}
+
+.tabBtnSoon {
+  opacity: 0.65;
+}
+
+.groupSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-soft);
+  border: 1px solid var(--color-border-warm);
+  margin-bottom: 12px;
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--color-text-main);
+}
+
+.groupDesc {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.groupModeBadge {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-warm);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--color-text-muted);
+}
+
 .list {
   display: grid;
   gap: 10px;
+}
+
+.emptyGroup {
+  padding: 24px 18px;
+  border-radius: var(--radius-md);
+  border: 2px dashed var(--color-border-warm);
+  background-color: var(--color-bg-cream);
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
 }
 
 .card {
@@ -92,15 +176,17 @@
 }
 
 .orderBadge {
-  flex: 0 0 36px;
+  flex: 0 0 auto;
+  min-width: 42px;
   height: 36px;
+  padding: 0 8px;
   border-radius: 10px;
   background-color: var(--color-cat-orange);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1rem;
+  font-size: 0.92rem;
   font-weight: 800;
 }
 
@@ -129,4 +215,17 @@
 
 .starEmpty {
   color: #dcd3c4;
+}
+
+.hardcoreNote {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background-color: #1e2430;
+  color: #dbe4f0;
+  font-size: 0.82rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }

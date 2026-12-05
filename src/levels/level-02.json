@@ -1,6 +1,8 @@
 {
   "id": "level-02",
   "order": 2,
+  "blockGroup": "A",
+  "missionCode": "A.2",
   "title": "A Curva do Caminho",
   "subtitle": "Desvie das árvores fazendo curvas para a direita e para a esquerda!",
   "hint": "Ande 2 casas, vire à direita, dê 1 passo, vire à esquerda e ande mais 2 casas.",
