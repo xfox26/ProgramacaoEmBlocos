@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   clampCameraOffset,
+  computeAspectDistanceScale,
   computeOrbitCameraPosition,
   createOrbitState,
   quarterTurnsToRadians,
@@ -40,5 +41,17 @@ describe('cameraRig (Etapa 2.1)', () => {
     expect(state.target).toEqual([3, 0.5, 3]);
     expect(state.baseOffset).toEqual([0, 7.5, 7.5]);
     expect(state.quarterTurns).toBe(0);
+  });
+
+  it('afasta a câmera proporcionalmente em viewports estreitos/retrato (ADR-016)', () => {
+    expect(computeAspectDistanceScale(1.6)).toBe(1);
+    expect(computeAspectDistanceScale(1.15)).toBe(1);
+    expect(computeAspectDistanceScale(0.6)).toBeCloseTo(1.15 / 0.6, 4);
+    expect(computeAspectDistanceScale(0.3)).toBe(2.1);
+
+    const scaled = computeOrbitCameraPosition([0, 0, 0], [0, 8, 8], 0, 1.5);
+    expect(scaled[0]).toBeCloseTo(0);
+    expect(scaled[1]).toBeCloseTo(12);
+    expect(scaled[2]).toBeCloseTo(12);
   });
 });

@@ -9,7 +9,9 @@ import {
   LevelSelectModal,
   PythonPanel,
   SplitLayout,
+  StageHud,
   Toolbar,
+  type MobilePaneTab,
 } from '../ui';
 import { GameSession, type GameSessionState } from './GameSession';
 
@@ -35,6 +37,7 @@ export function App() {
 
   const [isMuted, setIsMuted] = useState(initialProgress.muted);
   const [isPythonOpen, setIsPythonOpen] = useState(true);
+  const [mobileTab, setMobileTab] = useState<MobilePaneTab>('blocks');
   const [isLevelSelectOpen, setIsLevelSelectOpen] = useState(false);
   const [activeHint, setActiveHint] = useState<string | null>(null);
   const [starsByLevel, setStarsByLevel] = useState<Record<string, StarRating>>(
@@ -52,6 +55,15 @@ export function App() {
     loopInfo: undefined,
     lastResult: null,
     errorMessage: null,
+    collectedCount: 0,
+    totalCollectibles: initialLevel.world.collectibles.length,
+    deliveredCount: 0,
+    totalDropZones:
+      initialLevel.movementMode === 'grid' ? (initialLevel.world.dropZones?.length ?? 0) : 0,
+    carriedItem: null,
+    turnCount: 0,
+    hasGuardDogs:
+      initialLevel.movementMode === 'grid' ? (initialLevel.world.guardDogs?.length ?? 0) > 0 : false,
   });
 
   const blocklyContainerRef = useRef<HTMLDivElement | null>(null);
@@ -133,8 +145,42 @@ export function App() {
     sessionRef.current?.resize();
   }, []);
 
+  const handleRun = useCallback(() => {
+    setActiveHint(null);
+    setMobileTab('stage');
+    void sessionRef.current?.run();
+  }, []);
+
+  const handleStep = useCallback(() => {
+    setActiveHint(null);
+    setMobileTab('stage');
+    void sessionRef.current?.step();
+  }, []);
+
+  const handleReset = useCallback(() => {
+    setActiveHint(null);
+    sessionRef.current?.reset();
+  }, []);
+
+  // Atalhos de teclado globais: Ctrl/Cmd+Enter executa, Esc reseta (L-07)
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (isLevelSelectOpen) return;
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+        event.preventDefault();
+        handleRun();
+      } else if (event.key === 'Escape' && sessionState.status !== 'IDLE') {
+        event.preventDefault();
+        handleReset();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isLevelSelectOpen, sessionState.status, handleRun, handleReset]);
+
   const handleSelectLevel = (level: LevelDefinition) => {
     setActiveHint(null);
+    setMobileTab('blocks');
     progressStore.saveLastLevelId(level.id);
     const saved = progressStore.getWorkspace(level.id);
     sessionRef.current?.loadLevel(level, saved);
@@ -144,6 +190,7 @@ export function App() {
     const level = sessionState.level;
     const step = hintStepByLevel[level.id] ?? 0;
     setActiveHint(getProgressiveHint(level, step));
+    setMobileTab('stage');
     setHintStepByLevel((prev) => ({ ...prev, [level.id]: step + 1 }));
   };
 
@@ -166,6 +213,9 @@ export function App() {
     <>
       <SplitLayout
         onPaneResize={handlePaneResize}
+        isPythonOpen={isPythonOpen}
+        mobileTab={mobileTab}
+        onMobileTabChange={setMobileTab}
         header={
           <LevelHeader
             levelOrder={sessionState.level.order}
@@ -182,20 +232,16 @@ export function App() {
           <Toolbar
             status={sessionState.status}
             speed={sessionState.speed}
+            blocksUsed={sessionState.blocksUsed}
             isMuted={isMuted}
             isPythonOpen={isPythonOpen}
             loopInfo={sessionState.loopInfo}
-            onRun={() => {
+            onRun={handleRun}
+            onStep={handleStep}
+            onReset={handleReset}
+            onClearBlocks={() => {
               setActiveHint(null);
-              void sessionRef.current?.run();
-            }}
-            onStep={() => {
-              setActiveHint(null);
-              void sessionRef.current?.step();
-            }}
-            onReset={() => {
-              setActiveHint(null);
-              sessionRef.current?.reset();
+              sessionRef.current?.clearWorkspace();
             }}
             onSpeedChange={(nextSpeed) => sessionRef.current?.setSpeed(nextSpeed)}
             onToggleMute={handleToggleMute}
@@ -206,6 +252,16 @@ export function App() {
         rightPane={
           <div className="scene3d-wrapper">
             <div ref={sceneContainerRef} className="scene3d-host" />
+            <StageHud
+              status={sessionState.status}
+              collectedCount={sessionState.collectedCount}
+              totalCollectibles={sessionState.totalCollectibles}
+              deliveredCount={sessionState.deliveredCount}
+              totalDropZones={sessionState.totalDropZones}
+              carriedItem={sessionState.carriedItem}
+              turnCount={sessionState.turnCount}
+              hasGuardDogs={sessionState.hasGuardDogs}
+            />
             <div className="scene3d-camera-controls" aria-label="Controles de câmera 3D">
               <button
                 id="btn-cam-left"
@@ -215,6 +271,16 @@ export function App() {
                 title="Girar câmera 90° para a esquerda"
               >
                 ↺ 90°
+              </button>
+              <button
+                id="btn-cam-reset"
+                type="button"
+                className="scene3d-cam-btn"
+                onClick={() => sessionRef.current?.resetCameraOrbit()}
+                title="Voltar câmera para o ângulo inicial"
+                aria-label="Resetar câmera"
+              >
+                ⟳
               </button>
               <button
                 id="btn-cam-right"
@@ -243,7 +309,7 @@ export function App() {
           <PythonPanel
             lines={sessionState.pythonProjection.lines}
             activeLines={sessionState.activeLines}
-            isOpen={isPythonOpen}
+            isOpen={isPythonOpen || mobileTab === 'python'}
             onToggle={() => setIsPythonOpen((prev) => !prev)}
             onHoverBlock={(blockId) => {
               sessionRef.current?.hoverBlockFromPython(blockId);

@@ -73,7 +73,7 @@ Este roteiro organiza o projeto em **3 grandes frentes**:
   - Corrigir defaults duplicados em `definir_funcao_2`, descarte de geometria compartilhada e `orbitCenter` em `ParticleEffects`, alerta individual por cão + frustum dinâmico de sombra + snapshot inicial unificado em `Scene3DController`.
   - Alinhar validações de altura/cão em `handleJump`/`handlePull`, `requireAllCollectibles` com `dropZones` e contagem de `distractTurns` em `GridMovementStrategy`.
   - Melhorar geração Python (variáveis `i, j, k` em loops aninhados, normalização NFD + palavras reservadas em `sanitizeRoutineName`, operadores no `pythonTokenizer`) e configurar code-splitting no Vite.
-- **10.5.2 Layout Desktop, Responsivo (Tablet/Mobile) e Toolbox Categorizada (`L-01`–`L-08`):**
+- **10.5.2 Layout Desktop, Responsivo (Tablet/Mobile) e Toolbox Categorizada (`L-01`–`L-08`) ✅:**
   - Migrar fases com muitos blocos/blocos largos para **toolbox categorizada recolhível + shadow blocks** (eliminando o estouro de 500px do flyout em `F.4` e `D.5`, ADR-015).
   - Remover truncamento prematuro do subtítulo (`LevelHeader`), compactar `topBar`, implementar **abas móveis (`Blocos` / `3D` / `Python`) com auto-switch ao executar** abaixo de `900px` e ajuste automático da câmera 3D por `aspect` (ADR-016).
   - Polir `LevelSelectModal` (7 abas sem quebra órfã, progresso de estrelas por bloco/total, scroll interno), adicionar divisor vertical no `PythonPanel` e HUD leve no palco 3D (`StageHud` + botão Limpar Blocos + atalhos de teclado).

@@ -94,7 +94,8 @@ export interface BlocklyControllerOptions {
  */
 export class BlocklyController {
   private readonly container: HTMLElement;
-  private readonly workspace: Blockly.WorkspaceSvg;
+  private workspace: Blockly.WorkspaceSvg;
+  private toolboxKind: 'flyoutToolbox' | 'categoryToolbox';
   private readonly resizeObserver: ResizeObserver;
   private readonly changeListeners = new Set<(meta: WorkspaceChangeMeta) => void>();
   private isLocked = false;
@@ -102,17 +103,31 @@ export class BlocklyController {
 
   constructor(container: HTMLElement, options: BlocklyControllerOptions = {}) {
     this.container = container;
-    const theme = ensureBlocklySetup();
+    ensureBlocklySetup();
     const allowed = options.allowedBlocks ?? DEFAULT_ALLOWED_BLOCKS;
 
     if (options.onWorkspaceChange) {
       this.changeListeners.add(options.onWorkspaceChange);
     }
 
-    this.workspace = Blockly.inject(container, {
+    const initialToolbox = buildToolboxConfig(allowed);
+    this.toolboxKind =
+      initialToolbox.kind === 'categoryToolbox' ? 'categoryToolbox' : 'flyoutToolbox';
+    this.workspace = this.createWorkspace(initialToolbox);
+
+    this.resizeObserver = new ResizeObserver(() => {
+      this.resize();
+    });
+    this.resizeObserver.observe(container);
+  }
+
+  private createWorkspace(toolbox: Blockly.utils.toolbox.ToolboxInfo): Blockly.WorkspaceSvg {
+    const theme = ensureBlocklySetup();
+    const isNarrow = this.container.clientWidth > 0 && this.container.clientWidth < 500;
+    const ws = Blockly.inject(this.container, {
       renderer: 'zelos',
       theme,
-      toolbox: buildToolboxConfig(allowed),
+      toolbox,
       trashcan: true,
       sounds: false,
       grid: {
@@ -124,9 +139,9 @@ export class BlocklyController {
       zoom: {
         controls: true,
         wheel: false,
-        startScale: 0.95,
+        startScale: isNarrow ? 0.78 : 0.92,
         maxScale: 1.4,
-        minScale: 0.65,
+        minScale: 0.6,
         scaleSpeed: 1.15,
       },
       move: {
@@ -136,10 +151,11 @@ export class BlocklyController {
       },
     });
 
+    this.workspace = ws;
     this.ensureStartBlock();
 
-    this.workspace.addChangeListener((event) => {
-      if (this.isDisposed) return;
+    ws.addChangeListener((event) => {
+      if (this.isDisposed || this.workspace !== ws) return;
 
       // Mantém blocos soltos visualmente esmaecidos e fora da compilação.
       Blockly.Events.disableOrphans(event);
@@ -168,18 +184,38 @@ export class BlocklyController {
       }
     });
 
-    this.resizeObserver = new ResizeObserver(() => {
-      this.resize();
-    });
-    this.resizeObserver.observe(container);
+    return ws;
   }
 
   /**
    * Atualiza a toolbox dinâmica conforme os blocos permitidos na fase.
+   * Quando o modo alterna entre `flyoutToolbox` e `categoryToolbox`, reinjeta o workspace
+   * com segurança (restrição interna do Blockly.updateToolbox).
    */
   public setAllowedBlocks(allowedBlocks: BlockTypeId[]): void {
     if (this.isDisposed) return;
-    this.workspace.updateToolbox(buildToolboxConfig(allowedBlocks));
+    const nextToolbox = buildToolboxConfig(allowedBlocks);
+    const nextKind =
+      nextToolbox.kind === 'categoryToolbox' ? 'categoryToolbox' : 'flyoutToolbox';
+
+    if (nextKind === this.toolboxKind) {
+      this.workspace.updateToolbox(nextToolbox);
+      return;
+    }
+
+    const saved = Blockly.serialization.workspaces.save(this.workspace);
+    this.workspace.dispose();
+    this.toolboxKind = nextKind;
+    this.createWorkspace(nextToolbox);
+
+    Blockly.Events.disable();
+    try {
+      Blockly.serialization.workspaces.load(saved, this.workspace);
+      this.ensureStartBlock();
+    } finally {
+      Blockly.Events.enable();
+    }
+    this.applyLockToBlocks(this.isLocked);
   }
 
   /**

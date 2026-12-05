@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { groupLevelsByBlock } from '../levels';
 import type { BlockGroupId, LevelDefinition, StarRating } from '../types';
 import styles from './LevelSelectModal.module.css';
@@ -21,6 +21,8 @@ export function LevelSelectModal({
   onClose,
 }: LevelSelectModalProps) {
   const grouped = useMemo(() => groupLevelsByBlock(levels), [levels]);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const currentGroupId: BlockGroupId = useMemo(() => {
     const current = levels.find((l) => l.id === currentLevelId);
@@ -29,9 +31,16 @@ export function LevelSelectModal({
 
   const [selectedGroup, setSelectedGroup] = useState<BlockGroupId>(currentGroupId);
 
+  const totalStarsEarned = useMemo(
+    () => levels.reduce((sum, lvl) => sum + (starsByLevel[lvl.id] ?? 0), 0),
+    [levels, starsByLevel],
+  );
+  const totalStarsMax = levels.length * 3;
+
   useEffect(() => {
     if (isOpen) {
       setSelectedGroup(currentGroupId);
+      requestAnimationFrame(() => closeBtnRef.current?.focus());
     }
   }, [isOpen, currentGroupId]);
 
@@ -39,7 +48,25 @@ export function LevelSelectModal({
     if (!isOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         onClose();
+        return;
+      }
+
+      if (event.key === 'Tab' && modalRef.current) {
+        const focusables = modalRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0]!;
+        const last = focusables[focusables.length - 1]!;
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -49,6 +76,11 @@ export function LevelSelectModal({
   if (!isOpen) return null;
 
   const activeGroup = grouped.find((g) => g.meta.id === selectedGroup) ?? grouped[0]!;
+  const activeGroupStars = activeGroup.levels.reduce(
+    (sum, lvl) => sum + (starsByLevel[lvl.id] ?? 0),
+    0,
+  );
+  const activeGroupMaxStars = activeGroup.levels.length * 3;
 
   return (
     <div
@@ -58,10 +90,23 @@ export function LevelSelectModal({
       aria-label="Escolher missão"
       onClick={onClose}
     >
-      <div className={styles.modal} onClick={(event) => event.stopPropagation()}>
+      <div
+        ref={modalRef}
+        className={styles.modal}
+        onClick={(event) => event.stopPropagation()}
+      >
         <div className={styles.header}>
-          <h2 className={styles.title}>🐾 Mapa de Missões</h2>
+          <div className={styles.titleRow}>
+            <h2 className={styles.title}>🐾 Mapa de Missões</h2>
+            <span className={styles.totalStarsBadge} title="Total de estrelas conquistadas">
+              <span aria-hidden="true">★</span>
+              <span>
+                {totalStarsEarned} / {totalStarsMax}
+              </span>
+            </span>
+          </div>
           <button
+            ref={closeBtnRef}
             id="btn-close-level-select"
             type="button"
             className={styles.closeBtn}
@@ -75,6 +120,9 @@ export function LevelSelectModal({
           {grouped.map(({ meta, levels: groupLevels }) => {
             const isSelected = meta.id === activeGroup.meta.id;
             const isEmpty = groupLevels.length === 0;
+            const completedCount = groupLevels.filter((l) => (starsByLevel[l.id] ?? 0) > 0).length;
+            const allCleared = groupLevels.length > 0 && completedCount === groupLevels.length;
+
             return (
               <button
                 key={meta.id}
@@ -86,6 +134,7 @@ export function LevelSelectModal({
                   styles.tabBtn,
                   isSelected ? styles.tabBtnActive : '',
                   isEmpty ? styles.tabBtnSoon : '',
+                  allCleared ? styles.tabBtnDone : '',
                 ]
                   .filter(Boolean)
                   .join(' ')}
@@ -99,62 +148,71 @@ export function LevelSelectModal({
         </div>
 
         <div className={styles.groupSummary}>
-          <div>
+          <div className={styles.groupSummaryText}>
             <h3 className={styles.groupTitle}>
               {activeGroup.meta.label}: {activeGroup.meta.title}
             </h3>
             <p className={styles.groupDesc}>{activeGroup.meta.description}</p>
           </div>
-          <span className={styles.groupModeBadge}>{activeGroup.meta.modeLabel}</span>
+          <div className={styles.groupBadges}>
+            {activeGroup.levels.length > 0 ? (
+              <span className={styles.groupStarBadge}>
+                ★ {activeGroupStars}/{activeGroupMaxStars}
+              </span>
+            ) : null}
+            <span className={styles.groupModeBadge}>{activeGroup.meta.modeLabel}</span>
+          </div>
         </div>
 
-        {activeGroup.levels.length === 0 ? (
-          <div className={styles.emptyGroup}>
-            Novas missões do <strong>{activeGroup.meta.label}</strong> estão planejadas no roadmap
-            e serão desbloqueadas nas próximas etapas!
-          </div>
-        ) : (
-          <div className={styles.list}>
-            {activeGroup.levels.map((level) => {
-              const stars = starsByLevel[level.id] ?? 0;
-              const isCurrent = level.id === currentLevelId;
+        <div className={styles.scrollBody}>
+          {activeGroup.levels.length === 0 ? (
+            <div className={styles.emptyGroup}>
+              Novas missões do <strong>{activeGroup.meta.label}</strong> estão planejadas no roadmap
+              e serão desbloqueadas nas próximas etapas!
+            </div>
+          ) : (
+            <div className={styles.list}>
+              {activeGroup.levels.map((level) => {
+                const stars = starsByLevel[level.id] ?? 0;
+                const isCurrent = level.id === currentLevelId;
 
-              return (
-                <button
-                  key={level.id}
-                  id={`btn-select-${level.id}`}
-                  type="button"
-                  className={`${styles.card} ${isCurrent ? styles.cardCurrent : ''}`}
-                  onClick={() => {
-                    onSelectLevel(level);
-                    onClose();
-                  }}
-                >
-                  <div className={styles.cardMain}>
-                    <span className={styles.orderBadge}>
-                      {level.missionCode ?? level.order}
-                    </span>
-                    <div>
-                      <h3 className={styles.cardTitle}>{level.title}</h3>
-                      <p className={styles.cardSub}>{level.subtitle}</p>
-                    </div>
-                  </div>
-
-                  <div className={styles.stars} aria-label={`${stars} de 3 estrelas`}>
-                    {[1, 2, 3].map((idx) => (
-                      <span
-                        key={idx}
-                        className={idx <= stars ? styles.starFilled : styles.starEmpty}
-                      >
-                        ★
+                return (
+                  <button
+                    key={level.id}
+                    id={`btn-select-${level.id}`}
+                    type="button"
+                    className={`${styles.card} ${isCurrent ? styles.cardCurrent : ''}`}
+                    onClick={() => {
+                      onSelectLevel(level);
+                      onClose();
+                    }}
+                  >
+                    <div className={styles.cardMain}>
+                      <span className={styles.orderBadge}>
+                        {level.missionCode ?? level.order}
                       </span>
-                    ))}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        )}
+                      <div className={styles.cardCopy}>
+                        <h3 className={styles.cardTitle}>{level.title}</h3>
+                        <p className={styles.cardSub}>{level.subtitle}</p>
+                      </div>
+                    </div>
+
+                    <div className={styles.stars} aria-label={`${stars} de 3 estrelas`}>
+                      {[1, 2, 3].map((idx) => (
+                        <span
+                          key={idx}
+                          className={idx <= stars ? styles.starFilled : styles.starEmpty}
+                        >
+                          ★
+                        </span>
+                      ))}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
         <div className={styles.hardcoreNote}>
           <span>🔥 Em breve: Modo Hardcore — resolva todas as missões digitando Python puro!</span>

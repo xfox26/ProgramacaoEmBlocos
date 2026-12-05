@@ -5,47 +5,75 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 16px;
   z-index: 50;
 }
 
 .modal {
   width: 100%;
-  max-width: 660px;
+  max-width: 730px;
   max-height: 88dvh;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background-color: var(--color-surface);
   border: 2px solid var(--color-border-warm);
   border-radius: var(--radius-lg);
   box-shadow: 0 20px 44px rgba(30, 36, 48, 0.25);
-  padding: 22px 24px;
+  padding: 18px 20px;
 }
 
 .header {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
 }
 
 .title {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 800;
   color: var(--color-cat-orange-dark);
+  white-space: nowrap;
+}
+
+.totalStarsBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: #fff6dc;
+  border: 1.5px solid var(--color-star-gold);
+  color: #8a5a00;
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
 }
 
 .closeBtn {
+  flex: 0 0 auto;
   padding: 6px 12px;
   border-radius: 10px;
   border: 1.5px solid var(--color-border-warm);
   background-color: var(--color-surface-soft);
   color: var(--color-text-main);
   font-family: inherit;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 800;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .closeBtn:hover {
@@ -53,30 +81,41 @@
 }
 
 .tabs {
+  flex: 0 0 auto;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
   gap: 6px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
 }
 
 .tabBtn {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 6px 11px;
+  gap: 4px;
+  padding: 6px 10px;
   border-radius: 999px;
   border: 1.5px solid var(--color-border-warm);
   background-color: var(--color-surface-soft);
   color: var(--color-text-main);
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 800;
   cursor: pointer;
+  white-space: nowrap;
   transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 .tabBtn:hover {
   border-color: var(--color-cat-orange);
+}
+
+.tabBtnDone {
+  border-color: var(--color-meadow-green);
 }
 
 .tabBtnActive {
@@ -90,44 +129,74 @@
 }
 
 .groupSummary {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   padding: 10px 14px;
   border-radius: var(--radius-md);
   background-color: var(--color-surface-soft);
   border: 1px solid var(--color-border-warm);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
+}
+
+.groupSummaryText {
+  min-width: 0;
 }
 
 .groupTitle {
   margin: 0;
-  font-size: 0.96rem;
+  font-size: 0.94rem;
   font-weight: 800;
   color: var(--color-text-main);
 }
 
 .groupDesc {
   margin: 2px 0 0;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--color-text-muted);
 }
 
-.groupModeBadge {
+.groupBadges {
   flex: 0 0 auto;
-  padding: 4px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.groupStarBadge {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background-color: #fff6dc;
+  border: 1px solid var(--color-star-gold);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #8a5a00;
+  white-space: nowrap;
+}
+
+.groupModeBadge {
+  padding: 4px 9px;
   border-radius: 999px;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border-warm);
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 800;
   color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.scrollBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .list {
   display: grid;
-  gap: 10px;
+  gap: 9px;
 }
 
 .emptyGroup {
@@ -147,8 +216,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 13px 16px;
+  gap: 12px;
+  padding: 12px 14px;
   border-radius: var(--radius-md);
   border: 2px solid var(--color-border-warm);
   background-color: var(--color-bg-cream);
@@ -175,10 +244,14 @@
   min-width: 0;
 }
 
+.cardCopy {
+  min-width: 0;
+}
+
 .orderBadge {
   flex: 0 0 auto;
-  min-width: 42px;
-  height: 36px;
+  min-width: 40px;
+  height: 34px;
   padding: 0 8px;
   border-radius: 10px;
   background-color: var(--color-cat-orange);
@@ -186,26 +259,26 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 800;
 }
 
 .cardTitle {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.96rem;
   font-weight: 800;
   color: var(--color-text-main);
 }
 
 .cardSub {
   margin: 2px 0 0;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   color: var(--color-text-muted);
 }
 
 .stars {
   flex: 0 0 auto;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   letter-spacing: 2px;
 }
 
@@ -218,14 +291,46 @@
 }
 
 .hardcoreNote {
-  margin-top: 14px;
-  padding: 10px 14px;
+  flex: 0 0 auto;
+  margin-top: 12px;
+  padding: 9px 13px;
   border-radius: var(--radius-md);
   background-color: #1e2430;
   color: #dbe4f0;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .backdrop {
+    padding: 10px;
+  }
+
+  .modal {
+    padding: 14px;
+    max-height: 92dvh;
+  }
+
+  .title {
+    font-size: 1.04rem;
+  }
+
+  .groupSummary {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .card {
+    padding: 10px 11px;
+    gap: 8px;
+  }
+
+  .stars {
+    font-size: 1rem;
+    letter-spacing: 1px;
+  }
 }

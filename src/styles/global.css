@@ -34,6 +34,43 @@ body,
   transition: opacity 0.15s ease;
 }
 
+.blocklyToolboxDiv,
+.blocklyToolbox {
+  border-right: 1.5px solid var(--color-border-warm);
+  padding: 6px 4px;
+}
+
+.blocklyTreeRow {
+  border-radius: 10px;
+  margin: 2px 4px;
+  padding-right: 10px !important;
+  height: auto !important;
+  line-height: 1.3 !important;
+}
+
+.blocklyTreeLabel {
+  font-family: var(--font-ui) !important;
+  font-size: 0.82rem !important;
+  font-weight: 800 !important;
+}
+
+@media (max-width: 560px) {
+  .blocklyToolboxDiv,
+  .blocklyToolbox {
+    padding: 4px 2px;
+  }
+
+  .blocklyTreeRow {
+    margin: 2px 2px;
+    padding-left: 4px !important;
+    padding-right: 6px !important;
+  }
+
+  .blocklyTreeLabel {
+    font-size: 0.74rem !important;
+  }
+}
+
 .scene3d-wrapper {
   flex: 1 1 auto;
   width: 100%;
@@ -71,6 +108,7 @@ body,
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 3px 10px rgba(44, 42, 41, 0.12);
+  backdrop-filter: blur(4px);
   transition: transform 0.12s ease, background-color 0.15s ease;
 }
 
@@ -81,4 +119,17 @@ body,
 
 .scene3d-cam-btn:active {
   transform: translateY(0);
+}
+
+@media (max-width: 600px) {
+  .scene3d-camera-controls {
+    top: 8px;
+    right: 8px;
+    gap: 4px;
+  }
+
+  .scene3d-cam-btn {
+    padding: 5px 8px;
+    font-size: 0.76rem;
+  }
 }

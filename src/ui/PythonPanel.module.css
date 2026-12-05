@@ -1,4 +1,7 @@
 .panel {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   background-color: var(--color-code-bg);
@@ -6,10 +9,11 @@
 }
 
 .header {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 14px;
+  padding: 6px 14px;
   background-color: var(--color-code-surface);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -32,7 +36,7 @@
 
 .title {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 700;
   color: #eef2f7;
 }
@@ -42,9 +46,9 @@
   background: rgba(255, 255, 255, 0.06);
   color: #dce4f0;
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 8px;
   cursor: pointer;
   transition: background-color 0.15s ease;
@@ -54,12 +58,19 @@
   background: rgba(255, 255, 255, 0.14);
 }
 
+@media (max-width: 900px) {
+  .toggleBtn {
+    display: none;
+  }
+}
+
 .body {
-  height: 175px;
-  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
   padding: 8px 0;
   font-family: var(--font-code);
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   line-height: 1.55;
 }
 

@@ -2,6 +2,7 @@ import { BlocklyController } from '../blockly';
 import { ExecutionEngine } from '../engine';
 import { WorldSimulation } from '../simulation';
 import type {
+  CarriedItemInfo,
   ExecutionSpeed,
   ExecutionStatus,
   LevelDefinition,
@@ -22,6 +23,13 @@ export interface GameSessionState {
   loopInfo?: LoopIterationInfo;
   lastResult: LevelResult | null;
   errorMessage: string | null;
+  collectedCount: number;
+  totalCollectibles: number;
+  deliveredCount: number;
+  totalDropZones: number;
+  carriedItem: CarriedItemInfo | null;
+  turnCount: number;
+  hasGuardDogs: boolean;
 }
 
 export interface GameSessionOptions {
@@ -37,6 +45,29 @@ export interface GameSessionOptions {
     workspaceJson: Record<string, unknown>,
     playSnap: boolean,
   ) => void;
+}
+
+function getInitialHudCounts(level: LevelDefinition) {
+  if (level.movementMode === 'grid') {
+    return {
+      collectedCount: 0,
+      totalCollectibles: level.world.collectibles.length,
+      deliveredCount: 0,
+      totalDropZones: level.world.dropZones?.length ?? 0,
+      carriedItem: null as CarriedItemInfo | null,
+      turnCount: 0,
+      hasGuardDogs: (level.world.guardDogs?.length ?? 0) > 0,
+    };
+  }
+  return {
+    collectedCount: 0,
+    totalCollectibles: level.world.collectibles.length,
+    deliveredCount: 0,
+    totalDropZones: 0,
+    carriedItem: null as CarriedItemInfo | null,
+    turnCount: 0,
+    hasGuardDogs: false,
+  };
 }
 
 /**
@@ -88,6 +119,7 @@ export class GameSession {
       loopInfo: undefined,
       lastResult: null,
       errorMessage: null,
+      ...getInitialHudCounts(options.initialLevel),
     };
 
     this.loadLevel(options.initialLevel, options.initialWorkspaceState);
@@ -135,6 +167,7 @@ export class GameSession {
       loopInfo: undefined,
       lastResult: null,
       errorMessage: null,
+      ...getInitialHudCounts(level),
     });
   }
 
@@ -151,7 +184,11 @@ export class GameSession {
       return;
     }
 
-    this.updateState({ lastResult: null, errorMessage: null });
+    this.updateState({
+      lastResult: null,
+      errorMessage: null,
+      ...getInitialHudCounts(this.state.level),
+    });
     await this.engine.run({
       jsCode: this.blockly.getExecutableJs(),
       pythonProjection: this.state.pythonProjection,
@@ -168,7 +205,11 @@ export class GameSession {
       return;
     }
 
-    this.updateState({ lastResult: null, errorMessage: null });
+    this.updateState({
+      lastResult: null,
+      errorMessage: null,
+      ...getInitialHudCounts(this.state.level),
+    });
     await this.engine.run({
       jsCode: this.blockly.getExecutableJs(),
       pythonProjection: this.state.pythonProjection,
@@ -188,6 +229,36 @@ export class GameSession {
       loopInfo: undefined,
       lastResult: null,
       errorMessage: null,
+      ...getInitialHudCounts(this.state.level),
+    });
+  }
+
+  public clearWorkspace(): void {
+    if (this.isDisposed) return;
+    if (this.state.status === 'RUNNING' || this.state.status === 'STEP_PAUSED') {
+      return;
+    }
+
+    this.engine.reset();
+    this.isApplyingWorkspaceLoad = true;
+    try {
+      this.blockly.resetToStartBlock();
+      this.blockly.highlightBlock(null);
+    } finally {
+      this.isApplyingWorkspaceLoad = false;
+    }
+
+    this.onBlockEditCallback?.(this.state.level.id, this.blockly.getStateJson(), false);
+
+    this.updateState({
+      status: 'IDLE',
+      blocksUsed: this.blockly.getConnectedBlockCount(),
+      pythonProjection: this.blockly.getPythonProjection(),
+      activeLines: [],
+      loopInfo: undefined,
+      lastResult: null,
+      errorMessage: null,
+      ...getInitialHudCounts(this.state.level),
     });
   }
 
@@ -211,6 +282,10 @@ export class GameSession {
 
   public rotateCameraRight(): void {
     this.scene.rotateCameraRight();
+  }
+
+  public resetCameraOrbit(): void {
+    this.scene.resetCameraOrbit();
   }
 
   public getWorkspaceStateJson(): Record<string, unknown> {
@@ -249,6 +324,16 @@ export class GameSession {
           });
         },
         onOutcome: (outcome) => {
+          const nextCarried =
+            outcome.carriedItem !== undefined ? outcome.carriedItem : this.state.carriedItem;
+          const nextDelivered =
+            outcome.status === 'DROPPED' ? this.state.deliveredCount + 1 : this.state.deliveredCount;
+          this.updateState({
+            collectedCount: simulation.getCollectedIds().length,
+            deliveredCount: nextDelivered,
+            carriedItem: nextCarried,
+            turnCount: this.state.turnCount + 1,
+          });
           this.onOutcomeCallback?.(outcome);
         },
         onComplete: (result) => {
@@ -269,7 +354,8 @@ export class GameSession {
     if (this.isDisposed || this.isApplyingWorkspaceLoad) return;
 
     // ADR-003: editar após concluir ou falhar reseta automaticamente o personagem ao início
-    if (this.state.status === 'COMPLETED' || this.state.status === 'FAILED') {
+    const shouldResetHud = this.state.status === 'COMPLETED' || this.state.status === 'FAILED';
+    if (shouldResetHud) {
       this.engine.reset();
     }
 
@@ -280,6 +366,7 @@ export class GameSession {
       pythonProjection: this.blockly.getPythonProjection(),
       lastResult: null,
       errorMessage: null,
+      ...(shouldResetHud ? getInitialHudCounts(this.state.level) : {}),
     });
   }
 

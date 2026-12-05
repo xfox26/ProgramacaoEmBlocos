@@ -1,23 +1,24 @@
 .backdrop {
   position: absolute;
   inset: 0;
-  background-color: rgba(30, 36, 48, 0.45);
+  background-color: rgba(30, 36, 48, 0.28);
+  backdrop-filter: blur(2px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
   z-index: 20;
-  animation: fadeIn 0.18s ease-out;
+  animation: fadeIn 0.2s ease-out;
 }
 
 .victoryCard {
   width: 100%;
-  max-width: 400px;
-  background-color: var(--color-surface);
+  max-width: 390px;
+  background-color: rgba(255, 255, 255, 0.96);
   border: 3px solid var(--color-star-gold);
   border-radius: var(--radius-lg);
-  box-shadow: 0 18px 40px rgba(30, 36, 48, 0.25);
-  padding: 24px 26px;
+  box-shadow: 0 18px 40px rgba(30, 36, 48, 0.22);
+  padding: 22px 24px;
   text-align: center;
   animation: popIn 0.22s ease-out;
 }

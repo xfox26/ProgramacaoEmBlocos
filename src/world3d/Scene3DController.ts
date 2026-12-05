@@ -13,6 +13,7 @@ import { type BuiltGridLevel, buildGridLevel3D } from './LevelBuilder3D';
 import { ParticleEffects } from './ParticleEffects';
 import {
   type CameraOrbitState,
+  computeAspectDistanceScale,
   computeOrbitCameraPosition,
   createOrbitState,
   quarterTurnsToRadians,
@@ -209,6 +210,15 @@ export class Scene3DController implements IAnimationPlayer {
     if (this.isDisposed) return;
     this.orbitState.quarterTurns += 1;
     this.targetOrbitRad = quarterTurnsToRadians(this.orbitState.quarterTurns);
+  }
+
+  /**
+   * Restaura suavemente a câmera para o ângulo isométrico inicial da fase.
+   */
+  public resetCameraOrbit(): void {
+    if (this.isDisposed) return;
+    this.orbitState.quarterTurns = 0;
+    this.targetOrbitRad = 0;
   }
 
   /**
@@ -460,13 +470,22 @@ export class Scene3DController implements IAnimationPlayer {
     }
   }
 
+  private lastCanvasWidth = 0;
+  private lastCanvasHeight = 0;
+
   public resize(): void {
     if (this.isDisposed) return;
     const width = Math.max(1, this.container.clientWidth);
     const height = Math.max(1, this.container.clientHeight);
-    this.camera.aspect = width / height;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(width, height);
+    if (width !== this.lastCanvasWidth || height !== this.lastCanvasHeight) {
+      this.lastCanvasWidth = width;
+      this.lastCanvasHeight = height;
+      this.camera.aspect = width / height;
+      this.camera.updateProjectionMatrix();
+      this.applyCameraTransform();
+      this.renderer.setSize(width, height);
+    }
+    this.renderer.render(this.scene, this.camera);
   }
 
   public dispose(): void {
@@ -533,10 +552,12 @@ export class Scene3DController implements IAnimationPlayer {
   }
 
   private applyCameraTransform(): void {
+    const distanceScale = computeAspectDistanceScale(this.camera.aspect);
     const [cx, cy, cz] = computeOrbitCameraPosition(
       this.orbitState.target,
       this.orbitState.baseOffset,
       this.currentOrbitRad,
+      distanceScale,
     );
     this.camera.position.set(cx, cy, cz);
     this.camera.lookAt(

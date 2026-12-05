@@ -184,7 +184,7 @@ export const variableFunctionBlockDefinitions = [
   },
   {
     type: 'definir_funcao_1',
-    message0: '📘 definir função %1(%2)',
+    message0: '📘 função %1(%2)',
     args0: [
       {
         type: 'field_dropdown',
@@ -210,7 +210,7 @@ export const variableFunctionBlockDefinitions = [
   },
   {
     type: 'definir_funcao_2',
-    message0: '📘 definir função %1(%2, %3)',
+    message0: '📘 função %1(%2, %3)',
     args0: [
       {
         type: 'field_dropdown',

@@ -126,3 +126,55 @@
   font-size: 0.84rem;
   font-weight: 800;
 }
+
+.labelCompact {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .toolbar {
+    gap: 6px;
+  }
+
+  .group {
+    gap: 5px;
+  }
+
+  .btn {
+    padding: 5px 10px;
+    font-size: 0.82rem;
+    gap: 4px;
+  }
+
+  .btnSecondary {
+    padding: 5px 8px;
+    font-size: 0.8rem;
+  }
+
+  .speedLabel {
+    display: none;
+  }
+
+  .labelDesktop {
+    display: none;
+  }
+
+  .labelCompact {
+    display: inline;
+  }
+
+  .speedBtn {
+    padding: 4px 7px;
+    font-size: 0.78rem;
+  }
+
+  .desktopOnly {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .hideSmall {
+    display: none;
+  }
+}

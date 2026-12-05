@@ -11,11 +11,15 @@
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 16px;
+  gap: 7px;
+  padding: 8px 14px;
   background-color: var(--color-surface);
   border-bottom: 2px solid var(--color-border-warm);
   z-index: 10;
+}
+
+.mobileTabs {
+  display: none;
 }
 
 .workspace {
@@ -24,6 +28,7 @@
   display: flex;
   flex-direction: row;
   position: relative;
+  overflow: hidden;
 }
 
 .leftPane {
@@ -50,8 +55,24 @@
   touch-action: none;
 }
 
+.dividerH {
+  flex: 0 0 7px;
+  cursor: row-resize;
+  background-color: var(--color-surface-soft);
+  border-top: 1px solid var(--color-border-warm);
+  border-bottom: 1px solid var(--color-border-warm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease;
+  user-select: none;
+  touch-action: none;
+}
+
 .divider:hover,
 .divider:focus-visible,
+.dividerH:hover,
+.dividerH:focus-visible,
 .dividerDragging {
   background-color: #ebd9be;
   outline: none;
@@ -64,6 +85,13 @@
   background-color: #c9b79c;
 }
 
+.dividerGripH {
+  width: 36px;
+  height: 3px;
+  border-radius: 999px;
+  background-color: #c9b79c;
+}
+
 .rightPane {
   flex: 1 1 auto;
   min-width: 280px;
@@ -72,11 +100,12 @@
   display: flex;
   flex-direction: column;
   background-color: var(--color-bg-cream);
+  position: relative;
 }
 
 .stageArea {
   flex: 1 1 auto;
-  min-height: 180px;
+  min-height: 160px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -84,39 +113,119 @@
 
 .pythonDock {
   flex: 0 0 auto;
-  border-top: 2px solid var(--color-border-warm);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-@media (max-width: 860px) {
-  .shell {
-    height: auto;
-    min-height: 100dvh;
-    overflow-y: auto;
+.pythonDockCollapsedDesktop {
+  display: none;
+}
+
+.mobilePaneActive,
+.mobilePaneHidden,
+.mobileStageHidden,
+.mobilePythonFull,
+.mobilePythonHidden {
+  /* Sem efeito no desktop (> 900px) */
+}
+
+@media (max-width: 900px) {
+  .topBar {
+    padding: 7px 10px;
+    gap: 6px;
   }
 
-  .workspace {
-    flex-direction: column;
-    overflow: visible;
+  .mobileTabs {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 6px;
+    padding: 6px 10px;
+    background-color: var(--color-surface-soft);
+    border-bottom: 2px solid var(--color-border-warm);
+    z-index: 9;
   }
 
-  .leftPane {
-    width: 100% !important;
-    min-width: 0;
-    height: 46dvh;
-    min-height: 300px;
+  .mobileTabBtn {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--color-border-warm);
+    background-color: var(--color-surface);
+    color: var(--color-text-muted);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
   }
 
-  .divider {
+  .mobileTabBtnActive {
+    background-color: #fff3e4;
+    border-color: var(--color-cat-orange);
+    color: var(--color-cat-orange-dark);
+    box-shadow: 0 2px 6px rgba(242, 140, 56, 0.16);
+  }
+
+  .divider,
+  .dividerH {
     display: none;
   }
 
+  .leftPane,
   .rightPane {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
     min-width: 0;
-    height: auto;
+    height: 100%;
+  }
+
+  .mobilePaneActive {
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  .mobilePaneHidden {
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 1;
   }
 
   .stageArea {
-    min-height: 320px;
-    height: 44dvh;
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .mobileStageHidden {
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .pythonDock {
+    position: absolute;
+    inset: 0;
+    height: 100% !important;
+    border-top: none;
+  }
+
+  .mobilePythonFull {
+    display: flex !important;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 3;
+  }
+
+  .mobilePythonHidden {
+    display: none !important;
   }
 }

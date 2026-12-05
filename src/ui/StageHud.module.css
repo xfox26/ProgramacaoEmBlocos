@@ -1,0 +1,71 @@
+.hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100% - 170px);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid var(--color-border-warm);
+  color: var(--color-text-main);
+  font-size: 0.8rem;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(44, 42, 41, 0.1);
+  backdrop-filter: blur(4px);
+}
+
+.pillRunning {
+  background-color: rgba(234, 248, 239, 0.94);
+  border-color: var(--color-meadow-green);
+  color: var(--color-meadow-green-dark);
+}
+
+.pillPaused {
+  background-color: rgba(230, 242, 252, 0.95);
+  border-color: var(--color-sky-blue);
+  color: #1c5f94;
+}
+
+.carriedRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.colorDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(44, 42, 41, 0.25);
+  flex: 0 0 auto;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .hud {
+    top: 8px;
+    left: 8px;
+    max-width: calc(100% - 140px);
+    gap: 4px;
+  }
+
+  .pill {
+    padding: 4px 8px;
+    font-size: 0.74rem;
+  }
+}

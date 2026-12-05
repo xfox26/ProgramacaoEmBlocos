@@ -37,13 +37,19 @@ export function FeedbackOverlay({
           </div>
 
           <h2 className={styles.victoryTitle}>
-            {isThreeStars ? 'Miau! Perfeito!' : 'Muito bem! Fase concluída!'}
+            {!hasNextLevel
+              ? '🏆 Parabéns, Mestre da Grade!'
+              : isThreeStars
+                ? 'Miau! Perfeito!'
+                : 'Muito bem! Fase concluída!'}
           </h2>
 
           <p className={styles.victoryText}>
-            {isThreeStars
-              ? 'Você guiou o gatinho usando o número ideal de blocos!'
-              : `O gatinho chegou na caminha! Tente usar até ${result.idealBlockCount} blocos para conquistar 3 estrelas.`}
+            {!hasNextLevel
+              ? 'Você concluiu todas as missões do Grupo 1 (Blocos A–F)! Explore o Mapa de Missões para conquistar 3 estrelas em todas.'
+              : isThreeStars
+                ? 'Você guiou o gatinho usando o número ideal de blocos!'
+                : `O gatinho chegou na caminha! Tente usar até ${result.idealBlockCount} blocos para conquistar 3 estrelas.`}
           </p>
 
           <div className={styles.statsPill}>
