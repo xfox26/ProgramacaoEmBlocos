@@ -139,22 +139,28 @@ No modo grade, `world.map` é uma matriz de strings onde cada caractere represen
 
 ---
 
-## 6. Preparação e Extensões Planejadas (Blocos A–F e Modo `free360`)
+## 6. Extensões Implementadas (Blocos A–F) e Planejadas (Etapas 10.5 e 11)
 
-### 6.1 Metadados de Agrupamento (Etapa 5+)
+### 6.1 Metadados de Agrupamento (Implementado ✅)
 - `blockGroup`: `'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G'`
 - `missionCode`: código exibido ao aluno (ex.: `'A.1'`, `'C.4'`, `'D.2'`).
-- `cameraMode`: `'isometric' | 'third_person'` (`'isometric'` padrão no Grid; `'third_person'` no 360°).
-- `drawTrail`: `boolean` *(opcional, para desenhar rastro luminoso no chão no Bloco G)*.
+- `progressiveHints`: padrão obrigatório de **2 dicas progressivas adicionais** além de `hint` (total 3 níveis — a completar nos Blocos C, D e E na Etapa 10.5.3).
+- `pedagogy.concept`: padronizar formato `snake_case` em todas as missões na Etapa 10.5.3.
 
-### 6.2 Novos Elementos de Grid Planejados (Blocos B e C)
+### 6.2 Elementos de Grid Implementados (Blocos B–F ✅)
 - **Zonas de Depósito (`dropZones`):** `{ id, x, z, acceptedColor, visual: 'basket' | 'bed' }` — habilita mochila de 1 item e ação `soltar` (`drop_item()`).
 - **Grama Alta (`tall_grass`):** tile transitável onde `esconder()` (`hide()`) oculta o gatinho da visão dos cães.
 - **Cães de Guarda (`guardDogs`):** `{ id, path: Array<{ x, z, yawDeg }>, visionRange, distractTurns }` — avança 1 passo por turno de execução; `miar()` (`meow()`) vira cães próximos na direção do gatinho.
 - **Caixas Móveis (`movableBoxes`):** `{ id, x, z }` — movidas por `empurrar()` / `puxar()` e bloqueiam a linha de visão dos cães.
 - **Botões de Pressão e Portões (`pressurePlates` / `gates`):** manter uma caixa sobre o botão mantém o portão/ponte aberto.
 
-### 6.3 Modo `free360` (Grupo 2 — Bloco G)
+### 6.3 Extensões Planejadas na Etapa 10.5 (Estabilização e Pedagogia)
+- **`gates[].axis` *(opcional)*:** `'x' | 'z'` (ou detecção automática pelos tiles adjacentes) para que pontes retráteis articulem sempre no eixo real de travessia.
+- **`pedagogy.requiredBlocks` *(opcional)*:** lista opcional de `BlockTypeId[]` que precisam aparecer conectados na solução para atingir 3★ em fases conceituais (ex.: Bloco F), prevenindo "cheese" sem bloquear conclusão em 2★.
+
+### 6.4 Modo `free360` (Grupo 2 — Bloco G / Etapa 11)
+- `cameraMode`: `'isometric' | 'third_person'` (`'isometric'` padrão no Grid; `'third_person'` no 360°).
+- `drawTrail`: `boolean` *(opcional, para desenhar rastro luminoso no chão no Bloco G)*.
 Quando `movementMode === "free360"`, o campo `world` usará `Free360WorldDefinition`:
 - `bounds`: `{ width, depth }`
 - `start`: `{ x, y, z, yawDeg }`

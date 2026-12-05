@@ -116,3 +116,24 @@ Este documento registra as decisões técnicas e pedagógicas aprovadas para o p
 - **Decisão:** Implementar um parser/interpretador AST de subconjunto Python em **TypeScript puro** (sem Pyodide), ligado diretamente ao `ExecutionEngine`.
 - **Justificativa:** Carregamento instantâneo (0 KB externo), execução passo a passo com destaque exato da linha no editor e mensagens de erro de sintaxe/indentação amigáveis em PT-BR.
 
+---
+
+## ADR-015 — Toolbox Categorizada Recolhível e Shadow Blocks (Etapa 10.5.2)
+- **Decisão:** Manter `flyoutToolbox` simples apenas em fases iniciais com poucos blocos (`<= 6` blocos curtos). Em fases com mais blocos ou blocos parametrizados largos (ex.: Blocos D, E, F e futuro G), utilizar **`categoryToolbox` recolhível** agrupada por cor/domínio (*Movimento*, *Ações*, *Controle*, *Sensores*, *Variáveis e Funções*) e **shadow blocks** (`valor_numero` pré-encaixado nos slots numéricos).
+- **Justificativa:** Evita que blocos largos expandam o flyout até 500px (esmagando o workspace em desktop e inutilizando o editor em telas menores) e reduz o atrito de arrastar blocos numéricos avulsos para cada slot. Blocos *shadow* não devem inflar a contagem de `blocksUsed` além do esperado.
+
+---
+
+## ADR-016 — Layout Responsivo com Abas em Telas Menores e Câmera Adaptativa (Etapa 10.5.2)
+- **Decisão:** Em viewports abaixo de `900px` (tablet estreito e mobile), substituir o empilhamento vertical com scroll de página por **navegação por abas fixas** (*Blocos* / *Mundo 3D* / *Python*) com barra de execução sempre visível (`sticky`) e **troca automática para a aba Mundo 3D** ao acionar *Executar* ou *Passo a Passo*. A câmera 3D deve ajustar automaticamente sua distância conforme o `aspect` da viewport para nunca cortar as bordas de mapas largos em modo retrato.
+- **Justificativa:** Garante que a criança veja imediatamente o resultado da execução no celular/tablet sem precisar rolar a tela para encontrar o palco 3D nem perder acesso aos botões de controle.
+
+---
+
+## ADR-017 — Clareza Visual 3D, Paleta por Tema e Otimização de Draw Calls (Etapa 10.5.4)
+- **Decisão:**
+  - Aplicar presets dedicados de céu, fog e iluminação para cada `theme` (`meadow`, `park`, `beach`, `night`), mantendo o tabuleiro sempre bem legível mesmo em `night`.
+  - Garantir encaixe sem frestas entre tiles de solo/água, silhuetas inconfundíveis entre cestos de depósito e caminha objetivo, cone de visão dos cães legível acima da grama alta (com indicação de próximo turno) e ligação visual entre botões de pressão e portões/pontes.
+  - Compartilhar geometrias e materiais por nível (`LevelBuilder3D`) e desativar sombras em detalhes minúsculos (tufos de grama rasa) para manter 60 FPS estáveis em Chromebooks escolares e dispositivos móveis.
+
+

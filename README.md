@@ -51,6 +51,7 @@ npm run build
 
 ## Documentação e Controle do Projeto
 
+- [Revisão Geral e Plano de Estabilização (Etapa 10.5)](docs/REVISAO_GERAL.md) — Diagnóstico de código, layout (desktop/mobile), pedagogia e gráficos 3D.
 - [Catálogo Pedagógico de Missões](docs/MISSIONS.md) — Trilha completa organizada em Blocos A–F (Grid), Grupo 2 (360° em 3ª pessoa) e Grupo 3 (Modo Hardcore em Python).
 - [Roteiro de Desenvolvimento por Etapas](docs/ROADMAP.md) — Plano técnico detalhado das Etapas 0 a 12 com categoria dedicada de missões e entregas testáveis.
 - [Checklist Operacional de Tarefas](TASKS.md) — Acompanhamento passo a passo do que está concluído e do próximo marco.
