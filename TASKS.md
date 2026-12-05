@@ -1,7 +1,7 @@
 # Checklist de Tarefas — Gatinho Aventureiro 3D
 
 > **Status do MVP (Etapas 0 a 4):** **Concluído e verificado!**
-> **Próxima tarefa imediata (Etapa 7.1):** Implementar `tall_grass`, `guardDogs` determinísticos por turno, `movableBoxes` (`empurrar`/`puxar`), `pressurePlates`/`gates`, `esconder`, `esperar` e `miar`.
+> **Próxima tarefa imediata (Etapa 8.1):** Implementar blocos simplificados `definir rotina [nome]` + `chamar [nome]` no Blockly e geradores JS/Python (`def nome():`).
 > **Catálogo completo de missões:** [docs/MISSIONS.md](docs/MISSIONS.md).
 
 ---
@@ -55,9 +55,9 @@
 - [x] **6.3** Criar missões `B.3` a `B.7` (mantendo `B.1` Ponte Comprida e `B.2` Volta na Praça) + testes de solubilidade 3★.
 
 ## Etapa 7 — Bloco C (Tempo, Furtividade, Distração e Objetos Móveis)
-- [ ] **7.1** Implementar `tall_grass`, `guardDogs` determinísticos por turno, `movableBoxes` (`empurrar`/`puxar`), `pressurePlates`/`gates`, `esconder`, `esperar` e `miar`.
-- [ ] **7.2** Modelar e animar no 3D: grama alta, cão de guarda com cone de visão, caixa deslizante, botão de pressão e portão.
-- [ ] **7.3** Criar missões `C.1` a `C.7` + suíte Vitest (incluindo detecção e bloqueio de visão).
+- [x] **7.1** Implementar `tall_grass`, `guardDogs` determinísticos por turno, `movableBoxes` (`empurrar`/`puxar`), `pressurePlates`/`gates`, `esconder`, `esperar` e `miar`.
+- [x] **7.2** Modelar e animar no 3D: grama alta, cão de guarda com cone de visão, caixa deslizante, botão de pressão e portão.
+- [x] **7.3** Criar missões `C.1` a `C.7` + suíte Vitest (incluindo detecção e bloqueio de visão).
 
 ## Etapa 8 — Bloco D (Rotinas / Funções Simplificadas)
 - [ ] **8.1** Implementar blocos simplificados `definir rotina [nome]` + `chamar [nome]` no Blockly e geradores JS/Python (`def nome():`).

@@ -150,6 +150,34 @@ export class ParticleEffects {
     }
   }
 
+  public spawnMeowWave(position: THREE.Vector3): void {
+    const geo = new THREE.TorusGeometry(0.14, 0.024, 8, 20);
+    const colors = ['#b197fc', '#ffd43b', '#9775fa'];
+
+    for (let i = 0; i < 6; i++) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: colors[i % colors.length],
+        transparent: true,
+        opacity: 0.95,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.rotation.x = Math.PI / 2;
+      mesh.position.copy(position).add(new THREE.Vector3(0, 0.48, 0));
+
+      const angle = (i / 6) * Math.PI * 2;
+      const speed = 1.05;
+      this.root.add(mesh);
+      this.particles.push({
+        mesh,
+        velocity: new THREE.Vector3(Math.cos(angle) * speed, 0.35, Math.sin(angle) * speed),
+        gravity: 0,
+        spinSpeed: 2.5,
+        age: 0,
+        maxAge: 0.55,
+      });
+    }
+  }
+
   public update(dt: number): void {
     if (this.particles.length === 0) return;
 

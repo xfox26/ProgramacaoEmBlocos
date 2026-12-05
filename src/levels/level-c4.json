@@ -1,0 +1,48 @@
+{
+  "id": "level-c4",
+  "blockGroup": "C",
+  "missionCode": "C.4",
+  "order": 16,
+  "title": "Miau Misterioso",
+  "subtitle": "Chame a atenção do cão com um miado para passar atrás dele!",
+  "hint": "Use o bloco miar logo no início: o cão vai olhar para o lado por 2 turnos enquanto você passa!",
+  "movementMode": "grid",
+  "theme": "park",
+  "pedagogy": {
+    "concept": "distração sonora por turnos (miar)",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "miar"],
+    "idealBlockCount": 5,
+    "requireAllCollectibles": false
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" }
+    },
+    "map": [
+      "TTTTTTT",
+      "TGGGGGT",
+      "TGGGGGT",
+      "TTTTTTT"
+    ],
+    "start": { "x": 1, "z": 2, "yawDeg": 90 },
+    "goal": { "x": 5, "z": 2 },
+    "collectibles": [],
+    "guardDogs": [
+      {
+        "id": "dog-c4-1",
+        "visionRange": 2,
+        "distractTurns": 2,
+        "path": [
+          { "x": 3, "z": 1, "yawDeg": 180 }
+        ]
+      }
+    ]
+  },
+  "camera": {
+    "offset": [0, 7.8, 7.8],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

@@ -138,4 +138,42 @@ describe('Geradores Python e JS a partir de workspace headless', () => {
       workspace.dispose();
     }
   });
+
+  it('gera Python em inglês e JS executável para os blocos de furtividade e caixas (Bloco C)', () => {
+    registerMvpBlocks();
+    const workspace = new Blockly.Workspace();
+
+    try {
+      const start = workspace.newBlock(START_BLOCK_TYPE);
+      const hide = workspace.newBlock('esconder');
+      const wait = workspace.newBlock('esperar');
+      const meow = workspace.newBlock('miar');
+      const push = workspace.newBlock('empurrar');
+      const pull = workspace.newBlock('puxar');
+
+      start.nextConnection!.connect(hide.previousConnection!);
+      hide.nextConnection!.connect(wait.previousConnection!);
+      wait.nextConnection!.connect(meow.previousConnection!);
+      meow.nextConnection!.connect(push.previousConnection!);
+      push.nextConnection!.connect(pull.previousConnection!);
+
+      const projection = generatePythonFromWorkspace(workspace);
+      expect(projection.lines.map((l) => l.code)).toEqual([
+        'hide()',
+        'wait()',
+        'meow()',
+        'push()',
+        'pull()',
+      ]);
+
+      const js = generateExecutableJsFromWorkspace(workspace);
+      expect(js).toContain(`await api.exec('HIDE', ${JSON.stringify(hide.id)});`);
+      expect(js).toContain(`await api.exec('WAIT', ${JSON.stringify(wait.id)});`);
+      expect(js).toContain(`await api.exec('MEOW', ${JSON.stringify(meow.id)});`);
+      expect(js).toContain(`await api.exec('PUSH', ${JSON.stringify(push.id)});`);
+      expect(js).toContain(`await api.exec('PULL', ${JSON.stringify(pull.id)});`);
+    } finally {
+      workspace.dispose();
+    }
+  });
 });

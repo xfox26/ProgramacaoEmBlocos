@@ -38,6 +38,21 @@ export function registerPythonGenerators(): void {
   pythonGenerator.forBlock['soltar'] = (block: Blockly.Block) =>
     `${PYTHON_FUNCTION_NAMES.DROP_ITEM}()${formatBlockMarker(block.id)}\n`;
 
+  pythonGenerator.forBlock['esconder'] = (block: Blockly.Block) =>
+    `${PYTHON_FUNCTION_NAMES.HIDE}()${formatBlockMarker(block.id)}\n`;
+
+  pythonGenerator.forBlock['esperar'] = (block: Blockly.Block) =>
+    `${PYTHON_FUNCTION_NAMES.WAIT}()${formatBlockMarker(block.id)}\n`;
+
+  pythonGenerator.forBlock['miar'] = (block: Blockly.Block) =>
+    `${PYTHON_FUNCTION_NAMES.MEOW}()${formatBlockMarker(block.id)}\n`;
+
+  pythonGenerator.forBlock['empurrar'] = (block: Blockly.Block) =>
+    `${PYTHON_FUNCTION_NAMES.PUSH}()${formatBlockMarker(block.id)}\n`;
+
+  pythonGenerator.forBlock['puxar'] = (block: Blockly.Block) =>
+    `${PYTHON_FUNCTION_NAMES.PULL}()${formatBlockMarker(block.id)}\n`;
+
   pythonGenerator.forBlock['repita'] = (block: Blockly.Block, generator) => {
     const times = sanitizeRepeatCount(block.getFieldValue('TIMES'), 20);
     const branch = generator.statementToCode(block, 'DO');

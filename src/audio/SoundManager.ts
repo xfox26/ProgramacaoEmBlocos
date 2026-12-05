@@ -43,6 +43,16 @@ export class SoundManager {
     this.playTone(280, 0.2, 'sine', 0.1, 130);
   }
 
+  public playMeow(): void {
+    this.playTone(540, 0.14, 'triangle', 0.11, 780);
+    this.playTone(760, 0.16, 'triangle', 0.1, 480, 0.11);
+  }
+
+  public playAlert(): void {
+    this.playTone(260, 0.1, 'sawtooth', 0.08, 190);
+    this.playTone(240, 0.14, 'sawtooth', 0.09, 150, 0.11);
+  }
+
   public playVictory(): void {
     const notes = [523.25, 659.25, 783.99, 1046.5];
     notes.forEach((freq, idx) => {

@@ -7,11 +7,14 @@ export {
   shortestAngleDeltaDeg,
 } from './Animator3D';
 export { CharacterRig } from './CharacterRig';
+export { GuardDogRig } from './GuardDogRig';
 export { ParticleEffects } from './ParticleEffects';
 export {
   buildGridLevel3D,
   type BuiltDropZone,
+  type BuiltGate,
   type BuiltGridLevel,
+  type BuiltPressurePlate,
   type GrassTuftEffect,
   type PuddleRippleEffect,
 } from './LevelBuilder3D';

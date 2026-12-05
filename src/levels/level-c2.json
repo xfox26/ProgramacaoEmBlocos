@@ -1,0 +1,71 @@
+{
+  "id": "level-c2",
+  "blockGroup": "C",
+  "missionCode": "C.2",
+  "order": 14,
+  "title": "Olhos por Todo Lado",
+  "subtitle": "Sincronize os turnos para passar por 3 cães de guarda!",
+  "hint": "Observe o giro de cada cão passo a passo: espere no início e use esconder na grama alta perto do segundo cão.",
+  "movementMode": "grid",
+  "theme": "night",
+  "pedagogy": {
+    "concept": "sincronização com múltiplos cães de guarda",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "esconder", "esperar"],
+    "idealBlockCount": 14,
+    "requireAllCollectibles": false
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "M": { "type": "tall_grass", "height": 0, "visual": "tall_grass" }
+    },
+    "map": [
+      "TTTTTTTT",
+      "TGMGGGTT",
+      "TTGTGMTT",
+      "TTTTGGTT",
+      "TTGGMGTT",
+      "TTTTTTTT"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 2, "z": 4 },
+    "collectibles": [],
+    "guardDogs": [
+      {
+        "id": "dog-c2-1",
+        "visionRange": 1,
+        "path": [
+          { "x": 2, "z": 2, "yawDeg": 0 },
+          { "x": 2, "z": 2, "yawDeg": 0 },
+          { "x": 2, "z": 2, "yawDeg": 180 }
+        ]
+      },
+      {
+        "id": "dog-c2-2",
+        "visionRange": 1,
+        "path": [
+          { "x": 4, "z": 2, "yawDeg": 90 },
+          { "x": 4, "z": 2, "yawDeg": 270 },
+          { "x": 4, "z": 2, "yawDeg": 90 }
+        ]
+      },
+      {
+        "id": "dog-c2-3",
+        "visionRange": 1,
+        "path": [
+          { "x": 4, "z": 3, "yawDeg": 90 },
+          { "x": 4, "z": 3, "yawDeg": 270 },
+          { "x": 4, "z": 3, "yawDeg": 270 },
+          { "x": 4, "z": 3, "yawDeg": 180 }
+        ]
+      }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8.8, 8.8],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

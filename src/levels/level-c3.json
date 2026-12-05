@@ -1,0 +1,77 @@
+{
+  "id": "level-c3",
+  "blockGroup": "C",
+  "missionCode": "C.3",
+  "order": 15,
+  "title": "No Ritmo da Patrulha",
+  "subtitle": "Atravesse o corredor em compasso regular usando um laço!",
+  "hint": "Cada trecho tem o mesmo padrão de 3 passos: andar, esconder na grama alta e andar. Coloque isso dentro de repita 3!",
+  "movementMode": "grid",
+  "theme": "meadow",
+  "pedagogy": {
+    "concept": "furtividade combinada com repita",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "esconder", "esperar", "repita"],
+    "idealBlockCount": 4,
+    "requireAllCollectibles": false
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "M": { "type": "tall_grass", "height": 0, "visual": "tall_grass" }
+    },
+    "map": [
+      "TTTGTTTTT",
+      "TGMGMGMGT",
+      "TTGTGTGTG",
+      "TTTTTTTTT"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 7, "z": 1 },
+    "collectibles": [],
+    "guardDogs": [
+      {
+        "id": "dog-c3-1",
+        "visionRange": 1,
+        "path": [
+          { "x": 2, "z": 2, "yawDeg": 0 },
+          { "x": 2, "z": 2, "yawDeg": 180 },
+          { "x": 2, "z": 2, "yawDeg": 0 }
+        ]
+      },
+      {
+        "id": "dog-c3-2",
+        "visionRange": 1,
+        "path": [
+          { "x": 3, "z": 0, "yawDeg": 0 },
+          { "x": 3, "z": 0, "yawDeg": 0 },
+          { "x": 3, "z": 0, "yawDeg": 180 }
+        ]
+      },
+      {
+        "id": "dog-c3-3",
+        "visionRange": 1,
+        "path": [
+          { "x": 4, "z": 2, "yawDeg": 0 },
+          { "x": 4, "z": 2, "yawDeg": 180 },
+          { "x": 4, "z": 2, "yawDeg": 0 }
+        ]
+      },
+      {
+        "id": "dog-c3-4",
+        "visionRange": 1,
+        "path": [
+          { "x": 6, "z": 2, "yawDeg": 0 },
+          { "x": 6, "z": 2, "yawDeg": 180 },
+          { "x": 6, "z": 2, "yawDeg": 0 }
+        ]
+      }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8.8, 8.8],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

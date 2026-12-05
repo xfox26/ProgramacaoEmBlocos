@@ -1,5 +1,6 @@
 import type {
   ActionCommand,
+  DynamicWorldSnapshot,
   LevelDefinition,
   Pose3D,
   SimulationOutcome,
@@ -39,6 +40,10 @@ export class WorldSimulation {
 
   public getInitialCollectibleIds(): string[] {
     return this.strategy.getInitialCollectibleIds();
+  }
+
+  public getInitialWorldSnapshot(): DynamicWorldSnapshot | undefined {
+    return this.strategy.getInitialWorldSnapshot?.();
   }
 
   public getCurrentPose(): Pose3D {

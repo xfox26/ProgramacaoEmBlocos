@@ -15,6 +15,11 @@ const DEFAULT_ALLOWED_BLOCKS: BlockTypeId[] = [
   'pular',
   'pegar',
   'soltar',
+  'esconder',
+  'esperar',
+  'miar',
+  'empurrar',
+  'puxar',
   'repita',
 ];
 

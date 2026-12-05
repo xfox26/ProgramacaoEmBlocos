@@ -6,6 +6,7 @@ import {
   controlBlockDefinitions,
   motionBlockDefinitions,
   startBlockDefinition,
+  stealthBlockDefinitions,
 } from './index';
 
 describe('Definições dos blocos Blockly em PT-BR (Etapa 1.2)', () => {
@@ -26,6 +27,11 @@ describe('Definições dos blocos Blockly em PT-BR (Etapa 1.2)', () => {
       'pular',
       'pegar',
       'soltar',
+      'esconder',
+      'esperar',
+      'miar',
+      'empurrar',
+      'puxar',
       'repita',
     ]);
 
@@ -40,6 +46,17 @@ describe('Definições dos blocos Blockly em PT-BR (Etapa 1.2)', () => {
     expect(jump?.message0).toContain('pular');
     expect(pick?.message0).toContain('pegar');
     expect(drop?.message0).toContain('soltar');
+
+    const hide = stealthBlockDefinitions.find((b) => b.type === 'esconder');
+    const wait = stealthBlockDefinitions.find((b) => b.type === 'esperar');
+    const meow = stealthBlockDefinitions.find((b) => b.type === 'miar');
+    const push = stealthBlockDefinitions.find((b) => b.type === 'empurrar');
+    const pull = stealthBlockDefinitions.find((b) => b.type === 'puxar');
+    expect(hide?.message0).toContain('esconder');
+    expect(wait?.message0).toContain('esperar');
+    expect(meow?.message0).toContain('miar');
+    expect(push?.message0).toContain('empurrar');
+    expect(pull?.message0).toContain('puxar');
   });
 
   it('configura o bloco repita com limite numérico seguro para crianças (1..20)', () => {

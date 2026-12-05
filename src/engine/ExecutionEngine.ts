@@ -127,6 +127,7 @@ export class ExecutionEngine {
     this.player.resetToPose(
       this.simulation.getInitialPose(),
       this.simulation.getInitialCollectibleIds(),
+      this.simulation.getInitialWorldSnapshot(),
     );
     this.callbacks.onHighlight?.({ blockId: null, pythonLines: [] });
     this.setStatus('RUNNING');
@@ -294,6 +295,7 @@ export class ExecutionEngine {
     this.player.resetToPose(
       this.simulation.getInitialPose(),
       this.simulation.getInitialCollectibleIds(),
+      this.simulation.getInitialWorldSnapshot(),
     );
     this.callbacks.onHighlight?.({ blockId: null, pythonLines: [] });
     this.setStatus('IDLE');
