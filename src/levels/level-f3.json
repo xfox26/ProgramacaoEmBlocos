@@ -1,0 +1,55 @@
+{
+  "id": "level-f3",
+  "order": 31,
+  "blockGroup": "F",
+  "missionCode": "F.3",
+  "title": "Pontes Sob Medida",
+  "subtitle": "Crie uma função 'atravessar(largura)' e chame para pontes de 2, 4 e 3 passos!",
+  "hint": "Defina 'atravessar(largura)' com 'repita largura vezes: andar' e depois chame passando 2, 4 e 3.",
+  "progressiveHints": [
+    "Na definição de 'atravessar(largura)', use o bloco de variável para ler 'largura' dentro de 'repita'.",
+    "No programa principal: chamar atravessar(2), virar à direita, chamar atravessar(4), virar à esquerda, chamar atravessar(3)."
+  ],
+  "movementMode": "grid",
+  "theme": "beach",
+  "pedagogy": {
+    "concept": "funcao_1_argumento",
+    "allowedBlocks": [
+      "andar",
+      "virar_esquerda",
+      "virar_direita",
+      "definir_funcao_1",
+      "chamar_funcao_1",
+      "ler_variavel",
+      "valor_numero",
+      "repita_expr"
+    ],
+    "idealBlockCount": 12,
+    "requireAllCollectibles": false
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "B": { "type": "ground", "height": 0, "visual": "wood" }
+    },
+    "map": [
+      "WWWWWWWW",
+      "WGBBWWWW",
+      "WWWBWWWW",
+      "WWWBWWWW",
+      "WWWBWWWW",
+      "WWWBGBBW",
+      "WWWWWWWW"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 6, "z": 5 },
+    "collectibles": []
+  },
+  "camera": {
+    "offset": [0, 8.8, 8.8],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

@@ -273,4 +273,103 @@ describe('Geradores Python e JS a partir de workspace headless', () => {
       workspace.dispose();
     }
   });
+
+  it('gera Python e JS com variáveis numéricas, soma, funções com parâmetros e retorno (Bloco F)', () => {
+    registerMvpBlocks();
+    const workspace = new Blockly.Workspace();
+
+    try {
+      const defFn2 = workspace.newBlock('definir_funcao_2');
+      defFn2.setFieldValue('entregar', 'NAME');
+      defFn2.setFieldValue('ida', 'PARAM1');
+      defFn2.setFieldValue('volta', 'PARAM2');
+      const repIda = workspace.newBlock('repita_expr');
+      const readIda = workspace.newBlock('ler_variavel');
+      readIda.setFieldValue('ida', 'VAR');
+      const move1 = workspace.newBlock('andar');
+      repIda.getInput('TIMES')!.connection!.connect(readIda.outputConnection!);
+      repIda.getInput('DO')!.connection!.connect(move1.previousConnection!);
+      defFn2.getInput('BODY')!.connection!.connect(repIda.previousConnection!);
+
+      const defFnRet = workspace.newBlock('definir_funcao_1');
+      defFnRet.setFieldValue('calcular', 'NAME');
+      defFnRet.setFieldValue('n', 'PARAM');
+      const retBlock = workspace.newBlock('retornar_valor');
+      const mulBlock = workspace.newBlock('soma_num');
+      mulBlock.setFieldValue('*', 'OP');
+      const readN = workspace.newBlock('ler_variavel');
+      readN.setFieldValue('n', 'VAR');
+      const three = workspace.newBlock('valor_numero');
+      three.setFieldValue(3, 'VALUE');
+      mulBlock.getInput('A')!.connection!.connect(readN.outputConnection!);
+      mulBlock.getInput('B')!.connection!.connect(three.outputConnection!);
+      retBlock.getInput('VALUE')!.connection!.connect(mulBlock.outputConnection!);
+      defFnRet.getInput('BODY')!.connection!.connect(retBlock.previousConnection!);
+
+      const start = workspace.newBlock(START_BLOCK_TYPE);
+      const setVar = workspace.newBlock('definir_variavel');
+      setVar.setFieldValue('passos', 'VAR');
+      const four = workspace.newBlock('valor_numero');
+      four.setFieldValue(4, 'VALUE');
+      setVar.getInput('VALUE')!.connection!.connect(four.outputConnection!);
+
+      const addVar = workspace.newBlock('mudar_variavel');
+      addVar.setFieldValue('passos', 'VAR');
+      const one = workspace.newBlock('valor_numero');
+      one.setFieldValue(1, 'VALUE');
+      addVar.getInput('DELTA')!.connection!.connect(one.outputConnection!);
+
+      const callFn2 = workspace.newBlock('chamar_funcao_2');
+      callFn2.setFieldValue('entregar', 'NAME');
+      const arg1 = workspace.newBlock('valor_numero');
+      arg1.setFieldValue(2, 'VALUE');
+      const arg2 = workspace.newBlock('valor_numero');
+      arg2.setFieldValue(3, 'VALUE');
+      callFn2.getInput('ARG1')!.connection!.connect(arg1.outputConnection!);
+      callFn2.getInput('ARG2')!.connection!.connect(arg2.outputConnection!);
+
+      const repCalc = workspace.newBlock('repita_expr');
+      const callRet = workspace.newBlock('chamar_funcao_ret');
+      callRet.setFieldValue('calcular', 'NAME');
+      const argN = workspace.newBlock('ler_variavel');
+      argN.setFieldValue('passos', 'VAR');
+      callRet.getInput('ARG')!.connection!.connect(argN.outputConnection!);
+      const move2 = workspace.newBlock('andar');
+      repCalc.getInput('TIMES')!.connection!.connect(callRet.outputConnection!);
+      repCalc.getInput('DO')!.connection!.connect(move2.previousConnection!);
+
+      start.nextConnection!.connect(setVar.previousConnection!);
+      setVar.nextConnection!.connect(addVar.previousConnection!);
+      addVar.nextConnection!.connect(callFn2.previousConnection!);
+      callFn2.nextConnection!.connect(repCalc.previousConnection!);
+
+      const projection = generatePythonFromWorkspace(workspace);
+      expect(projection.lines.map((l) => l.code)).toEqual([
+        'def entregar(ida, volta):',
+        '    for i in range(ida):',
+        '        move_forward()',
+        '',
+        'def calcular(n):',
+        '    return n * 3',
+        '',
+        'passos = 4',
+        'passos = passos + 1',
+        'entregar(2, 3)',
+        'for i in range(calcular(passos)):',
+        '    move_forward()',
+      ]);
+
+      const js = generateExecutableJsFromWorkspace(workspace);
+      expect(js).toContain('const __vars = Object.create(null);');
+      expect(js).toContain('async function __fn_entregar(__arg0 = 0, __arg1 = 0)');
+      expect(js).toContain('async function __fn_calcular(__arg0 = 0)');
+      expect(js).toContain('return (Number((__vars["n"] ?? 0) * 3) || 0);');
+      expect(js).toContain('__vars["passos"] = Number(4) || 0;');
+      expect(js).toContain('__vars["passos"] = (__vars["passos"] ?? 0) + (Number(1) || 0);');
+      expect(js).toContain('await __fn_entregar(2, 3);');
+      expect(js).toContain('(await __fn_calcular((__vars["passos"] ?? 0)))');
+    } finally {
+      workspace.dispose();
+    }
+  });
 });

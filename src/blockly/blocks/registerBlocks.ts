@@ -6,6 +6,7 @@ import { motionBlockDefinitions } from './motionBlocks';
 import { routineBlockDefinitions } from './routineBlocks';
 import { startBlockDefinition } from './startBlock';
 import { stealthBlockDefinitions } from './stealthBlocks';
+import { variableFunctionBlockDefinitions } from './variableFunctionBlocks';
 
 let blocksRegistered = false;
 
@@ -17,6 +18,7 @@ export const ALL_BLOCK_DEFINITIONS = [
   ...controlBlockDefinitions,
   ...routineBlockDefinitions,
   ...logicBlockDefinitions,
+  ...variableFunctionBlockDefinitions,
 ];
 
 /**

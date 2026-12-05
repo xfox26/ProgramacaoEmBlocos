@@ -117,6 +117,86 @@ export function registerPythonGenerators(): void {
     return `while not ${PYTHON_SENSOR_NAMES.AT_GOAL}():${formatBlockMarker(block.id)}\n${body}`;
   };
 
+  pythonGenerator.forBlock['valor_numero'] = (block: Blockly.Block) => {
+    const raw = Number(block.getFieldValue('VALUE') ?? 0);
+    const num = Number.isFinite(raw) ? Math.trunc(raw) : 0;
+    return [String(num), num < 0 ? PythonOrder.UNARY_SIGN : PythonOrder.ATOMIC];
+  };
+
+  pythonGenerator.forBlock['ler_variavel'] = (block: Blockly.Block) => {
+    const varName = sanitizeRoutineName(block.getFieldValue('VAR'));
+    return [varName, PythonOrder.ATOMIC];
+  };
+
+  pythonGenerator.forBlock['soma_num'] = (block: Blockly.Block, generator) => {
+    const rawOp = block.getFieldValue('OP');
+    const op = rawOp === '-' ? '-' : rawOp === '*' ? '*' : '+';
+    const order = op === '*' ? PythonOrder.MULTIPLICATIVE : PythonOrder.ADDITIVE;
+    const left = generator.valueToCode(block, 'A', order) || '0';
+    const right = generator.valueToCode(block, 'B', order) || '0';
+    return [`${left} ${op} ${right}`, order];
+  };
+
+  pythonGenerator.forBlock['definir_variavel'] = (block: Blockly.Block, generator) => {
+    const varName = sanitizeRoutineName(block.getFieldValue('VAR'));
+    const value = generator.valueToCode(block, 'VALUE', PythonOrder.NONE) || '0';
+    return `${varName} = ${value}${formatBlockMarker(block.id)}\n`;
+  };
+
+  pythonGenerator.forBlock['mudar_variavel'] = (block: Blockly.Block, generator) => {
+    const varName = sanitizeRoutineName(block.getFieldValue('VAR'));
+    const delta = generator.valueToCode(block, 'DELTA', PythonOrder.NONE) || '0';
+    return `${varName} = ${varName} + ${delta}${formatBlockMarker(block.id)}\n`;
+  };
+
+  pythonGenerator.forBlock['repita_expr'] = (block: Blockly.Block, generator) => {
+    const times = generator.valueToCode(block, 'TIMES', PythonOrder.NONE) || '0';
+    const branch = generator.statementToCode(block, 'DO');
+    const body = branch.trim().length > 0 ? branch : `${generator.INDENT}pass\n`;
+    return `for i in range(${times}):${formatBlockMarker(block.id)}\n${body}`;
+  };
+
+  pythonGenerator.forBlock['definir_funcao_1'] = (block: Blockly.Block, generator) => {
+    const name = sanitizeRoutineName(block.getFieldValue('NAME'));
+    const param = sanitizeRoutineName(block.getFieldValue('PARAM'));
+    const branch = generator.statementToCode(block, 'BODY');
+    const body = branch.trim().length > 0 ? branch : `${generator.INDENT}pass\n`;
+    return `def ${name}(${param}):${formatBlockMarker(block.id)}\n${body}`;
+  };
+
+  pythonGenerator.forBlock['definir_funcao_2'] = (block: Blockly.Block, generator) => {
+    const name = sanitizeRoutineName(block.getFieldValue('NAME'));
+    const param1 = sanitizeRoutineName(block.getFieldValue('PARAM1'));
+    const param2 = sanitizeRoutineName(block.getFieldValue('PARAM2'));
+    const branch = generator.statementToCode(block, 'BODY');
+    const body = branch.trim().length > 0 ? branch : `${generator.INDENT}pass\n`;
+    return `def ${name}(${param1}, ${param2}):${formatBlockMarker(block.id)}\n${body}`;
+  };
+
+  pythonGenerator.forBlock['chamar_funcao_1'] = (block: Blockly.Block, generator) => {
+    const name = sanitizeRoutineName(block.getFieldValue('NAME'));
+    const arg = generator.valueToCode(block, 'ARG', PythonOrder.NONE) || '0';
+    return `${name}(${arg})${formatBlockMarker(block.id)}\n`;
+  };
+
+  pythonGenerator.forBlock['chamar_funcao_2'] = (block: Blockly.Block, generator) => {
+    const name = sanitizeRoutineName(block.getFieldValue('NAME'));
+    const arg1 = generator.valueToCode(block, 'ARG1', PythonOrder.NONE) || '0';
+    const arg2 = generator.valueToCode(block, 'ARG2', PythonOrder.NONE) || '0';
+    return `${name}(${arg1}, ${arg2})${formatBlockMarker(block.id)}\n`;
+  };
+
+  pythonGenerator.forBlock['chamar_funcao_ret'] = (block: Blockly.Block, generator) => {
+    const name = sanitizeRoutineName(block.getFieldValue('NAME'));
+    const arg = generator.valueToCode(block, 'ARG', PythonOrder.NONE) || '0';
+    return [`${name}(${arg})`, PythonOrder.FUNCTION_CALL];
+  };
+
+  pythonGenerator.forBlock['retornar_valor'] = (block: Blockly.Block, generator) => {
+    const value = generator.valueToCode(block, 'VALUE', PythonOrder.NONE) || '0';
+    return `return ${value}${formatBlockMarker(block.id)}\n`;
+  };
+
   pythonRegistered = true;
 }
 
@@ -129,7 +209,12 @@ export function generatePythonFromWorkspace(workspace: Blockly.Workspace): Pytho
 
   const routineBlocks = workspace
     .getTopBlocks(true)
-    .filter((block) => block.type === 'definir_rotina');
+    .filter(
+      (block) =>
+        block.type === 'definir_rotina' ||
+        block.type === 'definir_funcao_1' ||
+        block.type === 'definir_funcao_2',
+    );
   const startBlock = workspace.getBlocksByType(START_BLOCK_TYPE, false)[0];
   const firstBlock = startBlock?.getNextBlock();
 

@@ -5,4 +5,10 @@ export { stealthBlockDefinitions } from './stealthBlocks';
 export { controlBlockDefinitions } from './controlBlocks';
 export { ROUTINE_NAME_OPTIONS, routineBlockDefinitions } from './routineBlocks';
 export { logicBlockDefinitions } from './logicBlocks';
+export {
+  FUNCTION_NAME_OPTIONS,
+  PARAM_NAME_OPTIONS,
+  VAR_NAME_OPTIONS,
+  variableFunctionBlockDefinitions,
+} from './variableFunctionBlocks';
 export { ALL_BLOCK_DEFINITIONS, registerMvpBlocks } from './registerBlocks';

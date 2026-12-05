@@ -1,0 +1,62 @@
+{
+  "id": "level-f2",
+  "order": 30,
+  "blockGroup": "F",
+  "missionCode": "F.2",
+  "title": "Espiral dos Peixinhos",
+  "subtitle": "Os lados da espiral crescem de 1 até 4! Aumente a variável 'passos' a cada volta.",
+  "hint": "Comece com passos = 1. Dentro de 'repita 4 vezes', repita 'passos' vezes andando, pegue o peixinho, vire à direita e some 1 em passos.",
+  "progressiveHints": [
+    "Cada trecho tem um peixinho na ponta e 1 passo a mais que o trecho anterior: 1, 2, 3 e 4.",
+    "Use 'somar 1 em passos' no final do bloco 'repita 4 vezes'!"
+  ],
+  "movementMode": "grid",
+  "theme": "park",
+  "pedagogy": {
+    "concept": "incremento_variavel_espiral",
+    "allowedBlocks": [
+      "andar",
+      "virar_esquerda",
+      "virar_direita",
+      "pegar",
+      "repita",
+      "definir_variavel",
+      "mudar_variavel",
+      "ler_variavel",
+      "valor_numero",
+      "repita_expr"
+    ],
+    "idealBlockCount": 10,
+    "requireAllCollectibles": true
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" }
+    },
+    "map": [
+      "WWWWWWW",
+      "WGGGGGW",
+      "WGGTGGW",
+      "WGTGGGW",
+      "WGTGGGW",
+      "WGGGGGW",
+      "WWWWWWW"
+    ],
+    "start": { "x": 3, "z": 3, "yawDeg": 90 },
+    "goal": { "x": 1, "z": 1 },
+    "collectibles": [
+      { "id": "fish-f2-1", "x": 4, "z": 3, "visual": "fish" },
+      { "id": "fish-f2-2", "x": 4, "z": 5, "visual": "fish" },
+      { "id": "fish-f2-3", "x": 1, "z": 5, "visual": "fish" },
+      { "id": "fish-f2-4", "x": 1, "z": 1, "visual": "fish" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8.2, 8.2],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

@@ -86,11 +86,11 @@ Este documento define a trilha completa de missões do jogo, organizada em **3 g
 
 | Código | Título | Status | Conceito Pedagógico | Resumo da Missão |
 | :--- | :--- | :---: | :--- | :--- |
-| **F.1** | Contador de Passos | 🔜 Nova | Variável numérica simples | Guardar um número em `passos = 4` e usá-lo dentro de `repita passos vezes` para atravessar trechos proporcionais. |
-| **F.2** | Espiral dos Peixinhos | 🔜 Nova | Variável mutável (`passos = passos + 1`) | Percorrer uma espiral crescente (1, 2, 3, 4 passos por lado) incrementando a variável `passos` a cada curva! |
-| **F.3** | Pontes Sob Medida | 🔜 Nova | Função com argumento (`def atravessar(largura):`) | 3 pontes de comprimentos diferentes (`2`, `4` e `3`): criar uma única função com parâmetro `largura` e chamá-la 3 vezes. |
-| **F.4** | Correio Parametrizado | 🔜 Nova | Função com múltiplos argumentos / entregas | Entregar novelos em distâncias variadas chamando `entregar(ida, volta)`. |
-| **F.5** | O Oráculo da Caminha | 🔜 Nova | Função com retorno (`return`) | Criar função que calcula e retorna quantos passos/pulos são necessários (ou booleano de segurança) e usar o valor retornado em `repita` / `se`. |
+| **F.1** | Contador de Passos | ✅ (`level-f1`) | Variável numérica simples | Guardar um número em `passos = 4` e usá-lo dentro de `repita passos vezes` para atravessar trechos proporcionais. |
+| **F.2** | Espiral dos Peixinhos | ✅ (`level-f2`) | Variável mutável (`passos = passos + 1`) | Percorrer uma espiral crescente (1, 2, 3, 4 passos por lado) incrementando a variável `passos` a cada curva! |
+| **F.3** | Pontes Sob Medida | ✅ (`level-f3`) | Função com argumento (`def atravessar(largura):`) | 3 pontes de comprimentos diferentes (`2`, `4` e `3`): criar uma única função com parâmetro `largura` e chamá-la 3 vezes. |
+| **F.4** | Correio Parametrizado | ✅ (`level-f4`) | Função com múltiplos argumentos / entregas | Entregar novelos em distâncias variadas chamando `entregar(ida, volta)`. |
+| **F.5** | O Oráculo da Caminha | ✅ (`level-f5`) | Função com retorno (`return`) | Criar função que calcula `n * 3` e retorna o número de passos para usar em `repita`. |
 
 ---
 

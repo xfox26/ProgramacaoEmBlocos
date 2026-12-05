@@ -1,7 +1,7 @@
 # Checklist de Tarefas — Gatinho Aventureiro 3D
 
 > **Status do MVP (Etapas 0 a 4):** **Concluído e verificado!**
-> **Próxima tarefa imediata (Etapa 10.1):** Implementar variáveis numéricas simplificadas, funções com argumentos (`def fn(arg):`) e `return` no Blockly + geradores.
+> **Próxima tarefa imediata (Etapa 11.1):** Implementar módulo de geometria/movimentação 360° (`FreeWorldSimulation` / raycast / sensores contínuos) — Grupo 2.
 > **Catálogo completo de missões:** [docs/MISSIONS.md](docs/MISSIONS.md).
 
 ---
@@ -68,8 +68,8 @@
 - [x] **9.2** Criar missões `E.1` a `E.4` + testes de solubilidade 3★.
 
 ## Etapa 10 — Bloco F (Variáveis e Funções com Argumentos e Retorno)
-- [ ] **10.1** Implementar variáveis numéricas simplificadas, funções com argumentos (`def fn(arg):`) e `return` no Blockly + geradores.
-- [ ] **10.2** Criar missões `F.1` a `F.5` + testes de solubilidade 3★.
+- [x] **10.1** Implementar variáveis numéricas simplificadas, funções com argumentos (`def fn(arg):`) e `return` no Blockly + geradores.
+- [x] **10.2** Criar missões `F.1` a `F.5` + testes de solubilidade 3★.
 
 ## Etapa 11 — Grupo 2: Missões 360° em Graus + Câmera em 3ª Pessoa
 - [ ] **11.1** Implementar `Free360MovementStrategy`, câmera em 3ª pessoa seguindo o gatinho e rastro luminoso no piso (`drawTrail`).

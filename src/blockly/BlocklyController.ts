@@ -29,6 +29,18 @@ const DEFAULT_ALLOWED_BLOCKS: BlockTypeId[] = [
   'sensor_caminho_livre',
   'sensor_tem_item',
   'sensor_cao_olhando',
+  'definir_variavel',
+  'mudar_variavel',
+  'ler_variavel',
+  'valor_numero',
+  'soma_num',
+  'repita_expr',
+  'definir_funcao_1',
+  'definir_funcao_2',
+  'chamar_funcao_1',
+  'chamar_funcao_2',
+  'chamar_funcao_ret',
+  'retornar_valor',
 ];
 
 let localeConfigured = false;
@@ -218,8 +230,11 @@ export class BlocklyController {
       count += firstChild.getDescendants(false).length;
     }
 
-    for (const routineBlock of this.workspace.getBlocksByType('definir_rotina', false)) {
-      count += routineBlock.getDescendants(false).length;
+    const functionBlockTypes = ['definir_rotina', 'definir_funcao_1', 'definir_funcao_2'] as const;
+    for (const blockType of functionBlockTypes) {
+      for (const fnBlock of this.workspace.getBlocksByType(blockType, false)) {
+        count += fnBlock.getDescendants(false).length;
+      }
     }
 
     return count;

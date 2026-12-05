@@ -9,6 +9,7 @@ import {
   routineBlockDefinitions,
   startBlockDefinition,
   stealthBlockDefinitions,
+  variableFunctionBlockDefinitions,
 } from './index';
 
 describe('Definições dos blocos Blockly em PT-BR (Etapa 1.2)', () => {
@@ -43,6 +44,18 @@ describe('Definições dos blocos Blockly em PT-BR (Etapa 1.2)', () => {
       'sensor_caminho_livre',
       'sensor_tem_item',
       'sensor_cao_olhando',
+      'valor_numero',
+      'ler_variavel',
+      'soma_num',
+      'definir_variavel',
+      'mudar_variavel',
+      'repita_expr',
+      'definir_funcao_1',
+      'definir_funcao_2',
+      'chamar_funcao_1',
+      'chamar_funcao_2',
+      'chamar_funcao_ret',
+      'retornar_valor',
     ]);
 
     const leftTurn = motionBlockDefinitions.find((b) => b.type === 'virar_esquerda');
@@ -82,6 +95,15 @@ describe('Definições dos blocos Blockly em PT-BR (Etapa 1.2)', () => {
     expect(ifElse?.message2).toContain('senão');
     expect(whileGoal?.message0).toContain('caminha');
     expect(sensorPath?.output).toBe('Boolean');
+
+    const defVar = variableFunctionBlockDefinitions.find((b) => b.type === 'definir_variavel');
+    const defFn2 = variableFunctionBlockDefinitions.find((b) => b.type === 'definir_funcao_2');
+    const callFnRet = variableFunctionBlockDefinitions.find((b) => b.type === 'chamar_funcao_ret');
+    const retVal = variableFunctionBlockDefinitions.find((b) => b.type === 'retornar_valor');
+    expect(defVar?.message0).toContain('definir');
+    expect('previousStatement' in (defFn2 ?? {})).toBe(false);
+    expect(callFnRet?.output).toBe('Number');
+    expect(retVal?.message0).toContain('retornar');
   });
 
   it('configura o bloco repita com limite numérico seguro para crianças (1..20)', () => {

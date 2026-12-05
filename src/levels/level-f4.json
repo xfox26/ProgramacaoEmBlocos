@@ -1,0 +1,62 @@
+{
+  "id": "level-f4",
+  "order": 32,
+  "blockGroup": "F",
+  "missionCode": "F.4",
+  "title": "Correio Parametrizado",
+  "subtitle": "Crie a função 'entregar(ida, volta)' para levar os 2 novelos até seus cestos e voltar na medida certa!",
+  "hint": "Dentro de 'entregar(ida, volta)': pegar, repita ida vezes andar, soltar, virar 2x à direita e repita volta vezes andar.",
+  "progressiveHints": [
+    "No primeiro corredor: ande 1 passo até o novelo azul e chame entregar(2, 3) para voltar ao corredor principal.",
+    "Vire à esquerda, ande 2 passos até a linha de baixo, vire à esquerda, ande 1 passo ao novelo amarelo e chame entregar(4, 2)!"
+  ],
+  "movementMode": "grid",
+  "theme": "park",
+  "pedagogy": {
+    "concept": "funcao_2_argumentos_entregas",
+    "allowedBlocks": [
+      "andar",
+      "virar_esquerda",
+      "virar_direita",
+      "pegar",
+      "soltar",
+      "definir_funcao_2",
+      "chamar_funcao_2",
+      "ler_variavel",
+      "valor_numero",
+      "repita_expr"
+    ],
+    "idealBlockCount": 23,
+    "requireAllCollectibles": true
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" }
+    },
+    "map": [
+      "WWWWWWWWWW",
+      "WTTGGGGTTW",
+      "WTTGTTTTTW",
+      "WTTGGGGGGW",
+      "WWWWWWWWWW"
+    ],
+    "start": { "x": 3, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 6, "z": 3 },
+    "collectibles": [
+      { "id": "yarn-f4-blue", "x": 4, "z": 1, "visual": "yarn", "color": "blue" },
+      { "id": "yarn-f4-yellow", "x": 4, "z": 3, "visual": "yarn", "color": "yellow" }
+    ],
+    "dropZones": [
+      { "id": "zone-f4-blue", "x": 6, "z": 1, "acceptedColor": "blue", "visual": "basket" },
+      { "id": "zone-f4-yellow", "x": 8, "z": 3, "acceptedColor": "yellow", "visual": "basket" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 9.5, 9.5],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

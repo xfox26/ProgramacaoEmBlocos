@@ -1,0 +1,54 @@
+{
+  "id": "level-f1",
+  "order": 29,
+  "blockGroup": "F",
+  "missionCode": "F.1",
+  "title": "Contador de Passos",
+  "subtitle": "Guarde o número 4 na variável 'passos' e use ela duas vezes para chegar à caminha!",
+  "hint": "Defina passos = 4 no início e use 'repita passos vezes' nos dois trechos do caminho em L.",
+  "progressiveHints": [
+    "Encaixe 'definir passos = 4' logo abaixo de Quando clicar em Executar.",
+    "Depois use 'repita passos vezes' com 'andar', vire à direita e use 'repita passos vezes' com 'andar' de novo!"
+  ],
+  "movementMode": "grid",
+  "theme": "meadow",
+  "pedagogy": {
+    "concept": "variavel_numerica_simples",
+    "allowedBlocks": [
+      "andar",
+      "virar_esquerda",
+      "virar_direita",
+      "definir_variavel",
+      "ler_variavel",
+      "valor_numero",
+      "repita_expr"
+    ],
+    "idealBlockCount": 9,
+    "requireAllCollectibles": false
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" }
+    },
+    "map": [
+      "WWWWWWW",
+      "WGGGGGW",
+      "WTTTTGW",
+      "WTTTTGW",
+      "WTTTTGW",
+      "WTTTTGW",
+      "WWWWWWW"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 5, "z": 5 },
+    "collectibles": []
+  },
+  "camera": {
+    "offset": [0, 8.2, 8.2],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

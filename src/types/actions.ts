@@ -22,7 +22,19 @@ export type BlockTypeId =
   | 'enquanto_nao_meta'
   | 'sensor_caminho_livre'
   | 'sensor_tem_item'
-  | 'sensor_cao_olhando';
+  | 'sensor_cao_olhando'
+  | 'definir_variavel'
+  | 'mudar_variavel'
+  | 'ler_variavel'
+  | 'valor_numero'
+  | 'soma_num'
+  | 'repita_expr'
+  | 'definir_funcao_1'
+  | 'definir_funcao_2'
+  | 'chamar_funcao_1'
+  | 'chamar_funcao_2'
+  | 'chamar_funcao_ret'
+  | 'retornar_valor';
 
 /**
  * Sensores booleanos de estado do mundo para condicionais e laços (Etapa 9.1 / Bloco E).

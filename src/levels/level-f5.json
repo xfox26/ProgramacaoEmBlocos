@@ -1,0 +1,62 @@
+{
+  "id": "level-f5",
+  "order": 33,
+  "blockGroup": "F",
+  "missionCode": "F.5",
+  "title": "O Oráculo da Caminha",
+  "subtitle": "Crie a função 'calcular(n)' retornando 'n × 3' para descobrir quantos passos dar em cada lado!",
+  "hint": "Defina 'calcular(n)' com 'retornar n × 3' e use o resultado dentro de 'repita ... vezes' para calcular(2) e calcular(3).",
+  "progressiveHints": [
+    "Na função calcular(n), encaixe o bloco de conta 'n × 3' dentro de 'retornar'.",
+    "No programa principal: repita resultado de calcular(2) vezes (andar), vire à direita e repita resultado de calcular(3) vezes (andar)!"
+  ],
+  "movementMode": "grid",
+  "theme": "night",
+  "pedagogy": {
+    "concept": "funcao_com_retorno_expressao",
+    "allowedBlocks": [
+      "andar",
+      "virar_esquerda",
+      "virar_direita",
+      "definir_funcao_1",
+      "retornar_valor",
+      "chamar_funcao_ret",
+      "soma_num",
+      "ler_variavel",
+      "valor_numero",
+      "repita_expr"
+    ],
+    "idealBlockCount": 14,
+    "requireAllCollectibles": false
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" }
+    },
+    "map": [
+      "WWWWWWWWW",
+      "WGGGGGGGW",
+      "WTTTTTTGW",
+      "WTTTTTTGW",
+      "WTTTTTTGW",
+      "WTTTTTTGW",
+      "WTTTTTTGW",
+      "WTTTTTTGW",
+      "WTTTTTTGW",
+      "WTTTTTTGW",
+      "WTTTTTTGW",
+      "WWWWWWWWW"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 7, "z": 10 },
+    "collectibles": []
+  },
+  "camera": {
+    "offset": [0, 11.5, 11.5],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

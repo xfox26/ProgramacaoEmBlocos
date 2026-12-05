@@ -120,6 +120,143 @@ export function registerJavascriptGenerators(): void {
     );
   };
 
+  javascriptGenerator.forBlock['valor_numero'] = (block: Blockly.Block) => {
+    const raw = Number(block.getFieldValue('VALUE') ?? 0);
+    const num = Number.isFinite(raw) ? Math.trunc(raw) : 0;
+    return [String(num), num < 0 ? JavascriptOrder.UNARY_NEGATION : JavascriptOrder.ATOMIC];
+  };
+
+  javascriptGenerator.forBlock['ler_variavel'] = (block: Blockly.Block) => {
+    const varName = sanitizeRoutineName(block.getFieldValue('VAR'));
+    return [`(__vars[${JSON.stringify(varName)}] ?? 0)`, JavascriptOrder.ATOMIC];
+  };
+
+  javascriptGenerator.forBlock['soma_num'] = (block: Blockly.Block, generator) => {
+    const rawOp = block.getFieldValue('OP');
+    const op = rawOp === '-' ? '-' : rawOp === '*' ? '*' : '+';
+    const order =
+      op === '*'
+        ? JavascriptOrder.MULTIPLICATION
+        : op === '-'
+          ? JavascriptOrder.SUBTRACTION
+          : JavascriptOrder.ADDITION;
+    const left = generator.valueToCode(block, 'A', order) || '0';
+    const right = generator.valueToCode(block, 'B', order) || '0';
+    return [`${left} ${op} ${right}`, order];
+  };
+
+  javascriptGenerator.forBlock['definir_variavel'] = (block: Blockly.Block, generator) => {
+    const varName = sanitizeRoutineName(block.getFieldValue('VAR'));
+    const value = generator.valueToCode(block, 'VALUE', JavascriptOrder.NONE) || '0';
+    return `__vars[${JSON.stringify(varName)}] = Number(${value}) || 0;\n`;
+  };
+
+  javascriptGenerator.forBlock['mudar_variavel'] = (block: Blockly.Block, generator) => {
+    const varName = sanitizeRoutineName(block.getFieldValue('VAR'));
+    const delta = generator.valueToCode(block, 'DELTA', JavascriptOrder.NONE) || '0';
+    return `__vars[${JSON.stringify(varName)}] = (__vars[${JSON.stringify(varName)}] ?? 0) + (Number(${delta}) || 0);\n`;
+  };
+
+  javascriptGenerator.forBlock['repita_expr'] = (block: Blockly.Block, generator) => {
+    const loopVar = buildSafeLoopVar(block.id);
+    const countVar = `__n_${block.id.replace(/[^a-zA-Z0-9_]/g, '_')}`;
+    const timesExpr = generator.valueToCode(block, 'TIMES', JavascriptOrder.NONE) || '0';
+    const branch = generator.statementToCode(block, 'DO');
+    return (
+      `const ${countVar} = Math.max(0, Math.min(50, Math.trunc(Number(${timesExpr}) || 0)));\n` +
+      `for (let ${loopVar} = 0; ${loopVar} < ${countVar}; ${loopVar}++) {\n` +
+      `  await api.loopTick(${JSON.stringify(block.id)}, ${loopVar} + 1, ${countVar});\n` +
+      `${branch}` +
+      `}\n`
+    );
+  };
+
+  javascriptGenerator.forBlock['definir_funcao_1'] = (block: Blockly.Block, generator) => {
+    const name = sanitizeRoutineName(block.getFieldValue('NAME'));
+    const param = sanitizeRoutineName(block.getFieldValue('PARAM'));
+    const branch = generator.statementToCode(block, 'BODY');
+    return (
+      `async function __fn_${name}(__arg0 = 0) {\n` +
+      `  const __hasPrev = Object.prototype.hasOwnProperty.call(__vars, ${JSON.stringify(param)});\n` +
+      `  const __prevVal = __vars[${JSON.stringify(param)}];\n` +
+      `  __vars[${JSON.stringify(param)}] = Number(__arg0) || 0;\n` +
+      `  try {\n` +
+      `${branch}` +
+      `  } finally {\n` +
+      `    if (__hasPrev) {\n` +
+      `      __vars[${JSON.stringify(param)}] = __prevVal;\n` +
+      `    } else {\n` +
+      `      delete __vars[${JSON.stringify(param)}];\n` +
+      `    }\n` +
+      `  }\n` +
+      `}\n`
+    );
+  };
+
+  javascriptGenerator.forBlock['definir_funcao_2'] = (block: Blockly.Block, generator) => {
+    const name = sanitizeRoutineName(block.getFieldValue('NAME'));
+    const param1 = sanitizeRoutineName(block.getFieldValue('PARAM1'));
+    const param2 = sanitizeRoutineName(block.getFieldValue('PARAM2'));
+    const branch = generator.statementToCode(block, 'BODY');
+    return (
+      `async function __fn_${name}(__arg0 = 0, __arg1 = 0) {\n` +
+      `  const __hasPrev0 = Object.prototype.hasOwnProperty.call(__vars, ${JSON.stringify(param1)});\n` +
+      `  const __prevVal0 = __vars[${JSON.stringify(param1)}];\n` +
+      `  __vars[${JSON.stringify(param1)}] = Number(__arg0) || 0;\n` +
+      `  const __hasPrev1 = Object.prototype.hasOwnProperty.call(__vars, ${JSON.stringify(param2)});\n` +
+      `  const __prevVal1 = __vars[${JSON.stringify(param2)}];\n` +
+      `  __vars[${JSON.stringify(param2)}] = Number(__arg1) || 0;\n` +
+      `  try {\n` +
+      `${branch}` +
+      `  } finally {\n` +
+      `    if (__hasPrev1) {\n` +
+      `      __vars[${JSON.stringify(param2)}] = __prevVal1;\n` +
+      `    } else {\n` +
+      `      delete __vars[${JSON.stringify(param2)}];\n` +
+      `    }\n` +
+      `    if (__hasPrev0) {\n` +
+      `      __vars[${JSON.stringify(param1)}] = __prevVal0;\n` +
+      `    } else {\n` +
+      `      delete __vars[${JSON.stringify(param1)}];\n` +
+      `    }\n` +
+      `  }\n` +
+      `}\n`
+    );
+  };
+
+  javascriptGenerator.forBlock['chamar_funcao_1'] = (block: Blockly.Block, generator) => {
+    const name = sanitizeRoutineName(block.getFieldValue('NAME'));
+    const arg = generator.valueToCode(block, 'ARG', JavascriptOrder.NONE) || '0';
+    return (
+      `await api.callRoutine(${JSON.stringify(block.id)});\n` +
+      `if (typeof __fn_${name} === 'function') await __fn_${name}(${arg});\n`
+    );
+  };
+
+  javascriptGenerator.forBlock['chamar_funcao_2'] = (block: Blockly.Block, generator) => {
+    const name = sanitizeRoutineName(block.getFieldValue('NAME'));
+    const arg1 = generator.valueToCode(block, 'ARG1', JavascriptOrder.NONE) || '0';
+    const arg2 = generator.valueToCode(block, 'ARG2', JavascriptOrder.NONE) || '0';
+    return (
+      `await api.callRoutine(${JSON.stringify(block.id)});\n` +
+      `if (typeof __fn_${name} === 'function') await __fn_${name}(${arg1}, ${arg2});\n`
+    );
+  };
+
+  javascriptGenerator.forBlock['chamar_funcao_ret'] = (block: Blockly.Block, generator) => {
+    const name = sanitizeRoutineName(block.getFieldValue('NAME'));
+    const arg = generator.valueToCode(block, 'ARG', JavascriptOrder.NONE) || '0';
+    return [
+      `(typeof __fn_${name} === 'function' ? (await __fn_${name}(${arg})) : 0)`,
+      JavascriptOrder.ATOMIC,
+    ];
+  };
+
+  javascriptGenerator.forBlock['retornar_valor'] = (block: Blockly.Block, generator) => {
+    const value = generator.valueToCode(block, 'VALUE', JavascriptOrder.NONE) || '0';
+    return `return (Number(${value}) || 0);\n`;
+  };
+
   javascriptRegistered = true;
 }
 
@@ -138,11 +275,16 @@ export function generateExecutableJsFromWorkspace(workspace: Blockly.Workspace):
 
   const routineBlocks = workspace
     .getTopBlocks(true)
-    .filter((block) => block.type === 'definir_rotina');
+    .filter(
+      (block) =>
+        block.type === 'definir_rotina' ||
+        block.type === 'definir_funcao_1' ||
+        block.type === 'definir_funcao_2',
+    );
 
   javascriptGenerator.init(workspace);
   try {
-    const parts: string[] = [];
+    const parts: string[] = ['const __vars = Object.create(null);'];
 
     for (const routineBlock of routineBlocks) {
       const rawDef = javascriptGenerator.blockToCode(routineBlock);
