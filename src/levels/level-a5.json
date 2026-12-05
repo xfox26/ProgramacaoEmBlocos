@@ -1,0 +1,50 @@
+{
+  "id": "level-a5",
+  "order": 5,
+  "blockGroup": "A",
+  "missionCode": "A.5",
+  "title": "Saltos na Trilha",
+  "subtitle": "Salte duas poças, pegue o peixinho e suba os dois degraus até a caminha!",
+  "hint": "Pule a primeira poça, vire à direita, pule a segunda poça, pegue o peixinho, vire à esquerda e pule duas vezes para subir a escada!",
+  "progressiveHints": [
+    "Lembre: o bloco 'pular' tanto salta poças quanto sobe um degrau por vez.",
+    "Sequência: pular, virar à direita, pular, pegar item, virar à esquerda, pular, pular."
+  ],
+  "movementMode": "grid",
+  "theme": "meadow",
+  "pedagogy": {
+    "concept": "pulos_complexos",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "pular", "pegar"],
+    "idealBlockCount": 7,
+    "requireAllCollectibles": true
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "H": { "type": "ground", "height": 1, "visual": "grass" },
+      "S": { "type": "ground", "height": 2, "visual": "stone" },
+      "P": { "type": "low_obstacle", "height": 0, "visual": "puddle", "jumpable": true },
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" },
+      "R": { "type": "obstacle", "height": 0, "visual": "rock" }
+    },
+    "map": [
+      "WWWWWWW",
+      "WGPGTWW",
+      "WTWPTRW",
+      "WTWGHSW",
+      "WWWWWWW"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 5, "z": 3 },
+    "collectibles": [
+      { "id": "fish-1", "x": 3, "z": 3, "visual": "fish" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 7.6, 7.6],
+    "lookAtOffset": [0, 0, 0]
+  }
+}
