@@ -1,0 +1,51 @@
+{
+  "id": "level-b4",
+  "order": 9,
+  "blockGroup": "B",
+  "missionCode": "B.4",
+  "title": "Entregas Coloridas",
+  "subtitle": "O gatinho só carrega 1 novelo por vez na mochila! Entregue cada novelo no cesto da mesma cor.",
+  "hint": "Pegue o novelo azul, leve até o cesto azul e solte. Depois pegue o novelo amarelo, leve ao cesto amarelo, solte e vá para a caminha.",
+  "progressiveHints": [
+    "Use 'pegar item' no novelo azul e 'soltar item' quando estiver em cima do cesto azul.",
+    "Depois vire à direita na ponta do caminho para pegar o novelo amarelo e soltá-lo no cesto amarelo!"
+  ],
+  "movementMode": "grid",
+  "theme": "park",
+  "pedagogy": {
+    "concept": "pegar_soltar_mochila",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "pegar", "soltar"],
+    "idealBlockCount": 12,
+    "requireAllCollectibles": true
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" }
+    },
+    "map": [
+      "WWWWWWW",
+      "WGGGGGW",
+      "WGTWGTW",
+      "WGGGGGW",
+      "WWWWWWW"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 3, "z": 3 },
+    "collectibles": [
+      { "id": "yarn-blue", "x": 2, "z": 1, "visual": "yarn", "color": "blue" },
+      { "id": "yarn-yellow", "x": 4, "z": 2, "visual": "yarn", "color": "yellow" }
+    ],
+    "dropZones": [
+      { "id": "zone-blue", "x": 3, "z": 1, "acceptedColor": "blue", "visual": "basket" },
+      { "id": "zone-yellow", "x": 4, "z": 3, "acceptedColor": "yellow", "visual": "basket" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 7.5, 7.5],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

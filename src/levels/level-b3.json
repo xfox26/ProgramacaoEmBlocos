@@ -1,0 +1,46 @@
+{
+  "id": "level-b3",
+  "order": 8,
+  "blockGroup": "B",
+  "missionCode": "B.3",
+  "title": "Saltos em Série",
+  "subtitle": "Salte as poças e pegue os 3 peixinhos usando um laço de repetição!",
+  "hint": "O caminho repete 3 vezes o mesmo padrão: andar para frente, pular a poça e pegar o peixinho.",
+  "progressiveHints": [
+    "Veja que antes de cada poça há 1 passo e depois de cada poça há 1 peixinho!",
+    "Use 'repita 3 vezes' com: andar para frente, pular e pegar item."
+  ],
+  "movementMode": "grid",
+  "theme": "meadow",
+  "pedagogy": {
+    "concept": "loop_pulo_item",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "pular", "pegar", "repita"],
+    "idealBlockCount": 4,
+    "requireAllCollectibles": true
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "P": { "type": "low_obstacle", "height": 0, "visual": "puddle", "jumpable": true }
+    },
+    "map": [
+      "WWWWWWWWWWWW",
+      "WGGPGGPGGPGW",
+      "WWWWWWWWWWWW"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 10, "z": 1 },
+    "collectibles": [
+      { "id": "fish-1", "x": 4, "z": 1, "visual": "fish" },
+      { "id": "fish-2", "x": 7, "z": 1, "visual": "fish" },
+      { "id": "fish-3", "x": 10, "z": 1, "visual": "fish" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8.8, 8.8],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

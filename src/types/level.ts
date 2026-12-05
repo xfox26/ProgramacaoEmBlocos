@@ -21,6 +21,8 @@ export type TileVisual =
 
 export type CollectibleVisual = 'fish' | 'yarn' | 'star';
 
+export type ItemColor = 'blue' | 'yellow' | 'pink' | 'green';
+
 export interface TileDefinition {
   type: TileType;
   height?: number;
@@ -48,6 +50,15 @@ export interface CollectibleDefinition {
   x: number;
   z: number;
   visual: CollectibleVisual;
+  color?: ItemColor;
+}
+
+export interface DropZoneDefinition {
+  id: string;
+  x: number;
+  z: number;
+  acceptedColor: ItemColor;
+  visual?: 'basket' | 'bed';
 }
 
 export interface LevelPedagogy {
@@ -70,6 +81,7 @@ export interface GridWorldDefinition {
   start: StartPose;
   goal: GridCoord;
   collectibles: CollectibleDefinition[];
+  dropZones?: DropZoneDefinition[];
 }
 
 export interface Free360ObstacleDefinition {

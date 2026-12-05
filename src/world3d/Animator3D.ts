@@ -31,6 +31,7 @@ interface ActiveTween {
 
 export interface AnimatorHooks {
   onCollectItem?: (itemId: string) => void;
+  onDropItem?: (zoneId: string) => void;
 }
 
 /**
@@ -147,11 +148,31 @@ export class Animator3D {
           if (!effectTriggered && rawT >= 0.45) {
             effectTriggered = true;
             hooks.onCollectItem?.(outcome.collectedItemId);
+            if (outcome.carriedItem !== undefined) {
+              rig.setCarriedItem(outcome.carriedItem);
+            }
             particles.spawnCollectBurst(new THREE.Vector3(from.x, from.y, from.z));
           }
         } else {
-          // Dar de ombros simpático quando não há item na casa
-          rig.headGroup.rotation.z = Math.sin(rawT * Math.PI * 3) * 0.22;
+          // Balançar a cabeça simpático quando não há item ou mochila cheia
+          rig.headGroup.rotation.y = Math.sin(rawT * Math.PI * 3) * 0.28;
+        }
+        return;
+      }
+
+      if (outcome.action === 'DROP_ITEM') {
+        if (outcome.status === 'DROPPED' && outcome.dropZoneId) {
+          rig.bodyGroup.position.y = Math.sin(rawT * Math.PI) * 0.14;
+          rig.headGroup.rotation.x = Math.sin(rawT * Math.PI) * 0.3;
+          if (!effectTriggered && rawT >= 0.45) {
+            effectTriggered = true;
+            rig.setCarriedItem(null);
+            hooks.onDropItem?.(outcome.dropZoneId);
+            particles.spawnCollectBurst(new THREE.Vector3(from.x, from.y, from.z));
+          }
+        } else {
+          // Balançar a cabeça quando cesto errado ou mochila vazia
+          rig.headGroup.rotation.y = Math.sin(rawT * Math.PI * 3) * 0.3;
         }
         return;
       }
@@ -202,7 +223,7 @@ export class Animator3D {
     if (outcome.status === 'BUMP_OBSTACLE') return 0.48;
     if (outcome.status === 'FALL_WATER' || outcome.status === 'FALL_VOID') return 0.65;
     if (outcome.action === 'JUMP') return 0.48;
-    if (outcome.action === 'PICK_ITEM') return 0.4;
+    if (outcome.action === 'PICK_ITEM' || outcome.action === 'DROP_ITEM') return 0.4;
     if (outcome.action === 'TURN_LEFT' || outcome.action === 'TURN_RIGHT') return 0.32;
     return 0.38;
   }

@@ -1,0 +1,50 @@
+{
+  "id": "level-b5",
+  "order": 10,
+  "blockGroup": "B",
+  "missionCode": "B.5",
+  "title": "Expressinho dos Novelos",
+  "subtitle": "Entregue os 3 novelos coloridos em sequência usando um laço de repetição!",
+  "hint": "Em cada estação o gatinho anda 1 passo, pega o novelo, anda 1 passo e solta no cesto. Repita isso 3 vezes e dê mais 1 passo até a caminha!",
+  "progressiveHints": [
+    "Coloque 'andar, pegar, andar, soltar' dentro de 'repita 3 vezes'.",
+    "No final, fora do laço, encaixe 1 'andar para frente' para chegar na caminha!"
+  ],
+  "movementMode": "grid",
+  "theme": "beach",
+  "pedagogy": {
+    "concept": "loop_pegar_soltar",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "pegar", "soltar", "repita"],
+    "idealBlockCount": 6,
+    "requireAllCollectibles": true
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "B": { "type": "ground", "height": 0, "visual": "wood" }
+    },
+    "map": [
+      "WWWWWWWWWW",
+      "WBBBBBBBBW",
+      "WWWWWWWWWW"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 8, "z": 1 },
+    "collectibles": [
+      { "id": "yarn-blue", "x": 2, "z": 1, "visual": "yarn", "color": "blue" },
+      { "id": "yarn-yellow", "x": 4, "z": 1, "visual": "yarn", "color": "yellow" },
+      { "id": "yarn-green", "x": 6, "z": 1, "visual": "yarn", "color": "green" }
+    ],
+    "dropZones": [
+      { "id": "zone-blue", "x": 3, "z": 1, "acceptedColor": "blue", "visual": "basket" },
+      { "id": "zone-yellow", "x": 5, "z": 1, "acceptedColor": "yellow", "visual": "basket" },
+      { "id": "zone-green", "x": 7, "z": 1, "acceptedColor": "green", "visual": "basket" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8.2, 8.2],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

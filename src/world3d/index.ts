@@ -10,10 +10,16 @@ export { CharacterRig } from './CharacterRig';
 export { ParticleEffects } from './ParticleEffects';
 export {
   buildGridLevel3D,
+  type BuiltDropZone,
   type BuiltGridLevel,
   type GrassTuftEffect,
   type PuddleRippleEffect,
 } from './LevelBuilder3D';
+export {
+  ITEM_COLOR_PALETTES,
+  createCollectibleVisualGroup,
+  type ItemColorPalette,
+} from './itemMeshes';
 export {
   computeGridMapCenter,
   getStartPoseFromGrid,

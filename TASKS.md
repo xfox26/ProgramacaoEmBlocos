@@ -1,7 +1,7 @@
 # Checklist de Tarefas — Gatinho Aventureiro 3D
 
 > **Status do MVP (Etapas 0 a 4):** **Concluído e verificado!**
-> **Próxima tarefa imediata (Etapa 6.1):** Implementar `soltar` (`drop_item()`), `dropZones` coloridas e capacidade de 1 item na mochila em `GridMovementStrategy`.
+> **Próxima tarefa imediata (Etapa 7.1):** Implementar `tall_grass`, `guardDogs` determinísticos por turno, `movableBoxes` (`empurrar`/`puxar`), `pressurePlates`/`gates`, `esconder`, `esperar` e `miar`.
 > **Catálogo completo de missões:** [docs/MISSIONS.md](docs/MISSIONS.md).
 
 ---
@@ -50,9 +50,9 @@
 - [x] **5.2** Criar missões `A.3` (curvas complexas) e `A.5` (pulos complexos) e validar todo o Bloco A (5 missões) no Vitest.
 
 ## Etapa 6 — Bloco B Completo (Loops, Mochila 1 Item e Depósito por Cor)
-- [ ] **6.1** Implementar `soltar` (`drop_item()`), `dropZones` coloridas e capacidade de 1 item na mochila em `GridMovementStrategy`.
-- [ ] **6.2** Renderizar item na mochila 3D do gatinho + cestos coloridos em `LevelBuilder3D` / `CharacterRig`.
-- [ ] **6.3** Criar missões `B.3` a `B.7` (mantendo `B.1` Ponte Comprida e `B.2` Volta na Praça) + testes de solubilidade 3★.
+- [x] **6.1** Implementar `soltar` (`drop_item()`), `dropZones` coloridas e capacidade de 1 item na mochila em `GridMovementStrategy`.
+- [x] **6.2** Renderizar item na mochila 3D do gatinho + cestos coloridos em `LevelBuilder3D` / `CharacterRig`.
+- [x] **6.3** Criar missões `B.3` a `B.7` (mantendo `B.1` Ponte Comprida e `B.2` Volta na Praça) + testes de solubilidade 3★.
 
 ## Etapa 7 — Bloco C (Tempo, Furtividade, Distração e Objetos Móveis)
 - [ ] **7.1** Implementar `tall_grass`, `guardDogs` determinísticos por turno, `movableBoxes` (`empurrar`/`puxar`), `pressurePlates`/`gates`, `esconder`, `esperar` e `miar`.

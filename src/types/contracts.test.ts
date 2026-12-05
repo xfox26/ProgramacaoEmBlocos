@@ -24,6 +24,7 @@ describe('Contratos base e carregamento de dependências (Etapa 0)', () => {
       TURN_RIGHT: 'turn_right',
       JUMP: 'jump',
       PICK_ITEM: 'pick_item',
+      DROP_ITEM: 'drop_item',
     });
   });
 
