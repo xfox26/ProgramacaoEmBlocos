@@ -1,0 +1,69 @@
+{
+  "id": "level-e4",
+  "blockGroup": "E",
+  "missionCode": "E.4",
+  "order": 28,
+  "title": "Patrulha Esperta",
+  "subtitle": "Cruze a grama alta checando se o cão está olhando antes de avançar!",
+  "hint": "Use 'repita até chegar na caminha' com 'se cão olhando? faça esconder senão andar'!",
+  "movementMode": "grid",
+  "theme": "night",
+  "pedagogy": {
+    "concept": "sensor de perigo dog_watching() + furtividade",
+    "allowedBlocks": [
+      "andar",
+      "virar_esquerda",
+      "virar_direita",
+      "esconder",
+      "enquanto_nao_meta",
+      "se_senao",
+      "sensor_cao_olhando"
+    ],
+    "idealBlockCount": 5,
+    "requireAllCollectibles": false
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "M": { "type": "tall_grass", "height": 0, "visual": "tall_grass" }
+    },
+    "map": [
+      "TTTTTTTT",
+      "TGMMMMGT",
+      "TTTGTGTT",
+      "TTTTTTTT"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 6, "z": 1 },
+    "collectibles": [],
+    "guardDogs": [
+      {
+        "id": "dog-e4-1",
+        "visionRange": 1,
+        "path": [
+          { "x": 3, "z": 2, "yawDeg": 180 },
+          { "x": 3, "z": 2, "yawDeg": 0 },
+          { "x": 3, "z": 2, "yawDeg": 0 },
+          { "x": 3, "z": 2, "yawDeg": 180 }
+        ]
+      },
+      {
+        "id": "dog-e4-2",
+        "visionRange": 1,
+        "path": [
+          { "x": 5, "z": 2, "yawDeg": 180 },
+          { "x": 5, "z": 2, "yawDeg": 0 },
+          { "x": 5, "z": 2, "yawDeg": 180 },
+          { "x": 5, "z": 2, "yawDeg": 180 }
+        ]
+      }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8.2, 8.2],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

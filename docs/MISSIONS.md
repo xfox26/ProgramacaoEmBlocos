@@ -74,10 +74,10 @@ Este documento define a trilha completa de missões do jogo, organizada em **3 g
 
 | Código | Título | Status | Conceito Pedagógico | Resumo da Missão |
 | :--- | :--- | :---: | :--- | :--- |
-| **E.1** | Caminho Seguro | 🔜 Nova | Desvio condicional (`if / else`) | Corredor com desvio onde o código decide virar automaticamente quando `not path_clear()`. |
-| **E.2** | Até a Caminha | 🔜 Nova | Laço condicional (`while not at_goal()`) | Seguir um corredor em "L" ou escada de tamanho qualquer usando laço condicional + `se`. |
-| **E.3** | Colheita Inteligente | 🔜 Nova | Decisão por sensor de item | Passar por várias casas onde alguns peixinhos aparecem alternados, usando `if has_item_here(): pick_item()`. |
-| **E.4** | Patrulha Esperta | 🔜 Nova | Sensor de perigo (`dog_watching()`) | Cruzar grama alta checando automaticamente `if dog_watching(): hide()` antes de avançar. |
+| **E.1** | Caminho Seguro | ✅ (`level-e1`) | Desvio condicional (`if / else`) | Corredor com desvio onde o código decide virar automaticamente quando `not path_clear()`. |
+| **E.2** | Até a Caminha | ✅ (`level-e2`) | Laço condicional (`while not at_goal()`) | Seguir um corredor em "L" ou escada de tamanho qualquer usando laço condicional + `se`. |
+| **E.3** | Colheita Inteligente | ✅ (`level-e3`) | Decisão por sensor de item | Passar por várias casas onde alguns peixinhos aparecem alternados, usando `if has_item_here(): pick_item()`. |
+| **E.4** | Patrulha Esperta | ✅ (`level-e4`) | Sensor de perigo (`dog_watching()`) | Cruzar grama alta checando automaticamente `if dog_watching(): hide()` antes de avançar. |
 
 ---
 

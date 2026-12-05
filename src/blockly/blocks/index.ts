@@ -4,4 +4,5 @@ export { actionBlockDefinitions } from './actionBlocks';
 export { stealthBlockDefinitions } from './stealthBlocks';
 export { controlBlockDefinitions } from './controlBlocks';
 export { ROUTINE_NAME_OPTIONS, routineBlockDefinitions } from './routineBlocks';
+export { logicBlockDefinitions } from './logicBlocks';
 export { ALL_BLOCK_DEFINITIONS, registerMvpBlocks } from './registerBlocks';

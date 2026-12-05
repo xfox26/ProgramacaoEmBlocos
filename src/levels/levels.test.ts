@@ -82,11 +82,12 @@ function chainBlocks(blocks: Blockly.Block[]): void {
   }
 }
 
-describe('Validação e Solubilidade das Missões (Blocos A, B, C e D)', () => {
+describe('Validação e Solubilidade das Missões (Blocos A, B, C, D e E)', () => {
   it('carrega as missões em ordem e valida integridade dos mapas JSON', () => {
-    expect(MVP_LEVELS).toHaveLength(24);
+    expect(MVP_LEVELS).toHaveLength(28);
     expect(MVP_LEVELS.map((l) => l.order)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
+      26, 27, 28,
     ]);
     expect(MVP_LEVELS.map((l) => l.missionCode)).toEqual([
       'A.1',
@@ -113,6 +114,10 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C e D)', () => {
       'D.3',
       'D.4',
       'D.5',
+      'E.1',
+      'E.2',
+      'E.3',
+      'E.4',
     ]);
     for (const level of MVP_LEVELS) {
       if (level.movementMode === 'grid') {
@@ -763,6 +768,108 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C e D)', () => {
         ws.newBlock('andar'),
         cpFinal,
       ]);
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.stars).toBe(3);
+    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+  });
+
+  it('E.1 (Caminho Seguro): repita + se/senão (path_clear) atinge 3★', async () => {
+    const level = getLevelById('level-e1') as GridLevelDefinition;
+    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      const loop = ws.newBlock('repita');
+      loop.setFieldValue(9, 'TIMES');
+      const ifElse = ws.newBlock('se_senao');
+      const sensor = ws.newBlock('sensor_caminho_livre');
+      const move = ws.newBlock('andar');
+      const turn = ws.newBlock('virar_direita');
+
+      start.nextConnection!.connect(loop.previousConnection!);
+      loop.getInput('DO')!.connection!.connect(ifElse.previousConnection!);
+      ifElse.getInput('COND')!.connection!.connect(sensor.outputConnection!);
+      ifElse.getInput('DO')!.connection!.connect(move.previousConnection!);
+      ifElse.getInput('ELSE')!.connection!.connect(turn.previousConnection!);
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.stars).toBe(3);
+    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+  });
+
+  it('E.2 (Até a Caminha): while not at_goal() + se/senão (path_clear) atinge 3★', async () => {
+    const level = getLevelById('level-e2') as GridLevelDefinition;
+    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      const whileBlock = ws.newBlock('enquanto_nao_meta');
+      const ifElse = ws.newBlock('se_senao');
+      const sensor = ws.newBlock('sensor_caminho_livre');
+      const move = ws.newBlock('andar');
+      const turn = ws.newBlock('virar_direita');
+
+      start.nextConnection!.connect(whileBlock.previousConnection!);
+      whileBlock.getInput('DO')!.connection!.connect(ifElse.previousConnection!);
+      ifElse.getInput('COND')!.connection!.connect(sensor.outputConnection!);
+      ifElse.getInput('DO')!.connection!.connect(move.previousConnection!);
+      ifElse.getInput('ELSE')!.connection!.connect(turn.previousConnection!);
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.stars).toBe(3);
+    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+  });
+
+  it('E.3 (Colheita Inteligente): while not at_goal() + se tem item aqui? pega todos os 4 peixinhos com 3★', async () => {
+    const level = getLevelById('level-e3') as GridLevelDefinition;
+    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      const whileBlock = ws.newBlock('enquanto_nao_meta');
+      const ifBlock = ws.newBlock('se_faca');
+      const sensor = ws.newBlock('sensor_tem_item');
+      const pick = ws.newBlock('pegar');
+      const move = ws.newBlock('andar');
+
+      start.nextConnection!.connect(whileBlock.previousConnection!);
+      whileBlock.getInput('DO')!.connection!.connect(ifBlock.previousConnection!);
+      ifBlock.getInput('COND')!.connection!.connect(sensor.outputConnection!);
+      ifBlock.getInput('DO')!.connection!.connect(pick.previousConnection!);
+      ifBlock.nextConnection!.connect(move.previousConnection!);
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.stars).toBe(3);
+    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+    expect(result.collectedIds).toEqual([
+      'fish-e3-1',
+      'fish-e3-2',
+      'fish-e3-3',
+      'fish-e3-4',
+    ]);
+  });
+
+  it('E.4 (Patrulha Esperta): while not at_goal() + se cão olhando? esconder senão andar atinge 3★', async () => {
+    const level = getLevelById('level-e4') as GridLevelDefinition;
+
+    // Tentativa ingênua andando sem checar o sensor é flagrada pelo primeiro cão
+    const caught = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      const whileBlock = ws.newBlock('enquanto_nao_meta');
+      const move = ws.newBlock('andar');
+      start.nextConnection!.connect(whileBlock.previousConnection!);
+      whileBlock.getInput('DO')!.connection!.connect(move.previousConnection!);
+    });
+    expect(caught.passed).toBe(false);
+    expect(caught.failureReason).toContain('cão');
+
+    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      const whileBlock = ws.newBlock('enquanto_nao_meta');
+      const ifElse = ws.newBlock('se_senao');
+      const sensor = ws.newBlock('sensor_cao_olhando');
+      const hide = ws.newBlock('esconder');
+      const move = ws.newBlock('andar');
+
+      start.nextConnection!.connect(whileBlock.previousConnection!);
+      whileBlock.getInput('DO')!.connection!.connect(ifElse.previousConnection!);
+      ifElse.getInput('COND')!.connection!.connect(sensor.outputConnection!);
+      ifElse.getInput('DO')!.connection!.connect(hide.previousConnection!);
+      ifElse.getInput('ELSE')!.connection!.connect(move.previousConnection!);
     });
 
     expect(result.passed).toBe(true);

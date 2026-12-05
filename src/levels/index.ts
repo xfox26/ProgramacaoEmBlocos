@@ -23,6 +23,10 @@ import levelD2 from './level-d2.json';
 import levelD3 from './level-d3.json';
 import levelD4 from './level-d4.json';
 import levelD5 from './level-d5.json';
+import levelE1 from './level-e1.json';
+import levelE2 from './level-e2.json';
+import levelE3 from './level-e3.json';
+import levelE4 from './level-e4.json';
 
 /**
  * Valida invariantes estruturais de uma fase em grade (para evitar mapas quebrados).
@@ -146,6 +150,10 @@ const rawLevels: GridLevelDefinition[] = [
   levelD3 as unknown as GridLevelDefinition,
   levelD4 as unknown as GridLevelDefinition,
   levelD5 as unknown as GridLevelDefinition,
+  levelE1 as unknown as GridLevelDefinition,
+  levelE2 as unknown as GridLevelDefinition,
+  levelE3 as unknown as GridLevelDefinition,
+  levelE4 as unknown as GridLevelDefinition,
 ];
 
 rawLevels.forEach(validateGridLevel);

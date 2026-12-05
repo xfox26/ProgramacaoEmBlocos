@@ -1,0 +1,50 @@
+{
+  "id": "level-e3",
+  "blockGroup": "E",
+  "missionCode": "E.3",
+  "order": 27,
+  "title": "Colheita Inteligente",
+  "subtitle": "Pegue todos os peixinhos pelo caminho usando o sensor de item!",
+  "hint": "Dentro de 'repita até chegar na caminha', verifique 'se tem item aqui? faça pegar' e depois andar!",
+  "movementMode": "grid",
+  "theme": "meadow",
+  "pedagogy": {
+    "concept": "decisão com sensor has_item_here()",
+    "allowedBlocks": [
+      "andar",
+      "virar_esquerda",
+      "virar_direita",
+      "pegar",
+      "enquanto_nao_meta",
+      "se_faca",
+      "sensor_tem_item"
+    ],
+    "idealBlockCount": 5,
+    "requireAllCollectibles": true
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" }
+    },
+    "map": [
+      "TTTTTTTTTT",
+      "TGGGGGGGGT",
+      "TTTTTTTTTT"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 8, "z": 1 },
+    "collectibles": [
+      { "id": "fish-e3-1", "x": 2, "z": 1, "visual": "fish" },
+      { "id": "fish-e3-2", "x": 3, "z": 1, "visual": "fish" },
+      { "id": "fish-e3-3", "x": 5, "z": 1, "visual": "fish" },
+      { "id": "fish-e3-4", "x": 7, "z": 1, "visual": "fish" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 9.6, 9.2],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

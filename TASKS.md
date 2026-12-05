@@ -1,7 +1,7 @@
 # Checklist de Tarefas — Gatinho Aventureiro 3D
 
 > **Status do MVP (Etapas 0 a 4):** **Concluído e verificado!**
-> **Próxima tarefa imediata (Etapa 9.1):** Implementar sensores (`path_clear()`, `has_item_here()`, `dog_watching()`) e blocos `se/senão` + `enquanto` (`while not at_goal()`).
+> **Próxima tarefa imediata (Etapa 10.1):** Implementar variáveis numéricas simplificadas, funções com argumentos (`def fn(arg):`) e `return` no Blockly + geradores.
 > **Catálogo completo de missões:** [docs/MISSIONS.md](docs/MISSIONS.md).
 
 ---
@@ -64,8 +64,8 @@
 - [x] **8.2** Criar missões `D.1` a `D.5` + testes de solubilidade 3★.
 
 ## Etapa 9 — Bloco E (Sensores e Condicionais)
-- [ ] **9.1** Implementar sensores (`path_clear()`, `has_item_here()`, `dog_watching()`) e blocos `se/senão` + `enquanto` (`while not at_goal()`).
-- [ ] **9.2** Criar missões `E.1` a `E.4` + testes de solubilidade 3★.
+- [x] **9.1** Implementar sensores (`path_clear()`, `has_item_here()`, `dog_watching()`) e blocos `se/senão` + `enquanto` (`while not at_goal()`).
+- [x] **9.2** Criar missões `E.1` a `E.4` + testes de solubilidade 3★.
 
 ## Etapa 10 — Bloco F (Variáveis e Funções com Argumentos e Retorno)
 - [ ] **10.1** Implementar variáveis numéricas simplificadas, funções com argumentos (`def fn(arg):`) e `return` no Blockly + geradores.

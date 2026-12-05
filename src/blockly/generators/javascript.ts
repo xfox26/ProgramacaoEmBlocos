@@ -1,5 +1,5 @@
 import type * as Blockly from 'blockly';
-import { javascriptGenerator } from 'blockly/javascript';
+import { Order as JavascriptOrder, javascriptGenerator } from 'blockly/javascript';
 import { START_BLOCK_TYPE } from '../blocks';
 import { sanitizeRepeatCount, sanitizeRoutineName } from './pythonMapper';
 
@@ -76,6 +76,47 @@ export function registerJavascriptGenerators(): void {
     return (
       `await api.callRoutine(${JSON.stringify(block.id)});\n` +
       `if (typeof __fn_${name} === 'function') await __fn_${name}();\n`
+    );
+  };
+
+  javascriptGenerator.forBlock['sensor_caminho_livre'] = (block: Blockly.Block) => [
+    `await api.sensor('PATH_CLEAR', ${JSON.stringify(block.id)})`,
+    JavascriptOrder.AWAIT,
+  ];
+
+  javascriptGenerator.forBlock['sensor_tem_item'] = (block: Blockly.Block) => [
+    `await api.sensor('HAS_ITEM_HERE', ${JSON.stringify(block.id)})`,
+    JavascriptOrder.AWAIT,
+  ];
+
+  javascriptGenerator.forBlock['sensor_cao_olhando'] = (block: Blockly.Block) => [
+    `await api.sensor('DOG_WATCHING', ${JSON.stringify(block.id)})`,
+    JavascriptOrder.AWAIT,
+  ];
+
+  javascriptGenerator.forBlock['se_faca'] = (block: Blockly.Block, generator) => {
+    const cond = generator.valueToCode(block, 'COND', JavascriptOrder.NONE) || 'false';
+    const branch = generator.statementToCode(block, 'DO');
+    return `if (${cond}) {\n${branch}}\n`;
+  };
+
+  javascriptGenerator.forBlock['se_senao'] = (block: Blockly.Block, generator) => {
+    const cond = generator.valueToCode(block, 'COND', JavascriptOrder.NONE) || 'false';
+    const doBranch = generator.statementToCode(block, 'DO');
+    const elseBranch = generator.statementToCode(block, 'ELSE');
+    return `if (${cond}) {\n${doBranch}} else {\n${elseBranch}}\n`;
+  };
+
+  javascriptGenerator.forBlock['enquanto_nao_meta'] = (block: Blockly.Block, generator) => {
+    const loopVar = buildSafeLoopVar(block.id);
+    const branch = generator.statementToCode(block, 'DO');
+    return (
+      `let ${loopVar} = 0;\n` +
+      `while (!(await api.sensor('AT_GOAL', ${JSON.stringify(block.id)}))) {\n` +
+      `  ${loopVar} += 1;\n` +
+      `  await api.loopTick(${JSON.stringify(block.id)}, ${loopVar});\n` +
+      `${branch}` +
+      `}\n`
     );
   };
 

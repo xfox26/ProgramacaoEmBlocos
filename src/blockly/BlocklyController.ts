@@ -23,6 +23,12 @@ const DEFAULT_ALLOWED_BLOCKS: BlockTypeId[] = [
   'repita',
   'definir_rotina',
   'chamar_rotina',
+  'se_faca',
+  'se_senao',
+  'enquanto_nao_meta',
+  'sensor_caminho_livre',
+  'sensor_tem_item',
+  'sensor_cao_olhando',
 ];
 
 let localeConfigured = false;

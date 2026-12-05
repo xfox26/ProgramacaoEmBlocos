@@ -16,7 +16,25 @@ export type BlockTypeId =
   | 'puxar'
   | 'repita'
   | 'definir_rotina'
-  | 'chamar_rotina';
+  | 'chamar_rotina'
+  | 'se_faca'
+  | 'se_senao'
+  | 'enquanto_nao_meta'
+  | 'sensor_caminho_livre'
+  | 'sensor_tem_item'
+  | 'sensor_cao_olhando';
+
+/**
+ * Sensores booleanos de estado do mundo para condicionais e laços (Etapa 9.1 / Bloco E).
+ */
+export type SensorType = 'PATH_CLEAR' | 'HAS_ITEM_HERE' | 'DOG_WATCHING' | 'AT_GOAL';
+
+export const PYTHON_SENSOR_NAMES: Record<SensorType, string> = {
+  PATH_CLEAR: 'path_clear',
+  HAS_ITEM_HERE: 'has_item_here',
+  DOG_WATCHING: 'dog_watching',
+  AT_GOAL: 'at_goal',
+};
 
 /**
  * Ações semânticas enviadas do código gerado para o motor de execução e simulação.

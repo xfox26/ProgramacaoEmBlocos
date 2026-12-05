@@ -76,7 +76,9 @@ export function Toolbar({
           <span className={styles.loopBadge} aria-live="polite">
             <span aria-hidden="true">🔁</span>
             <span>
-              Volta {loopInfo.current} de {loopInfo.total}
+              {loopInfo.total !== undefined
+                ? `Volta ${loopInfo.current} de ${loopInfo.total}`
+                : `Passo ${loopInfo.current}`}
             </span>
           </span>
         ) : null}

@@ -2,6 +2,7 @@ import type {
   ActionCommand,
   DynamicWorldSnapshot,
   Pose3D,
+  SensorType,
   SimulationOutcome,
 } from '../types';
 
@@ -21,5 +22,6 @@ export interface MovementStrategy {
   getCollectedIds(): string[];
   reset(): void;
   applyAction(command: ActionCommand): SimulationOutcome;
+  checkSensor?(sensor: SensorType): boolean;
   isGoalReached(requireAllCollectibles: boolean): GoalCheckResult;
 }

@@ -103,7 +103,7 @@ export interface PythonProjection {
 export interface LoopIterationInfo {
   blockId: string;
   current: number;
-  total: number;
+  total?: number;
 }
 
 export interface HighlightEvent {

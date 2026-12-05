@@ -8,6 +8,7 @@ import type {
   GuardDogState,
   MovableBoxState,
   Pose3D,
+  SensorType,
   SimulationOutcome,
   TileDefinition,
 } from '../types';
@@ -254,6 +255,68 @@ export class GridMovementStrategy implements MovementStrategy {
       ...outcome,
       worldSnapshot,
     };
+  }
+
+  public checkSensor(sensor: SensorType): boolean {
+    switch (sensor) {
+      case 'AT_GOAL':
+        return (
+          this.gx === this.level.world.goal.x && this.gz === this.level.world.goal.z
+        );
+
+      case 'HAS_ITEM_HERE':
+        return this.level.world.collectibles.some(
+          (c) => c.x === this.gx && c.z === this.gz && !this.collectedIds.has(c.id),
+        );
+
+      case 'PATH_CLEAR': {
+        const { dx, dz } = yawDegToGridDelta(this.yawDeg);
+        const nx = this.gx + dx;
+        const nz = this.gz + dz;
+        const nextTile = this.getTileAt(nx, nz);
+        const nextGate = this.getGateAt(nx, nz);
+
+        if (!this.isTileWalkable(nextTile, nextGate)) {
+          return false;
+        }
+        if (this.getBoxAt(nx, nz) || this.getDogAt(nx, nz)) {
+          return false;
+        }
+        const nextHeight = this.getEffectiveHeight(nextTile, nextGate);
+        return nextHeight <= this.height && nextHeight >= this.height - 1;
+      }
+
+      case 'DOG_WATCHING': {
+        const { dx, dz } = yawDegToGridDelta(this.yawDeg);
+        const fx = this.gx + dx;
+        const fz = this.gz + dz;
+        for (const dog of this.dogs) {
+          if (
+            (dog.x === this.gx && dog.z === this.gz) ||
+            (dog.x === fx && dog.z === fz)
+          ) {
+            return true;
+          }
+          const range = dog.def.visionRange ?? 3;
+          const cells = this.computeVisionCells(
+            dog.x,
+            dog.z,
+            dog.yawDeg,
+            range,
+            this.boxes,
+            this.gateStates,
+          );
+          if (
+            cells.some(
+              (c) => (c.x === this.gx && c.z === this.gz) || (c.x === fx && c.z === fz),
+            )
+          ) {
+            return true;
+          }
+        }
+        return false;
+      }
+    }
   }
 
   public isGoalReached(requireAllCollectibles: boolean): GoalCheckResult {

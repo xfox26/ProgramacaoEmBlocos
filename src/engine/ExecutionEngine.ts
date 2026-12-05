@@ -9,6 +9,7 @@ import {
   type LevelResult,
   type LoopIterationInfo,
   type PythonProjection,
+  type SensorType,
   type SimulationOutcome,
 } from '../types';
 import type { WorldSimulation } from '../simulation';
@@ -24,8 +25,9 @@ const DEFAULT_MAX_STEPS = 500;
 
 interface RuntimeApi {
   exec(action: ActionType, blockId: string): Promise<void>;
-  loopTick(blockId: string, current: number, total: number): Promise<void>;
+  loopTick(blockId: string, current: number, total?: number): Promise<void>;
   callRoutine(blockId: string): Promise<void>;
+  sensor(type: SensorType, blockId: string): Promise<boolean>;
 }
 
 type CompiledAsyncRunner = (api: RuntimeApi) => Promise<void>;
@@ -144,7 +146,7 @@ export class ExecutionEngine {
     };
 
     const api: RuntimeApi = {
-      loopTick: async (blockId: string, current: number, total: number) => {
+      loopTick: async (blockId: string, current: number, total?: number) => {
         assertActive();
         currentLoopInfo = { blockId, current, total };
         this.callbacks.onHighlight?.({
@@ -165,6 +167,15 @@ export class ExecutionEngine {
           pythonLines: blockToLines.get(blockId) ?? [],
           loopInfo: currentLoopInfo,
         });
+      },
+
+      sensor: async (type: SensorType, _blockId: string) => {
+        assertActive();
+        stepCount += 1;
+        if (stepCount > this.maxSteps) {
+          throw new InfiniteLoopError();
+        }
+        return this.simulation.checkSensor(type);
       },
 
       exec: async (action: ActionType, blockId: string) => {

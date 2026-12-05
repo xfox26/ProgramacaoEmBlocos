@@ -4,6 +4,7 @@ import {
   START_BLOCK_TYPE,
   actionBlockDefinitions,
   controlBlockDefinitions,
+  logicBlockDefinitions,
   motionBlockDefinitions,
   routineBlockDefinitions,
   startBlockDefinition,
@@ -36,6 +37,12 @@ describe('Definições dos blocos Blockly em PT-BR (Etapa 1.2)', () => {
       'repita',
       'definir_rotina',
       'chamar_rotina',
+      'se_faca',
+      'se_senao',
+      'enquanto_nao_meta',
+      'sensor_caminho_livre',
+      'sensor_tem_item',
+      'sensor_cao_olhando',
     ]);
 
     const leftTurn = motionBlockDefinitions.find((b) => b.type === 'virar_esquerda');
@@ -68,6 +75,13 @@ describe('Definições dos blocos Blockly em PT-BR (Etapa 1.2)', () => {
     expect('nextStatement' in (defRoutine ?? {})).toBe(false);
     expect(callRoutine?.message0).toContain('chamar');
     expect(callRoutine?.previousStatement).toBeNull();
+
+    const ifElse = logicBlockDefinitions.find((b) => b.type === 'se_senao');
+    const whileGoal = logicBlockDefinitions.find((b) => b.type === 'enquanto_nao_meta');
+    const sensorPath = logicBlockDefinitions.find((b) => b.type === 'sensor_caminho_livre');
+    expect(ifElse?.message2).toContain('senão');
+    expect(whileGoal?.message0).toContain('caminha');
+    expect(sensorPath?.output).toBe('Boolean');
   });
 
   it('configura o bloco repita com limite numérico seguro para crianças (1..20)', () => {

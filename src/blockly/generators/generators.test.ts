@@ -226,4 +226,51 @@ describe('Geradores Python e JS a partir de workspace headless', () => {
       workspace.dispose();
     }
   });
+
+  it('gera while not at_goal(), if/else e sensores no Python e no JS (Etapa 9.1)', () => {
+    registerMvpBlocks();
+    const workspace = new Blockly.Workspace();
+
+    try {
+      const start = workspace.newBlock(START_BLOCK_TYPE);
+      const whileBlock = workspace.newBlock('enquanto_nao_meta');
+      const ifItem = workspace.newBlock('se_faca');
+      const sensorItem = workspace.newBlock('sensor_tem_item');
+      const pick = workspace.newBlock('pegar');
+      const ifElse = workspace.newBlock('se_senao');
+      const sensorDog = workspace.newBlock('sensor_cao_olhando');
+      const hide = workspace.newBlock('esconder');
+      const move = workspace.newBlock('andar');
+
+      start.nextConnection!.connect(whileBlock.previousConnection!);
+      whileBlock.getInput('DO')!.connection!.connect(ifItem.previousConnection!);
+      ifItem.getInput('COND')!.connection!.connect(sensorItem.outputConnection!);
+      ifItem.getInput('DO')!.connection!.connect(pick.previousConnection!);
+      ifItem.nextConnection!.connect(ifElse.previousConnection!);
+      ifElse.getInput('COND')!.connection!.connect(sensorDog.outputConnection!);
+      ifElse.getInput('DO')!.connection!.connect(hide.previousConnection!);
+      ifElse.getInput('ELSE')!.connection!.connect(move.previousConnection!);
+
+      const projection = generatePythonFromWorkspace(workspace);
+      expect(projection.lines.map((l) => l.code)).toEqual([
+        'while not at_goal():',
+        '    if has_item_here():',
+        '        pick_item()',
+        '    if dog_watching():',
+        '        hide()',
+        '    else:',
+        '        move_forward()',
+      ]);
+      expect(projection.blockToLines.get(whileBlock.id)).toEqual([1]);
+      expect(projection.blockToLines.get(ifItem.id)).toEqual([2]);
+      expect(projection.blockToLines.get(ifElse.id)).toEqual([4, 6]);
+
+      const js = generateExecutableJsFromWorkspace(workspace);
+      expect(js).toContain(`while (!(await api.sensor('AT_GOAL', ${JSON.stringify(whileBlock.id)})))`);
+      expect(js).toContain(`if (await api.sensor('HAS_ITEM_HERE', ${JSON.stringify(sensorItem.id)}))`);
+      expect(js).toContain(`if (await api.sensor('DOG_WATCHING', ${JSON.stringify(sensorDog.id)}))`);
+    } finally {
+      workspace.dispose();
+    }
+  });
 });

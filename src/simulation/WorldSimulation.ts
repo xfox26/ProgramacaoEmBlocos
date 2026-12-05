@@ -3,6 +3,7 @@ import type {
   DynamicWorldSnapshot,
   LevelDefinition,
   Pose3D,
+  SensorType,
   SimulationOutcome,
   StarRating,
 } from '../types';
@@ -60,6 +61,10 @@ export class WorldSimulation {
 
   public applyAction(command: ActionCommand): SimulationOutcome {
     return this.strategy.applyAction(command);
+  }
+
+  public checkSensor(sensor: SensorType): boolean {
+    return this.strategy.checkSensor?.(sensor) ?? false;
   }
 
   public isGoalReached(): GoalCheckResult {

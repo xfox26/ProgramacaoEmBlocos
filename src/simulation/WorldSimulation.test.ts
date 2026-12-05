@@ -339,4 +339,45 @@ describe('WorldSimulation & GridMovementStrategy (Etapa 3.1)', () => {
     expect(pulled.worldSnapshot?.boxes[0]).toEqual({ id: 'box-1', x: 2, z: 2 });
     expect(pulled.worldSnapshot?.gates[0].open).toBe(false);
   });
+
+  it('avalia sensores PATH_CLEAR, HAS_ITEM_HERE, DOG_WATCHING e AT_GOAL corretamente', () => {
+    const level = createTestLevel();
+    level.world.map = ['TTTTTT', 'TGGGGGT', 'TTTGTT', 'TTTTTT'];
+    level.world.start = { x: 1, z: 1, yawDeg: 90 };
+    level.world.goal = { x: 4, z: 1 };
+    level.world.collectibles = [{ id: 'fish-s1', x: 2, z: 1, visual: 'fish' }];
+    level.world.guardDogs = [
+      {
+        id: 'dog-s1',
+        visionRange: 1,
+        path: [
+          { x: 3, z: 2, yawDeg: 180 },
+          { x: 3, z: 2, yawDeg: 0 },
+        ],
+      },
+    ];
+
+    const sim = new WorldSimulation(level);
+    expect(sim.checkSensor('PATH_CLEAR')).toBe(true);
+    expect(sim.checkSensor('HAS_ITEM_HERE')).toBe(false);
+    expect(sim.checkSensor('DOG_WATCHING')).toBe(false);
+    expect(sim.checkSensor('AT_GOAL')).toBe(false);
+
+    // Anda para (2,1): tem peixinho e cão agora olha Norte (3,1) à frente!
+    sim.applyAction({ type: 'MOVE_FORWARD', blockId: 'm1' });
+    expect(sim.checkSensor('HAS_ITEM_HERE')).toBe(true);
+    expect(sim.checkSensor('DOG_WATCHING')).toBe(true);
+
+    sim.applyAction({ type: 'PICK_ITEM', blockId: 'p1' });
+    expect(sim.checkSensor('HAS_ITEM_HERE')).toBe(false);
+    expect(sim.checkSensor('DOG_WATCHING')).toBe(false); // cão voltou a 180
+
+    sim.applyAction({ type: 'MOVE_FORWARD', blockId: 'm2' }); // (3,1)
+    sim.applyAction({ type: 'HIDE', blockId: 'h1' }); // passa turno
+    sim.applyAction({ type: 'MOVE_FORWARD', blockId: 'm3' }); // (4,1) = goal
+    expect(sim.checkSensor('AT_GOAL')).toBe(true);
+    expect(sim.checkSensor('PATH_CLEAR')).toBe(true); // (5,1) é G
+    sim.applyAction({ type: 'TURN_LEFT', blockId: 'tl' }); // olha Norte para (4,0)=T
+    expect(sim.checkSensor('PATH_CLEAR')).toBe(false);
+  });
 });

@@ -1,6 +1,10 @@
 import type * as Blockly from 'blockly';
-import { pythonGenerator } from 'blockly/python';
-import { PYTHON_FUNCTION_NAMES, type PythonProjection } from '../../types';
+import { Order as PythonOrder, pythonGenerator } from 'blockly/python';
+import {
+  PYTHON_FUNCTION_NAMES,
+  PYTHON_SENSOR_NAMES,
+  type PythonProjection,
+} from '../../types';
 import { START_BLOCK_TYPE } from '../blocks';
 import {
   formatBlockMarker,
@@ -71,6 +75,46 @@ export function registerPythonGenerators(): void {
   pythonGenerator.forBlock['chamar_rotina'] = (block: Blockly.Block) => {
     const name = sanitizeRoutineName(block.getFieldValue('NAME'));
     return `${name}()${formatBlockMarker(block.id)}\n`;
+  };
+
+  pythonGenerator.forBlock['sensor_caminho_livre'] = () => [
+    `${PYTHON_SENSOR_NAMES.PATH_CLEAR}()`,
+    PythonOrder.FUNCTION_CALL,
+  ];
+
+  pythonGenerator.forBlock['sensor_tem_item'] = () => [
+    `${PYTHON_SENSOR_NAMES.HAS_ITEM_HERE}()`,
+    PythonOrder.FUNCTION_CALL,
+  ];
+
+  pythonGenerator.forBlock['sensor_cao_olhando'] = () => [
+    `${PYTHON_SENSOR_NAMES.DOG_WATCHING}()`,
+    PythonOrder.FUNCTION_CALL,
+  ];
+
+  pythonGenerator.forBlock['se_faca'] = (block: Blockly.Block, generator) => {
+    const cond = generator.valueToCode(block, 'COND', PythonOrder.NONE) || 'False';
+    const branch = generator.statementToCode(block, 'DO');
+    const body = branch.trim().length > 0 ? branch : `${generator.INDENT}pass\n`;
+    return `if ${cond}:${formatBlockMarker(block.id)}\n${body}`;
+  };
+
+  pythonGenerator.forBlock['se_senao'] = (block: Blockly.Block, generator) => {
+    const cond = generator.valueToCode(block, 'COND', PythonOrder.NONE) || 'False';
+    const doBranch = generator.statementToCode(block, 'DO');
+    const elseBranch = generator.statementToCode(block, 'ELSE');
+    const doBody = doBranch.trim().length > 0 ? doBranch : `${generator.INDENT}pass\n`;
+    const elseBody = elseBranch.trim().length > 0 ? elseBranch : `${generator.INDENT}pass\n`;
+    return (
+      `if ${cond}:${formatBlockMarker(block.id)}\n${doBody}` +
+      `else:${formatBlockMarker(block.id)}\n${elseBody}`
+    );
+  };
+
+  pythonGenerator.forBlock['enquanto_nao_meta'] = (block: Blockly.Block, generator) => {
+    const branch = generator.statementToCode(block, 'DO');
+    const body = branch.trim().length > 0 ? branch : `${generator.INDENT}pass\n`;
+    return `while not ${PYTHON_SENSOR_NAMES.AT_GOAL}():${formatBlockMarker(block.id)}\n${body}`;
   };
 
   pythonRegistered = true;

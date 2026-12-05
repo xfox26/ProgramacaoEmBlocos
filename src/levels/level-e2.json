@@ -1,0 +1,48 @@
+{
+  "id": "level-e2",
+  "blockGroup": "E",
+  "missionCode": "E.2",
+  "order": 26,
+  "title": "Até a Caminha",
+  "subtitle": "Repita automaticamente até alcançar a caminha sem contar passos!",
+  "hint": "Use 'repita até chegar na caminha' com 'se caminho livre à frente? faça andar senão virar à direita'.",
+  "movementMode": "grid",
+  "theme": "beach",
+  "pedagogy": {
+    "concept": "laço condicional (while not at_goal())",
+    "allowedBlocks": [
+      "andar",
+      "virar_esquerda",
+      "virar_direita",
+      "enquanto_nao_meta",
+      "se_senao",
+      "sensor_caminho_livre"
+    ],
+    "idealBlockCount": 5,
+    "requireAllCollectibles": false
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" }
+    },
+    "map": [
+      "WWWWWWWW",
+      "WGGGGGGW",
+      "WWWWWWGW",
+      "WWWGWWGW",
+      "WWWGWWGW",
+      "WWWGGGGW",
+      "WWWWWWWW"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 3, "z": 3 },
+    "collectibles": []
+  },
+  "camera": {
+    "offset": [0, 9.2, 9.0],
+    "lookAtOffset": [0, 0, 0]
+  }
+}
