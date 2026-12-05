@@ -51,7 +51,8 @@ npm run build
 
 ## Documentação e Controle do Projeto
 
-- [Roteiro de Desenvolvimento por Etapas](docs/ROADMAP.md) — Plano técnico detalhado das Etapas 0 a 5 com entregas testáveis.
+- [Catálogo Pedagógico de Missões](docs/MISSIONS.md) — Trilha completa organizada em Blocos A–F (Grid), Grupo 2 (360° em 3ª pessoa) e Grupo 3 (Modo Hardcore em Python).
+- [Roteiro de Desenvolvimento por Etapas](docs/ROADMAP.md) — Plano técnico detalhado das Etapas 0 a 12 com categoria dedicada de missões e entregas testáveis.
 - [Checklist Operacional de Tarefas](TASKS.md) — Acompanhamento passo a passo do que está concluído e do próximo marco.
 - [Decisões Arquiteturais e de Design (ADRs)](docs/DECISIONS.md) — Registro das escolhas aprovadas e convenções técnicas obrigatórias.
 - [Especificação do Esquema JSON de Fases](docs/LEVEL_SCHEMA.md) — Contrato completo para criação e validação de novas fases.

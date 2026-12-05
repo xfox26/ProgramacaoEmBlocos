@@ -139,8 +139,22 @@ No modo grade, `world.map` é uma matriz de strings onde cada caractere represen
 
 ---
 
-## 6. Preparação para o Futuro Modo `free360` (Pós-MVP)
+## 6. Preparação e Extensões Planejadas (Blocos A–F e Modo `free360`)
 
+### 6.1 Metadados de Agrupamento (Etapa 5+)
+- `blockGroup`: `'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G'`
+- `missionCode`: código exibido ao aluno (ex.: `'A.1'`, `'C.4'`, `'D.2'`).
+- `cameraMode`: `'isometric' | 'third_person'` (`'isometric'` padrão no Grid; `'third_person'` no 360°).
+- `drawTrail`: `boolean` *(opcional, para desenhar rastro luminoso no chão no Bloco G)*.
+
+### 6.2 Novos Elementos de Grid Planejados (Blocos B e C)
+- **Zonas de Depósito (`dropZones`):** `{ id, x, z, acceptedColor, visual: 'basket' | 'bed' }` — habilita mochila de 1 item e ação `soltar` (`drop_item()`).
+- **Grama Alta (`tall_grass`):** tile transitável onde `esconder()` (`hide()`) oculta o gatinho da visão dos cães.
+- **Cães de Guarda (`guardDogs`):** `{ id, path: Array<{ x, z, yawDeg }>, visionRange, distractTurns }` — avança 1 passo por turno de execução; `miar()` (`meow()`) vira cães próximos na direção do gatinho.
+- **Caixas Móveis (`movableBoxes`):** `{ id, x, z }` — movidas por `empurrar()` / `puxar()` e bloqueiam a linha de visão dos cães.
+- **Botões de Pressão e Portões (`pressurePlates` / `gates`):** manter uma caixa sobre o botão mantém o portão/ponte aberto.
+
+### 6.3 Modo `free360` (Grupo 2 — Bloco G)
 Quando `movementMode === "free360"`, o campo `world` usará `Free360WorldDefinition`:
 - `bounds`: `{ width, depth }`
 - `start`: `{ x, y, z, yawDeg }`
@@ -148,4 +162,4 @@ Quando `movementMode === "free360"`, o campo `world` usará `Free360WorldDefinit
 - `obstacles`: lista de `{ id, x, z, radius, visual }`
 - `collectibles`: lista de `{ id, x, y?, z, radius, visual }`
 
-Dessa forma, o mesmo carregador de fases e o mesmo `Scene3DController` suportam tanto o MVP em grade quanto o futuro modo 360° livre.
+Dessa forma, o mesmo carregador de fases e o mesmo `Scene3DController` suportam tanto a trilha completa em grade quanto as missões 360° em 3ª pessoa e o Modo Hardcore.
