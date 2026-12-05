@@ -5,11 +5,15 @@
   "order": 24,
   "title": "O Grande Resgate Felino",
   "subtitle": "Combine 2 rotinas, entregas por cor, caixa no botão, miado e salto final!",
-  "hint": "Crie 'atravessar_poca' (andar + pular + andar) e chame-a dentro de 'entregar_novelo' e também após atravessar a ponte!",
+  "hint": "Crie 'atravessar_poca' (andar + pular + andar) e chame-a dentro de 'entregar_novelo' e também após distrair o cão na ponte!",
+  "progressiveHints": [
+    "Na rotina 'entregar_novelo', encaixe: pegar → chamar atravessar_poca → soltar. Faça as duas entregas virando à direita entre elas.",
+    "No fim da 2ª entrega, vire à esquerda e empurre a caixa no botão; depois vire à esquerda, mie, ande 1 casa e chame 'atravessar_poca'!"
+  ],
   "movementMode": "grid",
   "theme": "beach",
   "pedagogy": {
-    "concept": "integração total do Grid e composição de rotinas",
+    "concept": "composicao_rotinas_integracao",
     "allowedBlocks": [
       "andar",
       "virar_esquerda",
@@ -19,11 +23,10 @@
       "soltar",
       "empurrar",
       "miar",
-      "repita",
       "definir_rotina",
       "chamar_rotina"
     ],
-    "idealBlockCount": 27,
+    "idealBlockCount": 19,
     "requireAllCollectibles": true
   },
   "world": {
@@ -35,16 +38,15 @@
       "P": { "type": "low_obstacle", "height": 0, "visual": "puddle", "jumpable": true }
     },
     "map": [
-      "WWWWWWWWWWWWW",
-      "WGGPGGWWWWWWW",
-      "WGGPGGWWWWWWW",
-      "WGGGGWWWWWWWW",
-      "WWWGGGGWGPGGW",
-      "WWWWWGGWWWWWW",
-      "WWWWWWWWWWWWW"
+      "WWWWWWWW",
+      "WGGPGGWW",
+      "WGGPGGWW",
+      "WGGWPGGW",
+      "WGGWWWWW",
+      "WWWWWWWW"
     ],
     "start": { "x": 1, "z": 1, "yawDeg": 90 },
-    "goal": { "x": 11, "z": 4 },
+    "goal": { "x": 6, "z": 3 },
     "collectibles": [
       { "id": "yarn-d5-1", "x": 1, "z": 1, "visual": "yarn", "color": "blue" },
       { "id": "yarn-d5-2", "x": 5, "z": 2, "visual": "yarn", "color": "yellow" }
@@ -54,27 +56,27 @@
       { "id": "zone-d5-2", "x": 1, "z": 2, "acceptedColor": "yellow", "visual": "basket" }
     ],
     "movableBoxes": [
-      { "id": "box-d5-1", "x": 2, "z": 3 }
+      { "id": "box-d5-1", "x": 1, "z": 3 }
     ],
     "pressurePlates": [
-      { "id": "plate-d5-1", "x": 4, "z": 3, "gateId": "gate-d5-1" }
+      { "id": "plate-d5-1", "x": 1, "z": 4, "gateId": "gate-d5-1" }
     ],
     "gates": [
-      { "id": "gate-d5-1", "x": 7, "z": 4, "visual": "bridge" }
+      { "id": "gate-d5-1", "x": 3, "z": 3, "visual": "bridge" }
     ],
     "guardDogs": [
       {
         "id": "dog-d5-1",
-        "visionRange": 2,
+        "visionRange": 1,
         "distractTurns": 2,
         "path": [
-          { "x": 6, "z": 5, "yawDeg": 0 }
+          { "x": 2, "z": 4, "yawDeg": 0 }
         ]
       }
     ]
   },
   "camera": {
-    "offset": [0, 12.2, 11.4],
+    "offset": [0, 9.2, 9.0],
     "lookAtOffset": [0, 0, 0]
   }
 }

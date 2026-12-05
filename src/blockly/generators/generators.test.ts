@@ -420,4 +420,34 @@ describe('Geradores Python e JS a partir de workspace headless', () => {
       workspace.dispose();
     }
   });
+
+  it('gera negação lógica (not / !) para o bloco nao_logico (Etapa 10.5.3)', () => {
+    registerMvpBlocks();
+    const workspace = new Blockly.Workspace();
+
+    try {
+      const start = workspace.newBlock(START_BLOCK_TYPE);
+      const ifBlock = workspace.newBlock('se_faca');
+      const notBlock = workspace.newBlock('nao_logico');
+      const sensor = workspace.newBlock('sensor_caminho_livre');
+      const turn = workspace.newBlock('virar_direita');
+
+      start.nextConnection!.connect(ifBlock.previousConnection!);
+      ifBlock.getInput('COND')!.connection!.connect(notBlock.outputConnection!);
+      notBlock.getInput('VALUE')!.connection!.connect(sensor.outputConnection!);
+      ifBlock.getInput('DO')!.connection!.connect(turn.previousConnection!);
+
+      const projection = generatePythonFromWorkspace(workspace);
+      expect(projection.lines.map((l) => l.code)).toEqual([
+        'if not path_clear():',
+        '    turn_right()',
+      ]);
+
+      const js = generateExecutableJsFromWorkspace(workspace);
+      expect(js).toContain(`if (!(await api.sensor('PATH_CLEAR',`);
+      expect(js).toContain(`await api.exec('TURN_RIGHT',`);
+    } finally {
+      workspace.dispose();
+    }
+  });
 });

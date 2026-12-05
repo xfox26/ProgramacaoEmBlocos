@@ -144,8 +144,9 @@ No modo grade, `world.map` é uma matriz de strings onde cada caractere represen
 ### 6.1 Metadados de Agrupamento (Implementado ✅)
 - `blockGroup`: `'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G'`
 - `missionCode`: código exibido ao aluno (ex.: `'A.1'`, `'C.4'`, `'D.2'`).
-- `progressiveHints`: padrão obrigatório de **2 dicas progressivas adicionais** além de `hint` (total 3 níveis — a completar nos Blocos C, D e E na Etapa 10.5.3).
-- `pedagogy.concept`: padronizar formato `snake_case` em todas as missões na Etapa 10.5.3.
+- `progressiveHints`: padrão de **2 dicas progressivas adicionais** além de `hint` (total 3 níveis — implementado em todas as 35 missões dos Blocos A–F na Etapa 10.5.3).
+- `pedagogy.concept`: padronizado em formato `snake_case` em todas as missões (validado no Vitest).
+- `pedagogy.requiredBlocks` *(opcional — implementado na Etapa 10.5.3 ✅)*: lista opcional de `BlockTypeId[]` que precisam aparecer conectados na solução para atingir 3★ em fases conceituais (ex.: `nao_logico` em `E.6` e variáveis/funções/`return` no Bloco F), prevenindo "cheese" sem bloquear conclusão em 2★.
 
 ### 6.2 Elementos de Grid Implementados (Blocos B–F ✅)
 - **Zonas de Depósito (`dropZones`):** `{ id, x, z, acceptedColor, visual: 'basket' | 'bed' }` — habilita mochila de 1 item e ação `soltar` (`drop_item()`).
@@ -154,9 +155,8 @@ No modo grade, `world.map` é uma matriz de strings onde cada caractere represen
 - **Caixas Móveis (`movableBoxes`):** `{ id, x, z }` — movidas por `empurrar()` / `puxar()` e bloqueiam a linha de visão dos cães.
 - **Botões de Pressão e Portões (`pressurePlates` / `gates`):** manter uma caixa sobre o botão mantém o portão/ponte aberto.
 
-### 6.3 Extensões Planejadas na Etapa 10.5 (Estabilização e Pedagogia)
+### 6.3 Extensões Planejadas na Etapa 10.5.4 (Polimento 3D)
 - **`gates[].axis` *(opcional)*:** `'x' | 'z'` (ou detecção automática pelos tiles adjacentes) para que pontes retráteis articulem sempre no eixo real de travessia.
-- **`pedagogy.requiredBlocks` *(opcional)*:** lista opcional de `BlockTypeId[]` que precisam aparecer conectados na solução para atingir 3★ em fases conceituais (ex.: Bloco F), prevenindo "cheese" sem bloquear conclusão em 2★.
 
 ### 6.4 Modo `free360` (Grupo 2 — Bloco G / Etapa 11)
 - `cameraMode`: `'isometric' | 'third_person'` (`'isometric'` padrão no Grid; `'third_person'` no 360°).

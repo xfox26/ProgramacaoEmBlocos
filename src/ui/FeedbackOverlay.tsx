@@ -1,5 +1,23 @@
-import type { LevelResult } from '../types';
+import type { BlockTypeId, LevelResult } from '../types';
 import styles from './FeedbackOverlay.module.css';
+
+const REQUIRED_BLOCK_LABELS: Partial<Record<BlockTypeId, string>> = {
+  nao_logico: '🚫 não',
+  definir_variavel: 'definir variável',
+  mudar_variavel: 'somar na variável',
+  ler_variavel: 'ler variável',
+  definir_funcao_1: 'função com parâmetro',
+  definir_funcao_2: 'função com 2 parâmetros',
+  chamar_funcao_1: 'chamar função',
+  chamar_funcao_2: 'chamar função',
+  chamar_funcao_ret: 'resultado da função',
+  retornar_valor: 'retornar',
+};
+
+function formatRequiredBlocks(blocks: readonly BlockTypeId[]): string {
+  const labels = Array.from(new Set(blocks.map((b) => REQUIRED_BLOCK_LABELS[b] ?? b)));
+  return labels.join(' e ');
+}
 
 export interface FeedbackOverlayProps {
   result: LevelResult | null;
@@ -22,6 +40,15 @@ export function FeedbackOverlay({
 }: FeedbackOverlayProps) {
   if (result?.passed) {
     const isThreeStars = result.stars === 3;
+    const missingRequired = result.missingRequiredBlocks ?? [];
+    const victoryMessage = !hasNextLevel
+      ? 'Você concluiu todas as missões do Grupo 1 (Blocos A–F)! Explore o Mapa de Missões para conquistar 3 estrelas em todas.'
+      : isThreeStars
+        ? 'Você guiou o gatinho usando o número ideal de blocos!'
+        : missingRequired.length > 0
+          ? `O gatinho chegou na caminha! Para conquistar 3 estrelas, use o conceito principal desta fase (${formatRequiredBlocks(missingRequired)}) em até ${result.idealBlockCount} blocos.`
+          : `O gatinho chegou na caminha! Tente usar até ${result.idealBlockCount} blocos para conquistar 3 estrelas.`;
+
     return (
       <div className={styles.backdrop} role="dialog" aria-modal="true" aria-label="Fase concluída">
         <div className={styles.victoryCard}>
@@ -44,13 +71,7 @@ export function FeedbackOverlay({
                 : 'Muito bem! Fase concluída!'}
           </h2>
 
-          <p className={styles.victoryText}>
-            {!hasNextLevel
-              ? 'Você concluiu todas as missões do Grupo 1 (Blocos A–F)! Explore o Mapa de Missões para conquistar 3 estrelas em todas.'
-              : isThreeStars
-                ? 'Você guiou o gatinho usando o número ideal de blocos!'
-                : `O gatinho chegou na caminha! Tente usar até ${result.idealBlockCount} blocos para conquistar 3 estrelas.`}
-          </p>
+          <p className={styles.victoryText}>{victoryMessage}</p>
 
           <div className={styles.statsPill}>
             Blocos usados: {result.blocksUsed} / Meta: {result.idealBlockCount}

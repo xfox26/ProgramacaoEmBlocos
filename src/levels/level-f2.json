@@ -1,6 +1,6 @@
 {
   "id": "level-f2",
-  "order": 30,
+  "order": 32,
   "blockGroup": "F",
   "missionCode": "F.2",
   "title": "Espiral dos Peixinhos",
@@ -27,7 +27,8 @@
       "repita_expr"
     ],
     "idealBlockCount": 10,
-    "requireAllCollectibles": true
+    "requireAllCollectibles": true,
+    "requiredBlocks": ["definir_variavel", "mudar_variavel"]
   },
   "world": {
     "tileSize": 1,

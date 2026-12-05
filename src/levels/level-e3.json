@@ -1,21 +1,25 @@
 {
   "id": "level-e3",
   "blockGroup": "E",
-  "missionCode": "E.3",
-  "order": 27,
+  "missionCode": "E.1",
+  "order": 25,
   "title": "Colheita Inteligente",
-  "subtitle": "Pegue todos os peixinhos pelo caminho usando o sensor de item!",
-  "hint": "Dentro de 'repita até chegar na caminha', verifique 'se tem item aqui? faça pegar' e depois andar!",
+  "subtitle": "Use o bloco 'se' para pegar cada peixinho somente quando houver um na casa!",
+  "hint": "Dentro de 'repita 7 vezes', ande 1 casa e verifique 'se tem item aqui? faça pegar'!",
+  "progressiveHints": [
+    "O caminho tem 7 passos em linha reta, mas nem toda casa tem peixinho — por isso usamos 'se tem item aqui?'.",
+    "Para 3 estrelas, encaixe 'andar' e depois 'se tem item aqui? faça pegar' dentro de 'repita 7 vezes' (5 blocos)!"
+  ],
   "movementMode": "grid",
   "theme": "meadow",
   "pedagogy": {
-    "concept": "decisão com sensor has_item_here()",
+    "concept": "condicional_se_sensor_item",
     "allowedBlocks": [
       "andar",
       "virar_esquerda",
       "virar_direita",
       "pegar",
-      "enquanto_nao_meta",
+      "repita",
       "se_faca",
       "sensor_tem_item"
     ],

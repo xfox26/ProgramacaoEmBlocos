@@ -1,15 +1,19 @@
 {
   "id": "level-e2",
   "blockGroup": "E",
-  "missionCode": "E.2",
-  "order": 26,
+  "missionCode": "E.3",
+  "order": 27,
   "title": "Até a Caminha",
-  "subtitle": "Repita automaticamente até alcançar a caminha sem contar passos!",
+  "subtitle": "Repita automaticamente até alcançar a caminha sem precisar contar passos!",
   "hint": "Use 'repita até chegar na caminha' com 'se caminho livre à frente? faça andar senão virar à direita'.",
+  "progressiveHints": [
+    "Em vez de contar quantas voltas dar no 'repita', o bloco 'repita até chegar na caminha' para sozinho no objetivo!",
+    "Dentro dele, repita a mesma decisão da fase anterior: se caminho livre → andar; senão → virar à direita."
+  ],
   "movementMode": "grid",
   "theme": "beach",
   "pedagogy": {
-    "concept": "laço condicional (while not at_goal())",
+    "concept": "laco_condicional_enquanto",
     "allowedBlocks": [
       "andar",
       "virar_esquerda",

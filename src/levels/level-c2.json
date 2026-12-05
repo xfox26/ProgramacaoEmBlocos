@@ -5,11 +5,15 @@
   "order": 14,
   "title": "Olhos por Todo Lado",
   "subtitle": "Sincronize os turnos para passar por 3 cães de guarda!",
-  "hint": "Observe o giro de cada cão passo a passo: espere no início e use esconder na grama alta perto do segundo cão.",
+  "hint": "Observe o giro de cada cão usando o modo Passo a Passo: espere no início e use esconder na grama alta perto do segundo cão.",
+  "progressiveHints": [
+    "Dê 1 'esperar' no começo para passar pelo 1º cão sem ser visto e siga até o canto direito superior.",
+    "Ao descer pela grama alta ao lado do 2º cão, use 'esconder' 1 turno antes de continuar descendo e virar à direita para a caminha!"
+  ],
   "movementMode": "grid",
   "theme": "night",
   "pedagogy": {
-    "concept": "sincronização com múltiplos cães de guarda",
+    "concept": "sincronizacao_caes",
     "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "esconder", "esperar"],
     "idealBlockCount": 14,
     "requireAllCollectibles": false

@@ -27,6 +27,8 @@ import levelE1 from './level-e1.json';
 import levelE2 from './level-e2.json';
 import levelE3 from './level-e3.json';
 import levelE4 from './level-e4.json';
+import levelE5 from './level-e5.json';
+import levelE6 from './level-e6.json';
 import levelF1 from './level-f1.json';
 import levelF2 from './level-f2.json';
 import levelF3 from './level-f3.json';
@@ -125,6 +127,14 @@ export function validateGridLevel(level: GridLevelDefinition): void {
     throw new Error(`Fase "${level.id}": idealBlockCount deve ser maior que zero.`);
   }
 
+  for (const required of level.pedagogy.requiredBlocks ?? []) {
+    if (!level.pedagogy.allowedBlocks.includes(required)) {
+      throw new Error(
+        `Fase "${level.id}": bloco obrigatório "${required}" precisa estar em pedagogy.allowedBlocks.`,
+      );
+    }
+  }
+
   if (level.camera.offset.length !== 3 || level.camera.lookAtOffset.length !== 3) {
     throw new Error(`Fase "${level.id}": camera.offset e lookAtOffset devem ter 3 números.`);
   }
@@ -155,10 +165,12 @@ const rawLevels: GridLevelDefinition[] = [
   levelD3 as unknown as GridLevelDefinition,
   levelD4 as unknown as GridLevelDefinition,
   levelD5 as unknown as GridLevelDefinition,
+  levelE3 as unknown as GridLevelDefinition,
   levelE1 as unknown as GridLevelDefinition,
   levelE2 as unknown as GridLevelDefinition,
-  levelE3 as unknown as GridLevelDefinition,
   levelE4 as unknown as GridLevelDefinition,
+  levelE5 as unknown as GridLevelDefinition,
+  levelE6 as unknown as GridLevelDefinition,
   levelF1 as unknown as GridLevelDefinition,
   levelF2 as unknown as GridLevelDefinition,
   levelF3 as unknown as GridLevelDefinition,

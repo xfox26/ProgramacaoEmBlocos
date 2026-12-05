@@ -6,10 +6,14 @@
   "title": "Miau Misterioso",
   "subtitle": "Chame a atenção do cão com um miado para passar atrás dele!",
   "hint": "Use o bloco miar logo no início: o cão vai olhar para o lado por 2 turnos enquanto você passa!",
+  "progressiveHints": [
+    "O bloco 'miar' faz o cão virar na direção de onde veio o som e ficar distraído por 2 turnos.",
+    "Encaixe 1 'miar' seguido de 4 blocos 'andar' para cruzar direto até a caminha!"
+  ],
   "movementMode": "grid",
   "theme": "park",
   "pedagogy": {
-    "concept": "distração sonora por turnos (miar)",
+    "concept": "distracao_miar",
     "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "miar"],
     "idealBlockCount": 5,
     "requireAllCollectibles": false

@@ -27,7 +27,7 @@ Este roteiro organiza o projeto em **3 grandes frentes**:
 | **Grupo 1 (Grid)** | **Bloco B** | 7 | Loops e inventário de 1 item | `repita N`, loops aninhados, `soltar` (`drop_item`), mochila visual |
 | **Grupo 1 (Grid)** | **Bloco C** | 7 | Tempo, furtividade e física na grade | `esconder` (`hide`), `esperar` (`wait`), `miar` (`meow`), `empurrar`/`puxar`, grama alta, cães por turno, caixas e botão de pressão |
 | **Grupo 1 (Grid)** | **Bloco D** | 5 | Rotinas / Funções simplificadas | `definir rotina [nome]` + `chamar [nome]` (`def rotina():`) |
-| **Grupo 1 (Grid)** | **Bloco E** | 4 | Sensores e condicionais | `se/senão` (`if/else`), `enquanto` (`while`), `path_clear()`, `has_item_here()`, `dog_watching()` |
+| **Grupo 1 (Grid)** | **Bloco E** | 6 | Sensores, condicionais e `não` | `se`, `se/senão` (`if/else`), `enquanto` (`while`), `não` (`not`), `path_clear()`, `has_item_here()`, `dog_watching()` |
 | **Grupo 1 (Grid)** | **Bloco F** | 5 | Variáveis e funções completas | Variáveis numéricas, incremento, `def fn(arg):`, `return` |
 | **Grupo 2 (360°)** | **Bloco G** | 6 | Movimentação em graus + 3ª pessoa | `move_forward(n)`, `turn_left(deg)`, `turn_right(deg)`, câmera 3ª pessoa, rastro luminoso |
 | **Grupo 3 (Hardcore)** | **Hardcore** | Todas | Python puro sem blocos | Editor de código Python + interpretador AST leve com erros em PT-BR |
@@ -77,11 +77,11 @@ Este roteiro organiza o projeto em **3 grandes frentes**:
   - Migrar fases com muitos blocos/blocos largos para **toolbox categorizada recolhível + shadow blocks** (eliminando o estouro de 500px do flyout em `F.4` e `D.5`, ADR-015).
   - Remover truncamento prematuro do subtítulo (`LevelHeader`), compactar `topBar`, implementar **abas móveis (`Blocos` / `3D` / `Python`) com auto-switch ao executar** abaixo de `900px` e ajuste automático da câmera 3D por `aspect` (ADR-016).
   - Polir `LevelSelectModal` (7 abas sem quebra órfã, progresso de estrelas por bloco/total, scroll interno), adicionar divisor vertical no `PythonPanel` e HUD leve no palco 3D (`StageHud` + botão Limpar Blocos + atalhos de teclado).
-- **10.5.3 Refinamento Pedagógico e Curricular dos Blocos A–F:**
-  - Adicionar `progressiveHints` (3 níveis) em todas as 16 fases dos Blocos C, D e E.
-  - Suavizar picos lineares em `C.6` (24→~14–16 blocos), `D.5` (27→~18–20 blocos) e `F.4` (23→~16–18 blocos); alinhar título/mapa de `B.6` e padronizar `pedagogy.concept`.
-  - Redesenhar `F.1`, `F.3` e `F.5` para que soluções sem variável/função/`return` não atinjam 3★ (ou suportar `requiredBlocks` pedagógicos).
-  - Expandir **Bloco E** de 4 para **6 missões** (ordenando `se` antes de `se/senão`, adicionando `E.5` multi-sensor e `E.6` com operador lógico `não` / decisão composta) e avaliar síntese final `F.6` integrando variáveis + sensores.
+- **10.5.3 Refinamento Pedagógico e Curricular dos Blocos A–F ✅:**
+  - Adicionados `progressiveHints` (3 níveis totais) em todas as 35 missões dos Blocos A–F e padronizado `pedagogy.concept` em `snake_case`.
+  - Suavizados os picos em `A.3` (11→9), `B.4` (12→10), `C.6` (24→15), `D.5` (27→19) e `F.4` (23→17); renomeada `B.6` para `"Contorno da Ilha"`.
+  - Implementado `pedagogy.requiredBlocks` com feedback amigável para 3★ e redesenhadas `F.1`, `F.3` (14 vs. 16+ blocos) e `F.5` contra soluções sem o conceito-alvo.
+  - Expandido o **Bloco E** de 4 para **6 missões** (ordenando `se` antes de `se/senão`, nova `E.5` multi-sensor e nova `E.6` com operador lógico `🚫 não` / `not`).
 - **10.5.4 Polimento de Assets 3D, Clareza Visual e Performance (`V-01`–`V-08`):**
   - Presets de céu, fog e iluminação por tema (incluindo `night` legível com céu índigo/estrelas e `beach` vibrante, ADR-017).
   - Eliminar frestas verticais entre blocos de terreno e água; destacar degraus elevados com faixa/borda clara.

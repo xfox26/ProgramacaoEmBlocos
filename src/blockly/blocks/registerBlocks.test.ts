@@ -44,6 +44,7 @@ describe('Definições dos blocos Blockly em PT-BR (Etapa 1.2)', () => {
       'sensor_caminho_livre',
       'sensor_tem_item',
       'sensor_cao_olhando',
+      'nao_logico',
       'valor_numero',
       'ler_variavel',
       'soma_num',
@@ -92,9 +93,12 @@ describe('Definições dos blocos Blockly em PT-BR (Etapa 1.2)', () => {
     const ifElse = logicBlockDefinitions.find((b) => b.type === 'se_senao');
     const whileGoal = logicBlockDefinitions.find((b) => b.type === 'enquanto_nao_meta');
     const sensorPath = logicBlockDefinitions.find((b) => b.type === 'sensor_caminho_livre');
+    const logicNot = logicBlockDefinitions.find((b) => b.type === 'nao_logico');
     expect(ifElse?.message2).toContain('senão');
     expect(whileGoal?.message0).toContain('caminha');
     expect(sensorPath?.output).toBe('Boolean');
+    expect(logicNot?.output).toBe('Boolean');
+    expect(logicNot?.message0).toContain('não');
 
     const defVar = variableFunctionBlockDefinitions.find((b) => b.type === 'definir_variavel');
     const defFn2 = variableFunctionBlockDefinitions.find((b) => b.type === 'definir_funcao_2');

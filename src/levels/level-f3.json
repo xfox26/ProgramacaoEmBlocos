@@ -1,14 +1,14 @@
 {
   "id": "level-f3",
-  "order": 31,
+  "order": 33,
   "blockGroup": "F",
   "missionCode": "F.3",
   "title": "Pontes Sob Medida",
-  "subtitle": "Crie uma função 'atravessar(largura)' e chame para pontes de 2, 4 e 3 passos!",
-  "hint": "Defina 'atravessar(largura)' com 'repita largura vezes: andar' e depois chame passando 2, 4 e 3.",
+  "subtitle": "Crie a função 'atravessar(largura)' para cruzar pontes de 2, 3 e 4 tábuas, pular a poça e pegar cada peixinho!",
+  "hint": "Defina 'atravessar(largura)' com: repita largura vezes (andar), pular e pegar. Depois chame para 2, 3 e 4!",
   "progressiveHints": [
-    "Na definição de 'atravessar(largura)', use o bloco de variável para ler 'largura' dentro de 'repita'.",
-    "No programa principal: chamar atravessar(2), virar à direita, chamar atravessar(4), virar à esquerda, chamar atravessar(3)."
+    "Todas as 3 pontes terminam do mesmo jeito: uma poça de água seguida de um peixinho dourado!",
+    "No programa principal: chamar atravessar(2) → virar à direita → chamar atravessar(3) → virar à direita → chamar atravessar(4)!"
   ],
   "movementMode": "grid",
   "theme": "beach",
@@ -18,14 +18,17 @@
       "andar",
       "virar_esquerda",
       "virar_direita",
+      "pular",
+      "pegar",
       "definir_funcao_1",
       "chamar_funcao_1",
       "ler_variavel",
       "valor_numero",
       "repita_expr"
     ],
-    "idealBlockCount": 12,
-    "requireAllCollectibles": false
+    "idealBlockCount": 14,
+    "requireAllCollectibles": true,
+    "requiredBlocks": ["definir_funcao_1", "chamar_funcao_1"]
   },
   "world": {
     "tileSize": 1,
@@ -33,23 +36,29 @@
     "legend": {
       "W": { "type": "water", "visual": "water" },
       "G": { "type": "ground", "height": 0, "visual": "grass" },
-      "B": { "type": "ground", "height": 0, "visual": "wood" }
+      "B": { "type": "ground", "height": 0, "visual": "wood" },
+      "P": { "type": "low_obstacle", "height": 0, "visual": "puddle", "jumpable": true }
     },
     "map": [
-      "WWWWWWWW",
-      "WGBBWWWW",
-      "WWWBWWWW",
-      "WWWBWWWW",
-      "WWWBWWWW",
-      "WWWBGBBW",
-      "WWWWWWWW"
+      "WWWWWWWWW",
+      "WWWGBBPGW",
+      "WWWWWWWBW",
+      "WWWWWWWBW",
+      "WWWWWWWBW",
+      "WWWWWWWPW",
+      "WGPBBBBGW",
+      "WWWWWWWWW"
     ],
-    "start": { "x": 1, "z": 1, "yawDeg": 90 },
-    "goal": { "x": 6, "z": 5 },
-    "collectibles": []
+    "start": { "x": 3, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 1, "z": 6 },
+    "collectibles": [
+      { "id": "fish-f3-1", "x": 7, "z": 1, "visual": "fish" },
+      { "id": "fish-f3-2", "x": 7, "z": 6, "visual": "fish" },
+      { "id": "fish-f3-3", "x": 1, "z": 6, "visual": "fish" }
+    ]
   },
   "camera": {
-    "offset": [0, 8.8, 8.8],
+    "offset": [0, 9.6, 9.6],
     "lookAtOffset": [0, 0, 0]
   }
 }

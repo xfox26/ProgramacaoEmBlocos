@@ -23,6 +23,7 @@ export type BlockTypeId =
   | 'sensor_caminho_livre'
   | 'sensor_tem_item'
   | 'sensor_cao_olhando'
+  | 'nao_logico'
   | 'definir_variavel'
   | 'mudar_variavel'
   | 'ler_variavel'

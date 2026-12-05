@@ -94,4 +94,19 @@ export const logicBlockDefinitions = [
     tooltip: 'Verdadeiro se algum cão de guarda estiver vigiando aqui ou a casa à frente.',
     helpUrl: '',
   },
+  {
+    type: 'nao_logico',
+    message0: '🚫 não %1',
+    args0: [
+      {
+        type: 'input_value',
+        name: 'VALUE',
+        check: 'Boolean',
+      },
+    ],
+    output: 'Boolean',
+    colour: '#5CB1D6',
+    tooltip: 'Inverte uma condição: verdadeiro vira falso e falso vira verdadeiro.',
+    helpUrl: '',
+  },
 ];

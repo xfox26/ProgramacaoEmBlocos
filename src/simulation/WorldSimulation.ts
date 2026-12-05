@@ -1,5 +1,6 @@
 import type {
   ActionCommand,
+  BlockTypeId,
   DynamicWorldSnapshot,
   LevelDefinition,
   Pose3D,
@@ -72,14 +73,32 @@ export class WorldSimulation {
   }
 
   /**
+   * Retorna os blocos obrigatórios da fase que não foram usados na solução atual.
+   */
+  public getMissingRequiredBlocks(usedBlockTypes?: readonly BlockTypeId[]): BlockTypeId[] {
+    const required = this.level.pedagogy.requiredBlocks;
+    if (!required || required.length === 0 || !usedBlockTypes) {
+      return [];
+    }
+    const used = new Set<BlockTypeId>(usedBlockTypes);
+    return required.filter((blockType) => !used.has(blockType));
+  }
+
+  /**
    * Calcula estrelas conforme ADR/LEVEL_SCHEMA:
    * - 0★ se não concluiu
-   * - 3★ se concluiu com `blocksUsed <= idealBlockCount`
-   * - 2★ se concluiu com mais blocos que o ideal
+   * - 3★ se concluiu com `blocksUsed <= idealBlockCount` e usou todos os `requiredBlocks` (quando definidos)
+   * - 2★ se concluiu com mais blocos que o ideal ou sem usar o conceito obrigatório da fase
    */
-  public evaluateStarRating(blocksUsed: number): StarRating {
+  public evaluateStarRating(
+    blocksUsed: number,
+    usedBlockTypes?: readonly BlockTypeId[],
+  ): StarRating {
     if (!this.isGoalReached().reached) {
       return 0;
+    }
+    if (this.getMissingRequiredBlocks(usedBlockTypes).length > 0) {
+      return 2;
     }
     return blocksUsed <= this.level.pedagogy.idealBlockCount ? 3 : 2;
   }

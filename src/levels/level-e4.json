@@ -6,10 +6,14 @@
   "title": "Patrulha Esperta",
   "subtitle": "Cruze a grama alta checando se o cão está olhando antes de avançar!",
   "hint": "Use 'repita até chegar na caminha' com 'se cão olhando? faça esconder senão andar'!",
+  "progressiveHints": [
+    "O sensor 'cão olhando?' fica verdadeiro quando um cão está vigiando sua casa ou a casa logo à frente.",
+    "Dentro de 'repita até chegar na caminha', encaixe 'se cão olhando? faça esconder senão andar' (5 blocos)!"
+  ],
   "movementMode": "grid",
   "theme": "night",
   "pedagogy": {
-    "concept": "sensor de perigo dog_watching() + furtividade",
+    "concept": "sensor_cao_olhando",
     "allowedBlocks": [
       "andar",
       "virar_esquerda",

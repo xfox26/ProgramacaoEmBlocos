@@ -6,10 +6,14 @@
   "title": "A Ponte do Botão",
   "subtitle": "Leve a caixa até o botão de pressão para abaixar a ponte!",
   "hint": "Empurre a caixa até o botão laranja no chão. Depois suba, mie para distrair o vigia e atravesse a ponte!",
+  "progressiveHints": [
+    "Use 2× 'empurrar' para deixar a caixa parada em cima do botão laranja e abrir a ponte sobre a água.",
+    "Depois vire à esquerda, ande 1 casa, vire à direita, ande 1 casa, use 'miar' e dê 3 passos direto até a caminha!"
+  ],
   "movementMode": "grid",
   "theme": "beach",
   "pedagogy": {
-    "concept": "causa e efeito (botão de pressão + ponte/portão + miar)",
+    "concept": "botao_pressao_ponte",
     "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "empurrar", "puxar", "miar", "esconder", "esperar"],
     "idealBlockCount": 10,
     "requireAllCollectibles": false

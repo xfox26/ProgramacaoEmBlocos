@@ -1,0 +1,80 @@
+{
+  "id": "level-e6",
+  "blockGroup": "E",
+  "missionCode": "E.6",
+  "order": 30,
+  "title": "Guardião do Labirinto",
+  "subtitle": "Use o bloco 'não' para virar nas curvas e esconder dos cães automaticamente!",
+  "hint": "Dentro de 'repita até chegar na caminha', use 'se não caminho livre à frente? faça virar à direita' e depois 'se cão olhando? faça esconder senão andar'!",
+  "progressiveHints": [
+    "O bloco '🚫 não' inverte o sensor: 'não caminho livre à frente?' vira verdadeiro quando há uma árvore na frente!",
+    "No laço: 1º 'se não caminho livre à frente? faça virar à direita'; 2º 'se cão olhando? faça esconder senão andar' (9 blocos)!"
+  ],
+  "movementMode": "grid",
+  "theme": "night",
+  "pedagogy": {
+    "concept": "operador_nao_decisao_composta",
+    "allowedBlocks": [
+      "andar",
+      "virar_esquerda",
+      "virar_direita",
+      "esconder",
+      "enquanto_nao_meta",
+      "se_faca",
+      "se_senao",
+      "sensor_caminho_livre",
+      "sensor_cao_olhando",
+      "nao_logico"
+    ],
+    "idealBlockCount": 9,
+    "requireAllCollectibles": false,
+    "requiredBlocks": ["nao_logico"]
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "M": { "type": "tall_grass", "height": 0, "visual": "tall_grass" }
+    },
+    "map": [
+      "TTTTTTTT",
+      "TGMMMMTT",
+      "TTTGTMTT",
+      "TTTTTMTT",
+      "TTTTGMTT",
+      "TTTTTGTT",
+      "TTTTTTTT"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 5, "z": 5 },
+    "collectibles": [],
+    "guardDogs": [
+      {
+        "id": "dog-e6-1",
+        "visionRange": 1,
+        "path": [
+          { "x": 3, "z": 2, "yawDeg": 180 },
+          { "x": 3, "z": 2, "yawDeg": 0 },
+          { "x": 3, "z": 2, "yawDeg": 0 },
+          { "x": 3, "z": 2, "yawDeg": 180 }
+        ]
+      },
+      {
+        "id": "dog-e6-2",
+        "visionRange": 1,
+        "path": [
+          { "x": 4, "z": 4, "yawDeg": 270 },
+          { "x": 4, "z": 4, "yawDeg": 90 },
+          { "x": 4, "z": 4, "yawDeg": 90 },
+          { "x": 4, "z": 4, "yawDeg": 270 }
+        ]
+      }
+    ]
+  },
+  "camera": {
+    "offset": [0, 9.2, 9.0],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

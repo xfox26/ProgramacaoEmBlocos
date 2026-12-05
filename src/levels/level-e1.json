@@ -1,15 +1,19 @@
 {
   "id": "level-e1",
   "blockGroup": "E",
-  "missionCode": "E.1",
-  "order": 25,
+  "missionCode": "E.2",
+  "order": 26,
   "title": "Caminho Seguro",
   "subtitle": "Use se / senão para o gatinho virar sozinho quando encontrar obstáculos!",
   "hint": "Coloque 'se caminho livre à frente? faça andar senão virar à direita' dentro de repita 9 vezes!",
+  "progressiveHints": [
+    "Com 'se / senão', o gatinho escolhe entre andar (se a frente estiver livre) ou virar à direita (se houver uma árvore).",
+    "Conte os passos e as 2 curvas até a caminha: são 9 ações no total dentro de 'repita 9 vezes'!"
+  ],
   "movementMode": "grid",
   "theme": "park",
   "pedagogy": {
-    "concept": "desvio condicional (se / senão + caminho livre à frente?)",
+    "concept": "condicional_se_senao_caminho",
     "allowedBlocks": [
       "andar",
       "virar_esquerda",

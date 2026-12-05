@@ -29,6 +29,7 @@ const DEFAULT_ALLOWED_BLOCKS: BlockTypeId[] = [
   'sensor_caminho_livre',
   'sensor_tem_item',
   'sensor_cao_olhando',
+  'nao_logico',
   'definir_variavel',
   'mudar_variavel',
   'ler_variavel',
@@ -296,6 +297,32 @@ export class BlocklyController {
     }
 
     return count;
+  }
+
+  /**
+   * Retorna os tipos únicos de blocos conectados no programa principal e nas rotinas/funções definidas.
+   */
+  public getConnectedBlockTypes(): BlockTypeId[] {
+    const types = new Set<BlockTypeId>();
+
+    const startBlock = this.getStartBlock();
+    const firstChild = startBlock?.getNextBlock();
+    if (firstChild) {
+      for (const block of firstChild.getDescendants(false)) {
+        types.add(block.type as BlockTypeId);
+      }
+    }
+
+    const functionBlockTypes = ['definir_rotina', 'definir_funcao_1', 'definir_funcao_2'] as const;
+    for (const blockType of functionBlockTypes) {
+      for (const fnBlock of this.workspace.getBlocksByType(blockType, false)) {
+        for (const block of fnBlock.getDescendants(false)) {
+          types.add(block.type as BlockTypeId);
+        }
+      }
+    }
+
+    return Array.from(types);
   }
 
   /**

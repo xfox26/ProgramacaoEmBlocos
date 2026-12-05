@@ -6,10 +6,14 @@
   "title": "Pulo em Dose Dupla",
   "subtitle": "Crie uma rotina para atravessar as poças e chame-a 3 vezes!",
   "hint": "Coloque andar → pular → andar → andar dentro de 'definir rotina atravessar_poca' e chame a rotina nos 3 trechos!",
+  "progressiveHints": [
+    "Observe que os 3 trechos do caminho são idênticos: 1 passo, 1 pulo sobre a poça e mais 2 passos.",
+    "No programa principal, chame 'atravessar_poca', vire à direita, chame de novo, vire à esquerda e chame a 3ª vez!"
+  ],
   "movementMode": "grid",
   "theme": "meadow",
   "pedagogy": {
-    "concept": "criar e chamar 1 rotina simples",
+    "concept": "rotina_simples",
     "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "pular", "definir_rotina", "chamar_rotina"],
     "idealBlockCount": 10,
     "requireAllCollectibles": false

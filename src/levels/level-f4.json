@@ -1,14 +1,14 @@
 {
   "id": "level-f4",
-  "order": 32,
+  "order": 34,
   "blockGroup": "F",
   "missionCode": "F.4",
   "title": "Correio Parametrizado",
   "subtitle": "Crie a função 'entregar(ida, volta)' para levar os 2 novelos até seus cestos e voltar na medida certa!",
-  "hint": "Dentro de 'entregar(ida, volta)': pegar, repita ida vezes andar, soltar, virar 2x à direita e repita volta vezes andar.",
+  "hint": "Dentro de 'entregar(ida, volta)': pegar, repita ida vezes andar, soltar, virar 2× à direita e repita volta vezes andar.",
   "progressiveHints": [
-    "No primeiro corredor: ande 1 passo até o novelo azul e chame entregar(2, 3) para voltar ao corredor principal.",
-    "Vire à esquerda, ande 2 passos até a linha de baixo, vire à esquerda, ande 1 passo ao novelo amarelo e chame entregar(4, 2)!"
+    "Na 1ª entrega (novelo azul), o cesto fica 3 casas à frente e o novelo amarelo fica 4 casas na volta: chame entregar(3, 4)!",
+    "Ao terminar a 1ª entrega, o gatinho já estará em cima do novelo amarelo virado para o cesto amarelo: basta chamar entregar(4, 2)!"
   ],
   "movementMode": "grid",
   "theme": "park",
@@ -26,37 +26,35 @@
       "valor_numero",
       "repita_expr"
     ],
-    "idealBlockCount": 23,
-    "requireAllCollectibles": true
+    "idealBlockCount": 17,
+    "requireAllCollectibles": true,
+    "requiredBlocks": ["definir_funcao_2", "chamar_funcao_2"]
   },
   "world": {
     "tileSize": 1,
     "elevationStep": 0.5,
     "legend": {
       "W": { "type": "water", "visual": "water" },
-      "G": { "type": "ground", "height": 0, "visual": "grass" },
-      "T": { "type": "obstacle", "height": 0, "visual": "tree" }
+      "G": { "type": "ground", "height": 0, "visual": "grass" }
     },
     "map": [
-      "WWWWWWWWWW",
-      "WTTGGGGTTW",
-      "WTTGTTTTTW",
-      "WTTGGGGGGW",
-      "WWWWWWWWWW"
+      "WWWWWWWWWWW",
+      "WGGGGGGGGGW",
+      "WWWWWWWWWWW"
     ],
-    "start": { "x": 3, "z": 1, "yawDeg": 90 },
-    "goal": { "x": 6, "z": 3 },
+    "start": { "x": 6, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 3, "z": 1 },
     "collectibles": [
-      { "id": "yarn-f4-blue", "x": 4, "z": 1, "visual": "yarn", "color": "blue" },
-      { "id": "yarn-f4-yellow", "x": 4, "z": 3, "visual": "yarn", "color": "yellow" }
+      { "id": "yarn-f4-blue", "x": 6, "z": 1, "visual": "yarn", "color": "blue" },
+      { "id": "yarn-f4-yellow", "x": 5, "z": 1, "visual": "yarn", "color": "yellow" }
     ],
     "dropZones": [
-      { "id": "zone-f4-blue", "x": 6, "z": 1, "acceptedColor": "blue", "visual": "basket" },
-      { "id": "zone-f4-yellow", "x": 8, "z": 3, "acceptedColor": "yellow", "visual": "basket" }
+      { "id": "zone-f4-blue", "x": 9, "z": 1, "acceptedColor": "blue", "visual": "basket" },
+      { "id": "zone-f4-yellow", "x": 1, "z": 1, "acceptedColor": "yellow", "visual": "basket" }
     ]
   },
   "camera": {
-    "offset": [0, 9.5, 9.5],
+    "offset": [0, 9.6, 9.2],
     "lookAtOffset": [0, 0, 0]
   }
 }

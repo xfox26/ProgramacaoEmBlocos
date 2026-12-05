@@ -1,7 +1,7 @@
 # Checklist de Tarefas — Gatinho Aventureiro 3D
 
-> **Status do Grupo 1 — Grid (Etapas 0 a 10):** **Concluído (33 missões A–F) — Etapas 10.5.1 e 10.5.2 concluídas ✅!**
-> **Próxima tarefa imediata (Etapa 10.5.3):** Refinamento pedagógico e curricular dos Blocos A–F (`progressiveHints`, suavização de picos, Bloco E expandido e anti-"cheese" no Bloco F) — ver [docs/REVISAO_GERAL.md](docs/REVISAO_GERAL.md).
+> **Status do Grupo 1 — Grid (Etapas 0 a 10):** **Concluído (35 missões A–F) — Etapas 10.5.1, 10.5.2 e 10.5.3 concluídas ✅!**
+> **Próxima tarefa imediata (Etapa 10.5.4):** Polimento de assets 3D, clareza visual e performance (`V-01`–`V-08`, ADR-017) — ver [docs/REVISAO_GERAL.md](docs/REVISAO_GERAL.md).
 > **Catálogo completo de missões:** [docs/MISSIONS.md](docs/MISSIONS.md).
 
 ---
@@ -77,7 +77,7 @@
 > Detalhamento técnico completo em [docs/REVISAO_GERAL.md](docs/REVISAO_GERAL.md).
 - [x] **10.5.1** **Código e Bugs (`C-01`–`C-12`):** travar toolbox/flyout em `RUNNING`/`STEP_PAUSED`; guarda `MAX_STEPS` em `chamar_funcao_ret` e `loopTick`; corrigir re-disparo de `lastResult` e updater impuro em `App.tsx`; defaults distintos em `definir_funcao_2`; corrigir descarte de geometria e `orbitCenter` em `ParticleEffects`; alerta individual por cão, frustum de sombra dinâmico e snapshot inicial em `Scene3DController`; alinhar `handleJump`/`handlePull`/`isGoalReached`/`distractTurns` em `GridMovementStrategy`; melhorar gerador/tokenizer Python e code-splitting no Vite + testes Vitest.
 - [x] **10.5.2** **Layout Desktop e Responsivo (`L-01`–`L-08`):** toolbox categorizada recolhível + shadow blocks (ADR-015) corrigindo estouro do flyout em `D.5`/`F.4`; remover truncamento do subtítulo no `LevelHeader`; barra compacta e abas móveis (`Blocos` / `3D` / `Python`) com auto-switch ao executar e câmera adaptativa por `aspect` (ADR-016); polir `LevelSelectModal` (7 abas + progresso de estrelas), divisor vertical do `PythonPanel`, `StageHud`, botão Limpar Blocos e atalhos de teclado.
-- [ ] **10.5.3** **Refinamento Pedagógico (Blocos A–F):** adicionar `progressiveHints` nas 16 fases dos Blocos C, D e E; suavizar picos lineares (`C.6`, `D.5`, `F.4`); alinhar `B.6` e padronizar `pedagogy.concept`; redesenhar `F.1`/`F.3`/`F.5` contra soluções sem o conceito-alvo; expandir Bloco E para 6 missões (`E.5` multi-sensor e `E.6` com `não` / decisão composta) e validar tudo no Vitest.
+- [x] **10.5.3** **Refinamento Pedagógico (Blocos A–F):** adicionar `progressiveHints` nas 16 fases dos Blocos C, D e E; suavizar picos lineares (`A.3`, `B.4`, `C.6`, `D.5`, `F.4`); alinhar `B.6` (`Contorno da Ilha`) e padronizar `pedagogy.concept`; redesenhar `F.1`/`F.3`/`F.5` com suporte a `pedagogy.requiredBlocks` contra soluções sem o conceito-alvo; expandir Bloco E para 6 missões (reordenando `se` antes de `se/senão`, `E.5` multi-sensor e `E.6` com `nao_logico`) e validar tudo no Vitest.
 - [ ] **10.5.4** **Assets 3D, Clareza Visual e Performance (`V-01`–`V-08`):** presets de céu/fog/luz por tema (`meadow`, `park`, `beach`, `night` — ADR-017); eliminar frestas no piso/água e destacar degraus; diferenciar cestos quadrados trançados vs. caminha objetivo; melhorar cone de visão dos cães + cor lilás na distração + preview de próximo turno; auto-orientar pontes retráteis e conectar visualmente botão ↔ portão; adicionar bigodes/contraste na seta guia do gatinho, ondas sonoras concêntricas e cache/reuso de geometrias e materiais + verificação visual em desktop e mobile.
 
 ---

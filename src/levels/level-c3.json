@@ -6,10 +6,14 @@
   "title": "No Ritmo da Patrulha",
   "subtitle": "Atravesse o corredor em compasso regular usando um laço!",
   "hint": "Cada trecho tem o mesmo padrão de 3 passos: andar, esconder na grama alta e andar. Coloque isso dentro de repita 3!",
+  "progressiveHints": [
+    "Repare que há 3 moitas de grama alta igualmente espaçadas ao longo do corredor.",
+    "Para 3 estrelas, use 4 blocos: 'repita 3 vezes' contendo andar → esconder → andar!"
+  ],
   "movementMode": "grid",
   "theme": "meadow",
   "pedagogy": {
-    "concept": "furtividade combinada com repita",
+    "concept": "furtividade_com_laco",
     "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "esconder", "esperar", "repita"],
     "idealBlockCount": 4,
     "requireAllCollectibles": false

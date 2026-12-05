@@ -1,6 +1,7 @@
 import {
   SPEED_MULTIPLIERS,
   type ActionType,
+  type BlockTypeId,
   type ExecutionMode,
   type ExecutionSpeed,
   type ExecutionStatus,
@@ -54,6 +55,7 @@ export interface RunExecutionParams {
   jsCode: string;
   pythonProjection: PythonProjection;
   blocksUsed: number;
+  usedBlockTypes?: BlockTypeId[];
   mode: ExecutionMode;
 }
 
@@ -245,13 +247,17 @@ export class ExecutionEngine {
         }
         if (myRunId !== this.activeRunId) return;
 
+        const missingRequiredBlocks = this.simulation.getMissingRequiredBlocks(
+          params.usedBlockTypes,
+        );
         this.callbacks.onComplete?.({
           levelId: level.id,
           passed: true,
-          stars: this.simulation.evaluateStarRating(params.blocksUsed),
+          stars: this.simulation.evaluateStarRating(params.blocksUsed, params.usedBlockTypes),
           blocksUsed: params.blocksUsed,
           idealBlockCount: level.pedagogy.idealBlockCount,
           collectedIds: this.simulation.getCollectedIds(),
+          ...(missingRequiredBlocks.length > 0 ? { missingRequiredBlocks } : {}),
         });
       } else {
         this.setStatus('FAILED');

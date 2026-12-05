@@ -51,6 +51,8 @@ describe('groupLevelsByBlock (Etapa 5.1)', () => {
       'E.2',
       'E.3',
       'E.4',
+      'E.5',
+      'E.6',
     ]);
     expect(groupF?.levels.map((l) => l.missionCode)).toEqual([
       'F.1',

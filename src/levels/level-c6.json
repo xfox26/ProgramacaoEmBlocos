@@ -5,13 +5,17 @@
   "order": 18,
   "title": "Armazém dos Cães",
   "subtitle": "Use empurrar e puxar para abrir caminho entre 2 cães!",
-  "hint": "Empurre a primeira caixa para tapar o primeiro cão, depois puxe a segunda caixa 2 vezes para trás e contorne por baixo.",
+  "hint": "Empurre a 1ª caixa para tapar o primeiro cão, depois desça, puxe a 2ª caixa para abrir a passagem e contorne por baixo até a caminha!",
+  "progressiveHints": [
+    "Comece com 1 'empurrar' na primeira caixa, vire à direita, desça 1 casa, vire à esquerda e avance 2 casas até encostar na segunda caixa.",
+    "Use 'puxar' 1 vez para tirar a segunda caixa da frente da subida, contorne pelo corredor de baixo e suba 2 casas até a caminha!"
+  ],
   "movementMode": "grid",
   "theme": "night",
   "pedagogy": {
-    "concept": "puzzle espacial com empurrar e puxar múltiplas caixas",
+    "concept": "puzzle_multiplas_caixas",
     "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "empurrar", "puxar"],
-    "idealBlockCount": 24,
+    "idealBlockCount": 15,
     "requireAllCollectibles": false
   },
   "world": {
@@ -22,20 +26,19 @@
       "G": { "type": "ground", "height": 0, "visual": "stone" }
     },
     "map": [
-      "TTTTTTTTT",
-      "TGTGTGTTT",
-      "TGGGTGTTT",
-      "TTGGGGTTT",
-      "TTTGGGGGT",
-      "TTTGGGTTT",
-      "TTTTTTTTT"
+      "TTTTTTT",
+      "TTTGGTT",
+      "TGGGGGT",
+      "TTGGGGT",
+      "TTTGGGT",
+      "TTTTTTT"
     ],
-    "start": { "x": 1, "z": 1, "yawDeg": 180 },
-    "goal": { "x": 7, "z": 4 },
+    "start": { "x": 1, "z": 2, "yawDeg": 90 },
+    "goal": { "x": 5, "z": 2 },
     "collectibles": [],
     "movableBoxes": [
       { "id": "box-c6-1", "x": 2, "z": 2 },
-      { "id": "box-c6-2", "x": 6, "z": 4 }
+      { "id": "box-c6-2", "x": 5, "z": 3 }
     ],
     "guardDogs": [
       {
@@ -47,15 +50,15 @@
       },
       {
         "id": "dog-c6-2",
-        "visionRange": 2,
+        "visionRange": 1,
         "path": [
-          { "x": 5, "z": 1, "yawDeg": 180 }
+          { "x": 4, "z": 1, "yawDeg": 180 }
         ]
       }
     ]
   },
   "camera": {
-    "offset": [0, 9.8, 9.8],
+    "offset": [0, 8.6, 8.6],
     "lookAtOffset": [0, 0, 0]
   }
 }

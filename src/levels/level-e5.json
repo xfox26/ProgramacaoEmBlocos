@@ -1,0 +1,60 @@
+{
+  "id": "level-e5",
+  "blockGroup": "E",
+  "missionCode": "E.5",
+  "order": 29,
+  "title": "Trilha dos Tesouros",
+  "subtitle": "Combine 2 sensores para seguir as curvas e coletar todos os peixinhos pelo caminho!",
+  "hint": "Dentro de 'repita até chegar na caminha', verifique primeiro 'se tem item aqui? faça pegar' e depois 'se caminho livre à frente? faça andar senão virar à direita'!",
+  "progressiveHints": [
+    "Você pode colocar duas decisões uma abaixo da outra dentro do mesmo laço 'repita até chegar na caminha'.",
+    "1ª decisão: se tem item aqui? → pegar. 2ª decisão: se caminho livre à frente? → andar, senão → virar à direita (8 blocos)!"
+  ],
+  "movementMode": "grid",
+  "theme": "beach",
+  "pedagogy": {
+    "concept": "composicao_dois_sensores",
+    "allowedBlocks": [
+      "andar",
+      "virar_esquerda",
+      "virar_direita",
+      "pegar",
+      "enquanto_nao_meta",
+      "se_faca",
+      "se_senao",
+      "sensor_caminho_livre",
+      "sensor_tem_item"
+    ],
+    "idealBlockCount": 8,
+    "requireAllCollectibles": true
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "W": { "type": "water", "visual": "water" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" }
+    },
+    "map": [
+      "WWWWWWWW",
+      "WGGGGGGW",
+      "WWWWWWGW",
+      "WWGWWWGW",
+      "WWGWWWGW",
+      "WWGGGGGW",
+      "WWWWWWWW"
+    ],
+    "start": { "x": 1, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 2, "z": 3 },
+    "collectibles": [
+      { "id": "fish-e5-1", "x": 3, "z": 1, "visual": "fish" },
+      { "id": "fish-e5-2", "x": 6, "z": 1, "visual": "fish" },
+      { "id": "fish-e5-3", "x": 6, "z": 4, "visual": "fish" },
+      { "id": "fish-e5-4", "x": 3, "z": 5, "visual": "fish" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 9.2, 9.0],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

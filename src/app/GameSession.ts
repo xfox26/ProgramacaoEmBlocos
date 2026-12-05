@@ -193,6 +193,7 @@ export class GameSession {
       jsCode: this.blockly.getExecutableJs(),
       pythonProjection: this.state.pythonProjection,
       blocksUsed: this.state.blocksUsed,
+      usedBlockTypes: this.blockly.getConnectedBlockTypes(),
       mode: 'RUN',
     });
   }
@@ -214,6 +215,7 @@ export class GameSession {
       jsCode: this.blockly.getExecutableJs(),
       pythonProjection: this.state.pythonProjection,
       blocksUsed: this.state.blocksUsed,
+      usedBlockTypes: this.blockly.getConnectedBlockTypes(),
       mode: 'STEP',
     });
   }

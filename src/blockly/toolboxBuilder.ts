@@ -50,7 +50,7 @@ const TOOLBOX_CATEGORIES: readonly ToolboxCategorySpec[] = [
   {
     name: '👀 Sensores',
     colour: '#5CB1D6',
-    blocks: ['sensor_caminho_livre', 'sensor_tem_item', 'sensor_cao_olhando'],
+    blocks: ['sensor_caminho_livre', 'sensor_tem_item', 'sensor_cao_olhando', 'nao_logico'],
   },
   {
     name: '📦 Variáveis',

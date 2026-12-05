@@ -6,10 +6,14 @@
   "title": "Esconde-Esconde com Caixa",
   "subtitle": "Empurre a caixa de papelão para bloquear a visão do cão!",
   "hint": "Empurre a caixa 2 vezes até ela ficar bem na frente do cão de guarda, depois contorne por baixo.",
+  "progressiveHints": [
+    "Quando a caixa fica no caminho do cone de visão, o cão não consegue enxergar atrás dela!",
+    "Use 2× 'empurrar', vire à direita, ande 1 casa, vire à esquerda e ande 3 casas até a caminha."
+  ],
   "movementMode": "grid",
   "theme": "meadow",
   "pedagogy": {
-    "concept": "objetos móveis bloqueando visão (empurrar / puxar)",
+    "concept": "caixa_bloqueio_visao",
     "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "empurrar", "puxar"],
     "idealBlockCount": 8,
     "requireAllCollectibles": false

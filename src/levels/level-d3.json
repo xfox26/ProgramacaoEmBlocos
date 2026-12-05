@@ -6,10 +6,14 @@
   "title": "Escadaria no Jardim",
   "subtitle": "Use um laço repita dentro da sua rotina para subir e descer os degraus!",
   "hint": "Crie 'subir_escada' com repita 2 (pular + pegar): ela funciona tanto para subir quanto para descer os degraus!",
+  "progressiveHints": [
+    "O bloco 'pular' tanto sobe um degrau quanto pula descendo para o degrau abaixo!",
+    "No programa principal: subir_escada → virar à direita → andar → subir_escada → virar à esquerda → andar → subir_escada."
+  ],
   "movementMode": "grid",
   "theme": "meadow",
   "pedagogy": {
-    "concept": "rotina combinada com laço repita em degraus 3D",
+    "concept": "rotina_com_laco",
     "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "pular", "pegar", "repita", "definir_rotina", "chamar_rotina"],
     "idealBlockCount": 11,
     "requireAllCollectibles": true

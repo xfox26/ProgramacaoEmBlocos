@@ -6,10 +6,14 @@
   "title": "Entregador Organizado",
   "subtitle": "Encapsule a entrega de novelos em uma rotina reutilizável!",
   "hint": "Defina 'entregar_novelo' com andar → pegar → andar → soltar → andar e chame entre as curvas!",
+  "progressiveHints": [
+    "Cada trecho repete exatamente a mesma entrega: andar até o novelo, pegar, andar até o cesto, soltar e dar mais 1 passo.",
+    "No programa principal, use apenas 5 blocos: entregar_novelo → virar à direita → entregar_novelo → virar à esquerda → entregar_novelo!"
+  ],
   "movementMode": "grid",
   "theme": "park",
   "pedagogy": {
-    "concept": "encapsular tarefa repetida com pegar e soltar em rotina",
+    "concept": "rotina_entregas",
     "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "pegar", "soltar", "definir_rotina", "chamar_rotina"],
     "idealBlockCount": 11,
     "requireAllCollectibles": true

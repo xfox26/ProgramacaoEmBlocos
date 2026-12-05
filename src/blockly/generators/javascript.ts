@@ -94,6 +94,11 @@ export function registerJavascriptGenerators(): void {
     JavascriptOrder.AWAIT,
   ];
 
+  javascriptGenerator.forBlock['nao_logico'] = (block: Blockly.Block, generator) => {
+    const value = generator.valueToCode(block, 'VALUE', JavascriptOrder.NONE) || 'false';
+    return [`!(${value})`, JavascriptOrder.LOGICAL_NOT];
+  };
+
   javascriptGenerator.forBlock['se_faca'] = (block: Blockly.Block, generator) => {
     const cond = generator.valueToCode(block, 'COND', JavascriptOrder.NONE) || 'false';
     const branch = generator.statementToCode(block, 'DO');

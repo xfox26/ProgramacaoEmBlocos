@@ -1,14 +1,14 @@
 {
   "id": "level-f5",
-  "order": 33,
+  "order": 35,
   "blockGroup": "F",
   "missionCode": "F.5",
   "title": "O Oráculo da Caminha",
-  "subtitle": "Crie a função 'calcular(n)' retornando 'n × 3' para descobrir quantos passos dar em cada lado!",
-  "hint": "Defina 'calcular(n)' com 'retornar n × 3' e use o resultado dentro de 'repita ... vezes' para calcular(2) e calcular(3).",
+  "subtitle": "Crie a função 'calcular(n)' retornando 'n × 2' para descobrir os passos dos 3 lados até a caminha!",
+  "hint": "Defina 'calcular(n)' com 'retornar n × 2' e use o resultado dentro de 'repita ... vezes' para calcular(1), calcular(2) e calcular(3)!",
   "progressiveHints": [
-    "Na função calcular(n), encaixe o bloco de conta 'n × 3' dentro de 'retornar'.",
-    "No programa principal: repita resultado de calcular(2) vezes (andar), vire à direita e repita resultado de calcular(3) vezes (andar)!"
+    "Repare que os 3 lados medem o dobro de 1, 2 e 3: são 2, 4 e 6 passos! Na função calcular(n), encaixe 'n × 2' dentro de 'retornar'.",
+    "No programa principal: repita calcular(1) vezes (andar) → virar à direita → repita calcular(2) vezes (andar) → virar à direita → repita calcular(3) vezes (andar)!"
   ],
   "movementMode": "grid",
   "theme": "night",
@@ -26,8 +26,9 @@
       "valor_numero",
       "repita_expr"
     ],
-    "idealBlockCount": 14,
-    "requireAllCollectibles": false
+    "idealBlockCount": 19,
+    "requireAllCollectibles": false,
+    "requiredBlocks": ["definir_funcao_1", "retornar_valor", "chamar_funcao_ret"]
   },
   "world": {
     "tileSize": 1,
@@ -39,24 +40,19 @@
     },
     "map": [
       "WWWWWWWWW",
+      "WTTTTGGGW",
+      "WTTTTTTGW",
+      "WTTTTTTGW",
+      "WTTTTTTGW",
       "WGGGGGGGW",
-      "WTTTTTTGW",
-      "WTTTTTTGW",
-      "WTTTTTTGW",
-      "WTTTTTTGW",
-      "WTTTTTTGW",
-      "WTTTTTTGW",
-      "WTTTTTTGW",
-      "WTTTTTTGW",
-      "WTTTTTTGW",
       "WWWWWWWWW"
     ],
-    "start": { "x": 1, "z": 1, "yawDeg": 90 },
-    "goal": { "x": 7, "z": 10 },
+    "start": { "x": 5, "z": 1, "yawDeg": 90 },
+    "goal": { "x": 1, "z": 5 },
     "collectibles": []
   },
   "camera": {
-    "offset": [0, 11.5, 11.5],
+    "offset": [0, 9.6, 9.6],
     "lookAtOffset": [0, 0, 0]
   }
 }

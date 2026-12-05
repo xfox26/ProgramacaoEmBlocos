@@ -122,6 +122,11 @@ export function registerPythonGenerators(): void {
     PythonOrder.FUNCTION_CALL,
   ];
 
+  pythonGenerator.forBlock['nao_logico'] = (block: Blockly.Block, generator) => {
+    const value = generator.valueToCode(block, 'VALUE', PythonOrder.LOGICAL_NOT) || 'False';
+    return [`not ${value}`, PythonOrder.LOGICAL_NOT];
+  };
+
   pythonGenerator.forBlock['se_faca'] = (block: Blockly.Block, generator) => {
     const cond = generator.valueToCode(block, 'COND', PythonOrder.NONE) || 'False';
     const branch = generator.statementToCode(block, 'DO');

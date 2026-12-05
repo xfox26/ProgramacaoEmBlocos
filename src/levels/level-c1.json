@@ -6,10 +6,14 @@
   "title": "Silêncio na Grama Alta",
   "subtitle": "Espere o momento certo e abaixe-se na grama alta!",
   "hint": "O cão vigia 2 turnos para o oeste e 2 turnos para o sul. Use esperar antes de entrar e esconder na grama alta quando ele olhar!",
+  "progressiveHints": [
+    "Cada bloco 'esconder' protege o gatinho na grama alta por 1 turno. Comece com 'esperar' na casa inicial para o cão virar para o sul.",
+    "Depois avance pela grama alta (andar, andar), use 'esconder' quando o cão voltar a olhar para o oeste e siga até virar à direita para a caminha!"
+  ],
   "movementMode": "grid",
   "theme": "park",
   "pedagogy": {
-    "concept": "tempo por turno e furtividade (esconder / esperar)",
+    "concept": "furtividade_turnos",
     "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "esconder", "esperar"],
     "idealBlockCount": 8,
     "requireAllCollectibles": false

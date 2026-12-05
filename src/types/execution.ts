@@ -1,4 +1,4 @@
-import type { ActionType } from './actions';
+import type { ActionType, BlockTypeId } from './actions';
 import type { CollectibleVisual, ItemColor } from './level';
 
 /**
@@ -122,6 +122,7 @@ export interface LevelResult {
   blocksUsed: number;
   idealBlockCount: number;
   collectedIds: string[];
+  missingRequiredBlocks?: BlockTypeId[];
   failureReason?: string;
 }
 

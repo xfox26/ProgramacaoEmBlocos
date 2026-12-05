@@ -3,8 +3,8 @@
   "order": 11,
   "blockGroup": "B",
   "missionCode": "B.6",
-  "title": "Escada Repetida",
-  "subtitle": "Use um laço dentro de outro laço (loop aninhado) para percorrer os 3 lados compridos!",
+  "title": "Contorno da Ilha",
+  "subtitle": "Use um laço dentro de outro laço (loop aninhado) para contornar os 3 lados compridos da ilha!",
   "hint": "Cada lado tem 4 passos e 1 curva à direita. Coloque 'repita 4 vezes { andar }' e 'virar à direita' dentro de 'repita 3 vezes'!",
   "progressiveHints": [
     "Você precisa repetir 3 vezes o conjunto de 'andar 4 casas' + 'virar à direita'.",

@@ -9,6 +9,7 @@ import {
 import { ExecutionEngine } from '../engine';
 import { WorldSimulation } from '../simulation';
 import type {
+  BlockTypeId,
   GridLevelDefinition,
   IAnimationPlayer,
   LevelResult,
@@ -38,6 +39,26 @@ function countConnectedBlocks(workspace: Blockly.Workspace): number {
   return count;
 }
 
+function collectConnectedBlockTypes(workspace: Blockly.Workspace): BlockTypeId[] {
+  const types = new Set<BlockTypeId>();
+  const start = workspace.getBlocksByType(START_BLOCK_TYPE, false)[0];
+  const first = start?.getNextBlock();
+  if (first) {
+    for (const block of first.getDescendants(false)) {
+      types.add(block.type as BlockTypeId);
+    }
+  }
+  const functionBlockTypes = ['definir_rotina', 'definir_funcao_1', 'definir_funcao_2'] as const;
+  for (const blockType of functionBlockTypes) {
+    for (const fnBlock of workspace.getBlocksByType(blockType, false)) {
+      for (const block of fnBlock.getDescendants(false)) {
+        types.add(block.type as BlockTypeId);
+      }
+    }
+  }
+  return Array.from(types);
+}
+
 async function runWorkspaceAgainstLevel(
   level: GridLevelDefinition,
   buildChain: (workspace: Blockly.Workspace, start: Blockly.Block) => void,
@@ -50,6 +71,7 @@ async function runWorkspaceAgainstLevel(
     buildChain(workspace, start);
 
     const blocksUsed = countConnectedBlocks(workspace);
+    const usedBlockTypes = collectConnectedBlockTypes(workspace);
     const jsCode = generateExecutableJsFromWorkspace(workspace);
     const pythonProjection = generatePythonFromWorkspace(workspace);
 
@@ -67,6 +89,7 @@ async function runWorkspaceAgainstLevel(
       jsCode,
       pythonProjection,
       blocksUsed,
+      usedBlockTypes,
       mode: 'RUN',
     });
 
@@ -86,12 +109,11 @@ function chainBlocks(blocks: Blockly.Block[]): void {
 }
 
 describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', () => {
-  it('carrega as missões em ordem e valida integridade dos mapas JSON', () => {
-    expect(MVP_LEVELS).toHaveLength(33);
-    expect(MVP_LEVELS.map((l) => l.order)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
-      26, 27, 28, 29, 30, 31, 32, 33,
-    ]);
+  it('carrega as 35 missões em ordem, valida mapas JSON, progressiveHints e conceitos snake_case', () => {
+    expect(MVP_LEVELS).toHaveLength(35);
+    expect(MVP_LEVELS.map((l) => l.order)).toEqual(
+      Array.from({ length: 35 }, (_, idx) => idx + 1),
+    );
     expect(MVP_LEVELS.map((l) => l.missionCode)).toEqual([
       'A.1',
       'A.2',
@@ -121,6 +143,8 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', (
       'E.2',
       'E.3',
       'E.4',
+      'E.5',
+      'E.6',
       'F.1',
       'F.2',
       'F.3',
@@ -131,6 +155,8 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', (
       if (level.movementMode === 'grid') {
         expect(() => validateGridLevel(level)).not.toThrow();
       }
+      expect(level.progressiveHints?.length ?? 0).toBeGreaterThanOrEqual(2);
+      expect(level.pedagogy.concept).toMatch(/^[a-z0-9_]+$/);
     }
   });
 
@@ -170,12 +196,11 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', (
     expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
   });
 
-  it('A.3 (Labirinto do Jardim): curvas complexas atingem 3 estrelas', async () => {
+  it('A.3 (Labirinto do Jardim): curvas complexas suavizadas (9 blocos) atingem 3 estrelas', async () => {
     const level = getLevelById('level-a3') as GridLevelDefinition;
     const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
       chainBlocks([
         start,
-        ws.newBlock('andar'),
         ws.newBlock('andar'),
         ws.newBlock('virar_direita'),
         ws.newBlock('andar'),
@@ -184,7 +209,6 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', (
         ws.newBlock('andar'),
         ws.newBlock('andar'),
         ws.newBlock('virar_esquerda'),
-        ws.newBlock('andar'),
         ws.newBlock('andar'),
       ]);
     });
@@ -313,13 +337,11 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', (
         ws.newBlock('pegar'),
         ws.newBlock('andar'),
         ws.newBlock('soltar'),
-        ws.newBlock('andar'),
         ws.newBlock('virar_direita'),
         ws.newBlock('andar'),
         ws.newBlock('pegar'),
         ws.newBlock('andar'),
         ws.newBlock('soltar'),
-        ws.newBlock('virar_direita'),
         ws.newBlock('andar'),
       ]);
     });
@@ -351,8 +373,9 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', (
     expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
   });
 
-  it('B.6 (Escada Repetida): loop aninhado atinge 3 estrelas', async () => {
+  it('B.6 (Contorno da Ilha): loop aninhado atinge 3 estrelas', async () => {
     const level = getLevelById('level-b6') as GridLevelDefinition;
+    expect(level.title).toBe('Contorno da Ilha');
     const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
       const outer = ws.newBlock('repita');
       outer.setFieldValue(3, 'TIMES');
@@ -512,24 +535,17 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', (
     expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
   });
 
-  it('C.6 (Armazém dos Cães): combina empurrar e puxar com 2 caixas e 2 cães atingindo 3 estrelas', async () => {
+  it('C.6 (Armazém dos Cães): combina empurrar e puxar com 2 caixas e 2 cães (15 blocos) atingindo 3 estrelas', async () => {
     const level = getLevelById('level-c6') as GridLevelDefinition;
     const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
       chainBlocks([
         start,
-        ws.newBlock('andar'),
-        ws.newBlock('virar_esquerda'),
         ws.newBlock('empurrar'),
         ws.newBlock('virar_direita'),
         ws.newBlock('andar'),
         ws.newBlock('virar_esquerda'),
         ws.newBlock('andar'),
         ws.newBlock('andar'),
-        ws.newBlock('virar_direita'),
-        ws.newBlock('andar'),
-        ws.newBlock('virar_esquerda'),
-        ws.newBlock('andar'),
-        ws.newBlock('puxar'),
         ws.newBlock('puxar'),
         ws.newBlock('virar_direita'),
         ws.newBlock('andar'),
@@ -537,8 +553,6 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', (
         ws.newBlock('andar'),
         ws.newBlock('andar'),
         ws.newBlock('virar_esquerda'),
-        ws.newBlock('andar'),
-        ws.newBlock('virar_direita'),
         ws.newBlock('andar'),
         ws.newBlock('andar'),
       ]);
@@ -762,17 +776,9 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', (
         ws.newBlock('virar_direita'),
         ce2,
         ws.newBlock('virar_esquerda'),
-        ws.newBlock('andar'),
-        ws.newBlock('virar_esquerda'),
         ws.newBlock('empurrar'),
-        ws.newBlock('empurrar'),
-        ws.newBlock('virar_direita'),
-        ws.newBlock('andar'),
         ws.newBlock('virar_esquerda'),
-        ws.newBlock('andar'),
         ws.newBlock('miar'),
-        ws.newBlock('andar'),
-        ws.newBlock('andar'),
         ws.newBlock('andar'),
         cpFinal,
       ]);
@@ -783,8 +789,38 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', (
     expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
   });
 
-  it('E.1 (Caminho Seguro): repita + se/senão (path_clear) atinge 3★', async () => {
+  it('E.1 (Colheita Inteligente): repita 7 + se tem item aqui? pega todos os 4 peixinhos com 3★', async () => {
+    const level = getLevelById('level-e3') as GridLevelDefinition;
+    expect(level.missionCode).toBe('E.1');
+    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      const loop = ws.newBlock('repita');
+      loop.setFieldValue(7, 'TIMES');
+      const move = ws.newBlock('andar');
+      const ifBlock = ws.newBlock('se_faca');
+      const sensor = ws.newBlock('sensor_tem_item');
+      const pick = ws.newBlock('pegar');
+
+      start.nextConnection!.connect(loop.previousConnection!);
+      loop.getInput('DO')!.connection!.connect(move.previousConnection!);
+      move.nextConnection!.connect(ifBlock.previousConnection!);
+      ifBlock.getInput('COND')!.connection!.connect(sensor.outputConnection!);
+      ifBlock.getInput('DO')!.connection!.connect(pick.previousConnection!);
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.stars).toBe(3);
+    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+    expect(result.collectedIds).toEqual([
+      'fish-e3-1',
+      'fish-e3-2',
+      'fish-e3-3',
+      'fish-e3-4',
+    ]);
+  });
+
+  it('E.2 (Caminho Seguro): repita + se/senão (path_clear) atinge 3★', async () => {
     const level = getLevelById('level-e1') as GridLevelDefinition;
+    expect(level.missionCode).toBe('E.2');
     const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
       const loop = ws.newBlock('repita');
       loop.setFieldValue(9, 'TIMES');
@@ -805,8 +841,9 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', (
     expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
   });
 
-  it('E.2 (Até a Caminha): while not at_goal() + se/senão (path_clear) atinge 3★', async () => {
+  it('E.3 (Até a Caminha): while not at_goal() + se/senão (path_clear) atinge 3★', async () => {
     const level = getLevelById('level-e2') as GridLevelDefinition;
+    expect(level.missionCode).toBe('E.3');
     const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
       const whileBlock = ws.newBlock('enquanto_nao_meta');
       const ifElse = ws.newBlock('se_senao');
@@ -824,33 +861,6 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', (
     expect(result.passed).toBe(true);
     expect(result.stars).toBe(3);
     expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
-  });
-
-  it('E.3 (Colheita Inteligente): while not at_goal() + se tem item aqui? pega todos os 4 peixinhos com 3★', async () => {
-    const level = getLevelById('level-e3') as GridLevelDefinition;
-    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
-      const whileBlock = ws.newBlock('enquanto_nao_meta');
-      const ifBlock = ws.newBlock('se_faca');
-      const sensor = ws.newBlock('sensor_tem_item');
-      const pick = ws.newBlock('pegar');
-      const move = ws.newBlock('andar');
-
-      start.nextConnection!.connect(whileBlock.previousConnection!);
-      whileBlock.getInput('DO')!.connection!.connect(ifBlock.previousConnection!);
-      ifBlock.getInput('COND')!.connection!.connect(sensor.outputConnection!);
-      ifBlock.getInput('DO')!.connection!.connect(pick.previousConnection!);
-      ifBlock.nextConnection!.connect(move.previousConnection!);
-    });
-
-    expect(result.passed).toBe(true);
-    expect(result.stars).toBe(3);
-    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
-    expect(result.collectedIds).toEqual([
-      'fish-e3-1',
-      'fish-e3-2',
-      'fish-e3-3',
-      'fish-e3-4',
-    ]);
   });
 
   it('E.4 (Patrulha Esperta): while not at_goal() + se cão olhando? esconder senão andar atinge 3★', async () => {
@@ -885,32 +895,155 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', (
     expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
   });
 
-  it('F.1 (Contador de Passos): passos = 4 + repita_expr(passos) atinge 3★', async () => {
+  it('E.5 (Trilha dos Tesouros): combina 2 sensores (tem item + caminho livre) no mesmo laço com 3★', async () => {
+    const level = getLevelById('level-e5') as GridLevelDefinition;
+    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      const whileBlock = ws.newBlock('enquanto_nao_meta');
+
+      const ifItem = ws.newBlock('se_faca');
+      const itemSensor = ws.newBlock('sensor_tem_item');
+      const pick = ws.newBlock('pegar');
+      ifItem.getInput('COND')!.connection!.connect(itemSensor.outputConnection!);
+      ifItem.getInput('DO')!.connection!.connect(pick.previousConnection!);
+
+      const ifPath = ws.newBlock('se_senao');
+      const pathSensor = ws.newBlock('sensor_caminho_livre');
+      const move = ws.newBlock('andar');
+      const turn = ws.newBlock('virar_direita');
+      ifPath.getInput('COND')!.connection!.connect(pathSensor.outputConnection!);
+      ifPath.getInput('DO')!.connection!.connect(move.previousConnection!);
+      ifPath.getInput('ELSE')!.connection!.connect(turn.previousConnection!);
+
+      start.nextConnection!.connect(whileBlock.previousConnection!);
+      whileBlock.getInput('DO')!.connection!.connect(ifItem.previousConnection!);
+      ifItem.nextConnection!.connect(ifPath.previousConnection!);
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.stars).toBe(3);
+    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+    expect(result.collectedIds).toEqual([
+      'fish-e5-1',
+      'fish-e5-2',
+      'fish-e5-3',
+      'fish-e5-4',
+    ]);
+  });
+
+  it('E.6 (Guardião do Labirinto): combina nao_logico + caminho_livre + cao_olhando com 3★ (sem nao_logico = 2★)', async () => {
+    const level = getLevelById('level-e6') as GridLevelDefinition;
+
+    // Solução usando não lógico + 2 sensores -> 3★
+    const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      const whileBlock = ws.newBlock('enquanto_nao_meta');
+
+      const ifBlocked = ws.newBlock('se_faca');
+      const notBlock = ws.newBlock('nao_logico');
+      const pathSensor = ws.newBlock('sensor_caminho_livre');
+      const turn = ws.newBlock('virar_direita');
+      notBlock.getInput('VALUE')!.connection!.connect(pathSensor.outputConnection!);
+      ifBlocked.getInput('COND')!.connection!.connect(notBlock.outputConnection!);
+      ifBlocked.getInput('DO')!.connection!.connect(turn.previousConnection!);
+
+      const ifDog = ws.newBlock('se_senao');
+      const dogSensor = ws.newBlock('sensor_cao_olhando');
+      const hide = ws.newBlock('esconder');
+      const move = ws.newBlock('andar');
+      ifDog.getInput('COND')!.connection!.connect(dogSensor.outputConnection!);
+      ifDog.getInput('DO')!.connection!.connect(hide.previousConnection!);
+      ifDog.getInput('ELSE')!.connection!.connect(move.previousConnection!);
+
+      start.nextConnection!.connect(whileBlock.previousConnection!);
+      whileBlock.getInput('DO')!.connection!.connect(ifBlocked.previousConnection!);
+      ifBlocked.nextConnection!.connect(ifDog.previousConnection!);
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.stars).toBe(3);
+    expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+    expect(result.missingRequiredBlocks).toBeUndefined();
+
+    // Solução alternativa sem usar nao_logico (se_senao aninhado) conclui mas recebe 2★
+    const withoutNot = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      const whileBlock = ws.newBlock('enquanto_nao_meta');
+      const ifPath = ws.newBlock('se_senao');
+      const pathSensor = ws.newBlock('sensor_caminho_livre');
+      const turn = ws.newBlock('virar_direita');
+
+      const ifDog = ws.newBlock('se_senao');
+      const dogSensor = ws.newBlock('sensor_cao_olhando');
+      const hide = ws.newBlock('esconder');
+      const move = ws.newBlock('andar');
+      ifDog.getInput('COND')!.connection!.connect(dogSensor.outputConnection!);
+      ifDog.getInput('DO')!.connection!.connect(hide.previousConnection!);
+      ifDog.getInput('ELSE')!.connection!.connect(move.previousConnection!);
+
+      ifPath.getInput('COND')!.connection!.connect(pathSensor.outputConnection!);
+      ifPath.getInput('DO')!.connection!.connect(ifDog.previousConnection!);
+      ifPath.getInput('ELSE')!.connection!.connect(turn.previousConnection!);
+
+      start.nextConnection!.connect(whileBlock.previousConnection!);
+      whileBlock.getInput('DO')!.connection!.connect(ifPath.previousConnection!);
+    });
+
+    expect(withoutNot.passed).toBe(true);
+    expect(withoutNot.stars).toBe(2);
+    expect(withoutNot.missingRequiredBlocks).toEqual(['nao_logico']);
+  });
+
+  it('F.1 (Contador de Passos): passos = 3 nos 3 trechos atinge 3★ (hardcode sem variável = 2★)', async () => {
     const level = getLevelById('level-f1') as GridLevelDefinition;
+
+    // Anti-cheese: usar números diretos sem variável completa, mas ganha apenas 2★
+    const noVar = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      const makeRep = () => {
+        const rep = ws.newBlock('repita_expr');
+        const num = ws.newBlock('valor_numero');
+        num.setFieldValue(3, 'VALUE');
+        const mv = ws.newBlock('andar');
+        rep.getInput('TIMES')!.connection!.connect(num.outputConnection!);
+        rep.getInput('DO')!.connection!.connect(mv.previousConnection!);
+        return rep;
+      };
+      chainBlocks([
+        start,
+        makeRep(),
+        ws.newBlock('virar_direita'),
+        makeRep(),
+        ws.newBlock('virar_esquerda'),
+        makeRep(),
+      ]);
+    });
+    expect(noVar.passed).toBe(true);
+    expect(noVar.stars).toBe(2);
+    expect(noVar.missingRequiredBlocks).toEqual(['definir_variavel', 'ler_variavel']);
+
     const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
       const setVar = ws.newBlock('definir_variavel');
       setVar.setFieldValue('passos', 'VAR');
-      const num4 = ws.newBlock('valor_numero');
-      num4.setFieldValue(4, 'VALUE');
-      setVar.getInput('VALUE')!.connection!.connect(num4.outputConnection!);
+      const num3 = ws.newBlock('valor_numero');
+      num3.setFieldValue(3, 'VALUE');
+      setVar.getInput('VALUE')!.connection!.connect(num3.outputConnection!);
 
-      const rep1 = ws.newBlock('repita_expr');
-      const read1 = ws.newBlock('ler_variavel');
-      read1.setFieldValue('passos', 'VAR');
-      const move1 = ws.newBlock('andar');
-      rep1.getInput('TIMES')!.connection!.connect(read1.outputConnection!);
-      rep1.getInput('DO')!.connection!.connect(move1.previousConnection!);
+      const makeVarRep = () => {
+        const rep = ws.newBlock('repita_expr');
+        const read = ws.newBlock('ler_variavel');
+        read.setFieldValue('passos', 'VAR');
+        const move = ws.newBlock('andar');
+        rep.getInput('TIMES')!.connection!.connect(read.outputConnection!);
+        rep.getInput('DO')!.connection!.connect(move.previousConnection!);
+        return rep;
+      };
 
-      const turn = ws.newBlock('virar_direita');
-
-      const rep2 = ws.newBlock('repita_expr');
-      const read2 = ws.newBlock('ler_variavel');
-      read2.setFieldValue('passos', 'VAR');
-      const move2 = ws.newBlock('andar');
-      rep2.getInput('TIMES')!.connection!.connect(read2.outputConnection!);
-      rep2.getInput('DO')!.connection!.connect(move2.previousConnection!);
-
-      chainBlocks([start, setVar, rep1, turn, rep2]);
+      chainBlocks([
+        start,
+        setVar,
+        makeVarRep(),
+        ws.newBlock('virar_direita'),
+        makeVarRep(),
+        ws.newBlock('virar_esquerda'),
+        makeVarRep(),
+      ]);
     });
 
     expect(result.passed).toBe(true);
@@ -987,8 +1120,43 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', (
     ]);
   });
 
-  it('F.3 (Pontes Sob Medida): def atravessar(largura) com chamadas 2, 4, 3 atinge 3★', async () => {
+  it('F.3 (Pontes Sob Medida): def atravessar(largura) com 2, 3, 4 atinge 3★ (14 blocos vs 16+ sem função)', async () => {
     const level = getLevelById('level-f3') as GridLevelDefinition;
+
+    // Anti-cheese: sem função gasta mais blocos (16) E não usa definir_funcao_1 -> 2★
+    const noFn = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      const rep3 = ws.newBlock('repita_expr');
+      const n3 = ws.newBlock('valor_numero');
+      n3.setFieldValue(3, 'VALUE');
+      rep3.getInput('TIMES')!.connection!.connect(n3.outputConnection!);
+      rep3.getInput('DO')!.connection!.connect(ws.newBlock('andar').previousConnection!);
+
+      const rep4 = ws.newBlock('repita_expr');
+      const n4 = ws.newBlock('valor_numero');
+      n4.setFieldValue(4, 'VALUE');
+      rep4.getInput('TIMES')!.connection!.connect(n4.outputConnection!);
+      rep4.getInput('DO')!.connection!.connect(ws.newBlock('andar').previousConnection!);
+
+      chainBlocks([
+        start,
+        ws.newBlock('andar'),
+        ws.newBlock('andar'),
+        ws.newBlock('pular'),
+        ws.newBlock('pegar'),
+        ws.newBlock('virar_direita'),
+        rep3,
+        ws.newBlock('pular'),
+        ws.newBlock('pegar'),
+        ws.newBlock('virar_direita'),
+        rep4,
+        ws.newBlock('pular'),
+        ws.newBlock('pegar'),
+      ]);
+    });
+    expect(noFn.passed).toBe(true);
+    expect(noFn.blocksUsed).toBeGreaterThan(level.pedagogy.idealBlockCount);
+    expect(noFn.stars).toBe(2);
+
     const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
       const defFn = ws.newBlock('definir_funcao_1');
       defFn.setFieldValue('atravessar', 'NAME');
@@ -999,39 +1167,37 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', (
       const move = ws.newBlock('andar');
       rep.getInput('TIMES')!.connection!.connect(readLarg.outputConnection!);
       rep.getInput('DO')!.connection!.connect(move.previousConnection!);
+      const jump = ws.newBlock('pular');
+      const pick = ws.newBlock('pegar');
+      chainBlocks([rep, jump, pick]);
       defFn.getInput('BODY')!.connection!.connect(rep.previousConnection!);
 
-      const c1 = ws.newBlock('chamar_funcao_1');
-      c1.setFieldValue('atravessar', 'NAME');
-      const v2 = ws.newBlock('valor_numero');
-      v2.setFieldValue(2, 'VALUE');
-      c1.getInput('ARG')!.connection!.connect(v2.outputConnection!);
+      const makeCall = (arg: number) => {
+        const call = ws.newBlock('chamar_funcao_1');
+        call.setFieldValue('atravessar', 'NAME');
+        const val = ws.newBlock('valor_numero');
+        val.setFieldValue(arg, 'VALUE');
+        call.getInput('ARG')!.connection!.connect(val.outputConnection!);
+        return call;
+      };
 
-      const right = ws.newBlock('virar_direita');
-
-      const c2 = ws.newBlock('chamar_funcao_1');
-      c2.setFieldValue('atravessar', 'NAME');
-      const v4 = ws.newBlock('valor_numero');
-      v4.setFieldValue(4, 'VALUE');
-      c2.getInput('ARG')!.connection!.connect(v4.outputConnection!);
-
-      const left = ws.newBlock('virar_esquerda');
-
-      const c3 = ws.newBlock('chamar_funcao_1');
-      c3.setFieldValue('atravessar', 'NAME');
-      const v3 = ws.newBlock('valor_numero');
-      v3.setFieldValue(3, 'VALUE');
-      c3.getInput('ARG')!.connection!.connect(v3.outputConnection!);
-
-      chainBlocks([start, c1, right, c2, left, c3]);
+      chainBlocks([
+        start,
+        makeCall(2),
+        ws.newBlock('virar_direita'),
+        makeCall(3),
+        ws.newBlock('virar_direita'),
+        makeCall(4),
+      ]);
     });
 
     expect(result.passed).toBe(true);
     expect(result.stars).toBe(3);
     expect(result.blocksUsed).toBe(level.pedagogy.idealBlockCount);
+    expect(result.collectedIds).toEqual(['fish-f3-1', 'fish-f3-2', 'fish-f3-3']);
   });
 
-  it('F.4 (Correio Parametrizado): def entregar(ida, volta) entrega 2 novelos assimétricos com 3★', async () => {
+  it('F.4 (Correio Parametrizado): def entregar(ida, volta) entrega 2 novelos em 17 blocos com 3★', async () => {
     const level = getLevelById('level-f4') as GridLevelDefinition;
     const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
       const defFn = ws.newBlock('definir_funcao_2');
@@ -1061,21 +1227,14 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', (
       chainBlocks([pick, repIda, drop, r1, r2, repVolta]);
       defFn.getInput('BODY')!.connection!.connect(pick.previousConnection!);
 
-      const step1 = ws.newBlock('andar');
       const call1 = ws.newBlock('chamar_funcao_2');
       call1.setFieldValue('entregar', 'NAME');
       const a1 = ws.newBlock('valor_numero');
-      a1.setFieldValue(2, 'VALUE');
+      a1.setFieldValue(3, 'VALUE');
       const b1 = ws.newBlock('valor_numero');
-      b1.setFieldValue(3, 'VALUE');
+      b1.setFieldValue(4, 'VALUE');
       call1.getInput('ARG1')!.connection!.connect(a1.outputConnection!);
       call1.getInput('ARG2')!.connection!.connect(b1.outputConnection!);
-
-      const left1 = ws.newBlock('virar_esquerda');
-      const step2 = ws.newBlock('andar');
-      const step3 = ws.newBlock('andar');
-      const left2 = ws.newBlock('virar_esquerda');
-      const step4 = ws.newBlock('andar');
 
       const call2 = ws.newBlock('chamar_funcao_2');
       call2.setFieldValue('entregar', 'NAME');
@@ -1086,7 +1245,7 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', (
       call2.getInput('ARG1')!.connection!.connect(a2.outputConnection!);
       call2.getInput('ARG2')!.connection!.connect(b2.outputConnection!);
 
-      chainBlocks([start, step1, call1, left1, step2, step3, left2, step4, call2]);
+      chainBlocks([start, call1, call2]);
     });
 
     expect(result.passed).toBe(true);
@@ -1095,32 +1254,35 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', (
     expect(result.collectedIds).toEqual(['yarn-f4-blue', 'yarn-f4-yellow']);
   });
 
-  it('F.5 (O Oráculo da Caminha): def calcular(n) com return n * 3 atinge 3★ (melhor que 16 blocos lineares)', async () => {
+  it('F.5 (O Oráculo da Caminha): def calcular(n) com return n * 2 atinge 3★ (sem return = 2★)', async () => {
     const level = getLevelById('level-f5') as GridLevelDefinition;
 
-    const linear = await runWorkspaceAgainstLevel(level, (ws, start) => {
+    // Anti-cheese: usar repita_expr direto com 2, 4, 6 sem função/return ganha apenas 2★
+    const noReturn = await runWorkspaceAgainstLevel(level, (ws, start) => {
+      const makeRep = (count: number) => {
+        const rep = ws.newBlock('repita_expr');
+        const num = ws.newBlock('valor_numero');
+        num.setFieldValue(count, 'VALUE');
+        rep.getInput('TIMES')!.connection!.connect(num.outputConnection!);
+        rep.getInput('DO')!.connection!.connect(ws.newBlock('andar').previousConnection!);
+        return rep;
+      };
       chainBlocks([
         start,
-        ws.newBlock('andar'),
-        ws.newBlock('andar'),
-        ws.newBlock('andar'),
-        ws.newBlock('andar'),
-        ws.newBlock('andar'),
-        ws.newBlock('andar'),
+        makeRep(2),
         ws.newBlock('virar_direita'),
-        ws.newBlock('andar'),
-        ws.newBlock('andar'),
-        ws.newBlock('andar'),
-        ws.newBlock('andar'),
-        ws.newBlock('andar'),
-        ws.newBlock('andar'),
-        ws.newBlock('andar'),
-        ws.newBlock('andar'),
-        ws.newBlock('andar'),
+        makeRep(4),
+        ws.newBlock('virar_direita'),
+        makeRep(6),
       ]);
     });
-    expect(linear.passed).toBe(true);
-    expect(linear.stars).toBeLessThan(3);
+    expect(noReturn.passed).toBe(true);
+    expect(noReturn.stars).toBe(2);
+    expect(noReturn.missingRequiredBlocks).toEqual([
+      'definir_funcao_1',
+      'retornar_valor',
+      'chamar_funcao_ret',
+    ]);
 
     const result = await runWorkspaceAgainstLevel(level, (ws, start) => {
       const defFn = ws.newBlock('definir_funcao_1');
@@ -1131,36 +1293,34 @@ describe('Validação e Solubilidade das Missões (Blocos A, B, C, D, E e F)', (
       mul.setFieldValue('*', 'OP');
       const readN = ws.newBlock('ler_variavel');
       readN.setFieldValue('n', 'VAR');
-      const num3 = ws.newBlock('valor_numero');
-      num3.setFieldValue(3, 'VALUE');
+      const num2 = ws.newBlock('valor_numero');
+      num2.setFieldValue(2, 'VALUE');
       mul.getInput('A')!.connection!.connect(readN.outputConnection!);
-      mul.getInput('B')!.connection!.connect(num3.outputConnection!);
+      mul.getInput('B')!.connection!.connect(num2.outputConnection!);
       ret.getInput('VALUE')!.connection!.connect(mul.outputConnection!);
       defFn.getInput('BODY')!.connection!.connect(ret.previousConnection!);
 
-      const rep1 = ws.newBlock('repita_expr');
-      const call1 = ws.newBlock('chamar_funcao_ret');
-      call1.setFieldValue('calcular', 'NAME');
-      const v2 = ws.newBlock('valor_numero');
-      v2.setFieldValue(2, 'VALUE');
-      call1.getInput('ARG')!.connection!.connect(v2.outputConnection!);
-      const move1 = ws.newBlock('andar');
-      rep1.getInput('TIMES')!.connection!.connect(call1.outputConnection!);
-      rep1.getInput('DO')!.connection!.connect(move1.previousConnection!);
+      const makeCalcRep = (arg: number) => {
+        const rep = ws.newBlock('repita_expr');
+        const call = ws.newBlock('chamar_funcao_ret');
+        call.setFieldValue('calcular', 'NAME');
+        const val = ws.newBlock('valor_numero');
+        val.setFieldValue(arg, 'VALUE');
+        call.getInput('ARG')!.connection!.connect(val.outputConnection!);
+        const move = ws.newBlock('andar');
+        rep.getInput('TIMES')!.connection!.connect(call.outputConnection!);
+        rep.getInput('DO')!.connection!.connect(move.previousConnection!);
+        return rep;
+      };
 
-      const right = ws.newBlock('virar_direita');
-
-      const rep2 = ws.newBlock('repita_expr');
-      const call2 = ws.newBlock('chamar_funcao_ret');
-      call2.setFieldValue('calcular', 'NAME');
-      const v3 = ws.newBlock('valor_numero');
-      v3.setFieldValue(3, 'VALUE');
-      call2.getInput('ARG')!.connection!.connect(v3.outputConnection!);
-      const move2 = ws.newBlock('andar');
-      rep2.getInput('TIMES')!.connection!.connect(call2.outputConnection!);
-      rep2.getInput('DO')!.connection!.connect(move2.previousConnection!);
-
-      chainBlocks([start, rep1, right, rep2]);
+      chainBlocks([
+        start,
+        makeCalcRep(1),
+        ws.newBlock('virar_direita'),
+        makeCalcRep(2),
+        ws.newBlock('virar_direita'),
+        makeCalcRep(3),
+      ]);
     });
 
     expect(result.passed).toBe(true);

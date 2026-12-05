@@ -102,6 +102,8 @@ export interface LevelPedagogy {
   allowedBlocks: BlockTypeId[];
   idealBlockCount: number;
   requireAllCollectibles: boolean;
+  /** Blocos conceituais exigidos para conquistar 3★ (sem impedir 2★). */
+  requiredBlocks?: BlockTypeId[];
 }
 
 export interface CameraConfig {

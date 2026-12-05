@@ -4,18 +4,18 @@
   "blockGroup": "A",
   "missionCode": "A.3",
   "title": "Labirinto do Jardim",
-  "subtitle": "Faça várias curvas para a direita e para a esquerda pelo caminho sinuoso!",
+  "subtitle": "Faça curvas para a direita e para a esquerda pelo caminho sinuoso!",
   "hint": "Observe a seta amarela no chão antes de virar: quando o gatinho olha para baixo, a esquerda dele aponta para a direita da tela!",
   "progressiveHints": [
-    "Comece andando 2 vezes, vire à direita e ande mais 2 vezes.",
-    "Lá embaixo, vire à esquerda para ir para a direita da tela, ande 2 vezes, vire à esquerda e suba 2 vezes!"
+    "Comece andando 1 casa, vire à direita e ande 2 casas para baixo.",
+    "Lá embaixo, vire à esquerda, ande 2 casas, vire à esquerda de novo e suba 1 casa até a caminha!"
   ],
   "movementMode": "grid",
   "theme": "park",
   "pedagogy": {
     "concept": "curvas_complexas",
     "allowedBlocks": ["andar", "virar_esquerda", "virar_direita"],
-    "idealBlockCount": 11,
+    "idealBlockCount": 9,
     "requireAllCollectibles": false
   },
   "world": {
@@ -28,18 +28,18 @@
       "R": { "type": "obstacle", "height": 0, "visual": "rock" }
     },
     "map": [
-      "WWWWWWW",
-      "WGGGTGW",
-      "WTWGTGW",
-      "WRRGGGW",
-      "WWWWWWW"
+      "WWWWWW",
+      "WGGTTW",
+      "WTGTGW",
+      "WRGGGW",
+      "WWWWWW"
     ],
     "start": { "x": 1, "z": 1, "yawDeg": 90 },
-    "goal": { "x": 5, "z": 1 },
+    "goal": { "x": 4, "z": 2 },
     "collectibles": []
   },
   "camera": {
-    "offset": [0, 7.6, 7.6],
+    "offset": [0, 7.4, 7.4],
     "lookAtOffset": [0, 0, 0]
   }
 }

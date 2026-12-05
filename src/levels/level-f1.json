@@ -1,14 +1,14 @@
 {
   "id": "level-f1",
-  "order": 29,
+  "order": 31,
   "blockGroup": "F",
   "missionCode": "F.1",
   "title": "Contador de Passos",
-  "subtitle": "Guarde o número 4 na variável 'passos' e use ela duas vezes para chegar à caminha!",
-  "hint": "Defina passos = 4 no início e use 'repita passos vezes' nos dois trechos do caminho em L.",
+  "subtitle": "Guarde o número 3 na variável 'passos' e use ela nos 3 trechos do caminho!",
+  "hint": "Defina passos = 3 no início e use 'repita passos vezes' com 'andar' nos 3 trechos em zigue-zague!",
   "progressiveHints": [
-    "Encaixe 'definir passos = 4' logo abaixo de Quando clicar em Executar.",
-    "Depois use 'repita passos vezes' com 'andar', vire à direita e use 'repita passos vezes' com 'andar' de novo!"
+    "Encaixe 'definir passos = 3' logo abaixo de Quando clicar em Executar — assim você controla os 3 trechos em um só lugar!",
+    "Depois faça: repita passos (andar) → virar à direita → repita passos (andar) → virar à esquerda → repita passos (andar)!"
   ],
   "movementMode": "grid",
   "theme": "meadow",
@@ -23,8 +23,9 @@
       "valor_numero",
       "repita_expr"
     ],
-    "idealBlockCount": 9,
-    "requireAllCollectibles": false
+    "idealBlockCount": 13,
+    "requireAllCollectibles": false,
+    "requiredBlocks": ["definir_variavel", "ler_variavel"]
   },
   "world": {
     "tileSize": 1,
@@ -35,20 +36,19 @@
       "T": { "type": "obstacle", "height": 0, "visual": "tree" }
     },
     "map": [
-      "WWWWWWW",
-      "WGGGGGW",
-      "WTTTTGW",
-      "WTTTTGW",
-      "WTTTTGW",
-      "WTTTTGW",
-      "WWWWWWW"
+      "WWWWWWWWW",
+      "WGGGGWWWW",
+      "WTTTGWWWW",
+      "WTTTGWWWW",
+      "WTTTGGGGW",
+      "WWWWWWWWW"
     ],
     "start": { "x": 1, "z": 1, "yawDeg": 90 },
-    "goal": { "x": 5, "z": 5 },
+    "goal": { "x": 7, "z": 4 },
     "collectibles": []
   },
   "camera": {
-    "offset": [0, 8.2, 8.2],
+    "offset": [0, 9.0, 9.0],
     "lookAtOffset": [0, 0, 0]
   }
 }

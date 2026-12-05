@@ -5,17 +5,17 @@
   "missionCode": "B.4",
   "title": "Entregas Coloridas",
   "subtitle": "O gatinho só carrega 1 novelo por vez na mochila! Entregue cada novelo no cesto da mesma cor.",
-  "hint": "Pegue o novelo azul, leve até o cesto azul e solte. Depois pegue o novelo amarelo, leve ao cesto amarelo, solte e vá para a caminha.",
+  "hint": "Pegue o novelo azul, leve até o cesto azul e solte. Depois vire à direita, pegue o novelo amarelo, solte no cesto amarelo e chegue na caminha!",
   "progressiveHints": [
     "Use 'pegar item' no novelo azul e 'soltar item' quando estiver em cima do cesto azul.",
-    "Depois vire à direita na ponta do caminho para pegar o novelo amarelo e soltá-lo no cesto amarelo!"
+    "No cesto azul, vire à direita para descer até o novelo amarelo, pegar, entregar no cesto amarelo e dar o último passo!"
   ],
   "movementMode": "grid",
   "theme": "park",
   "pedagogy": {
     "concept": "pegar_soltar_mochila",
     "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "pegar", "soltar"],
-    "idealBlockCount": 12,
+    "idealBlockCount": 10,
     "requireAllCollectibles": true
   },
   "world": {
@@ -27,25 +27,26 @@
       "T": { "type": "obstacle", "height": 0, "visual": "tree" }
     },
     "map": [
-      "WWWWWWW",
-      "WGGGGGW",
-      "WGTWGTW",
-      "WGGGGGW",
-      "WWWWWWW"
+      "WWWWWW",
+      "WGGGTW",
+      "WTTGTW",
+      "WTTGTW",
+      "WTTGTW",
+      "WWWWWW"
     ],
     "start": { "x": 1, "z": 1, "yawDeg": 90 },
-    "goal": { "x": 3, "z": 3 },
+    "goal": { "x": 3, "z": 4 },
     "collectibles": [
       { "id": "yarn-blue", "x": 2, "z": 1, "visual": "yarn", "color": "blue" },
-      { "id": "yarn-yellow", "x": 4, "z": 2, "visual": "yarn", "color": "yellow" }
+      { "id": "yarn-yellow", "x": 3, "z": 2, "visual": "yarn", "color": "yellow" }
     ],
     "dropZones": [
       { "id": "zone-blue", "x": 3, "z": 1, "acceptedColor": "blue", "visual": "basket" },
-      { "id": "zone-yellow", "x": 4, "z": 3, "acceptedColor": "yellow", "visual": "basket" }
+      { "id": "zone-yellow", "x": 3, "z": 3, "acceptedColor": "yellow", "visual": "basket" }
     ]
   },
   "camera": {
-    "offset": [0, 7.5, 7.5],
+    "offset": [0, 7.6, 7.6],
     "lookAtOffset": [0, 0, 0]
   }
 }

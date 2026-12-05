@@ -6,10 +6,14 @@
   "title": "Missão Dupla no Quintal",
   "subtitle": "Divida o desafio em duas rotinas: tapar_vigia e passar_escondido!",
   "hint": "Defina 'tapar_vigia' (2 empurrões + contorno por baixo) e 'passar_escondido' (andar + esconder + andar), depois alterne as duas!",
+  "progressiveHints": [
+    "Na rotina 'tapar_vigia', empurre a caixa 2 vezes, vire à direita, ande 1 casa, vire à esquerda e ande 1 casa.",
+    "Na rotina 'passar_escondido', coloque andar → esconder → andar. No principal, chame: tapar_vigia, passar_escondido, tapar_vigia, passar_escondido!"
+  ],
   "movementMode": "grid",
   "theme": "night",
   "pedagogy": {
-    "concept": "decomposição do problema em 2 rotinas distintas",
+    "concept": "decomposicao_duas_rotinas",
     "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "empurrar", "esconder", "esperar", "definir_rotina", "chamar_rotina"],
     "idealBlockCount": 15,
     "requireAllCollectibles": false
