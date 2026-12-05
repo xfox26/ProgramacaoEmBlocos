@@ -1,125 +1,79 @@
 # Roadmap Técnico e Pedagógico — Gatinho Aventureiro 3D
 
-Este roteiro divide a construção do MVP (e a ponte para o pós-MVP 360°) em **etapas pequenas, lógicas e testáveis**. Cada subpasso tem entregas claras e critérios de verificação antes de avançarmos.
+Este roteiro organiza o projeto em **3 grandes frentes**:
+1. **MVP Base (Etapas 0–4 — Concluídas ✅):** Arquitetura fundacional, Blockly PT-BR (`Zelos`), Three.js, Motor Assíncrono sincronizado e 5 primeiras fases.
+2. **Categoria de Missões (Trilha Pedagógica Completa):** Organização curricular de todas as missões em Grade (Blocos A–F), 360° (Bloco G) e Modo Hardcore.
+3. **Etapas Técnicas de Implementação (Etapas 5–12):** Marcos incrementais e testáveis para construir cada novo bloco de mecânicas e missões.
 
 ---
 
-## Etapa 0 — Fundação, Controle, Ferramentas e Contratos Base ✅
-**Objetivo:** Preparar o repositório, instalar dependências, registrar decisões e definir os contratos TypeScript puros antes de escrever qualquer lógica de jogo.
+# Parte 1 — Fundação e MVP Técnico (Concluído ✅)
 
-- **0.1 Configuração e Toolchain:** `.gitignore`, `package.json`, `tsconfig.json` (`strict: true`), `vite.config.ts`, `vitest.config.ts`, `index.html` (`pt-BR`).
-- **0.2 Dependências instaladas:** `react`, `react-dom`, `blockly`, `three`, `vite`, `@vitejs/plugin-react`, `typescript`, `vitest`, `@types/react`, `@types/react-dom`, `@types/three`, `@types/node`.
-- **0.3 Documentação e Controle:** `README.md`, `TASKS.md`, `docs/ROADMAP.md`, `docs/DECISIONS.md`, `docs/LEVEL_SCHEMA.md`.
-- **0.4 Contratos base (`src/types/`):** `actions.ts`, `level.ts`, `execution.ts`, `index.ts`, além de `src/styles/` e casca mínima `src/app/App.tsx`.
-- **Critério de Pronto:** `npm run typecheck`, `npm test` e `npm run build` passam com código `0`.
-
----
-
-## Etapa 1 — Layout Dividido, Blockly (PT-BR) e Painel Python (Inglês)
-
-### 1.1 Casca da Interface (`src/ui/`)
-- Criar `SplitLayout.tsx` (painel esquerdo Blockly + painel direito 3D + barra superior + divisória responsiva).
-- Criar `LevelHeader.tsx` (título da fase, contador ao vivo `Blocos: X / Y ⭐`, botão 💡 *Dica*, seletor de fases).
-- Criar `Toolbar.tsx` (botões *Executar*, *Passo a Passo*, *Parar / Resetar*, seletor de *Velocidade*: Lento / Normal / Rápido, botão de *Mudo* e toggle do painel Python).
-- Criar `PythonPanel.tsx` (recolhível, linhas numeradas, colorização sintática leve sem Monaco, destaque da(s) linha(s) ativa(s) com *auto-scroll* e suporte a *hover* para destaque reverso no Blockly).
-
-### 1.2 Editor Visual Blockly (`src/blockly/`)
-- Configurar `BlocklyController.ts` com renderizador **`Zelos`** (estilo Scratch), tradução `blockly/msg/pt-br`, redimensionamento automático com `ResizeObserver` e método `dispose()`.
-- Criar bloco chapéu fixo (`startBlock.ts`): **`Quando clicar em Executar`** (não deletável) + habilitação da regra `disableOrphans` (blocos soltos ficam visualmente esmaecidos e não são compilados).
-- Criar blocos do MVP 100% em PT-BR com ícones visuais intuitivos (incluindo setas curvas `↺` e `↻`):
-  - Movimento (`motionBlocks.ts`): `andar`, `virar_esquerda`, `virar_direita`.
-  - Ações (`actionBlocks.ts`): `pular`, `pegar`.
-  - Controle (`controlBlocks.ts`): `repita [N] vezes` (com seletor numérico simples e seguro de 1 a 20/99).
-- Implementar `toolboxBuilder.ts` para exibir apenas os blocos listados em `level.pedagogy.allowedBlocks`.
-
-### 1.3 Geradores JS/Python e Mapeamento Sincronizado (`src/blockly/generators/`)
-- Implementar `javascript.ts`: gera corpo `async` chamando `await api.exec("ACTION", "blockId")` e `await api.loopTick("blockId", iter, total)` somente a partir do bloco chapéu inicial, com sanitização numérica do campo `N`.
-- Implementar `python.ts`: gera código Python real com funções em inglês (`move_forward()`, `turn_left()`, `turn_right()`, `jump()`, `pick_item()`, `for i in range(N):`) instrumentado com `#@@BID:<blockId>@@`.
-- Implementar `pythonMapper.ts`: extrai os marcadores e devolve `PythonProjection` (`lines` limpas + `blockToLines: Map<string, number[]>`).
-- **Critério de Pronto da Etapa 1:**
-  - Arrastar blocos no navegador atualiza o painel Python instantaneamente com as funções em inglês e sintaxe válida.
-  - Suíte Vitest valida `pythonMapper.ts` (sequências repetidas, laços simples, laços aninhados e contagem de blocos ignorando o bloco chapéu e blocos órfãos).
-  - `npm run typecheck && npm test && npm run build`.
+- **Etapa 0 — Fundação, Controle, Ferramentas e Contratos Base ✅**
+- **Etapa 1 — Layout Dividido, Blockly (PT-BR) e Painel Python (Inglês) ✅**
+- **Etapa 2 — Mundo 3D (Three.js), Grade e Gatinho Aventureiro ✅**
+- **Etapa 3 — Simulação Pura e Motor de Execução Sincronizado ✅**
+- **Etapa 4 — 5 Fases Iniciais, Estrelas, Dicas, Áudio e Persistência ✅**
 
 ---
 
-## Etapa 2 — Mundo 3D (Three.js), Grade e Gatinho Aventureiro
+# Parte 2 — Missões (Trilha Pedagógica)
 
-### 2.1 Cena Base e Câmera (`src/world3d/Scene3DController.ts`)
-- Configurar `WebGLRenderer` (antialias, sombras suaves, pixelRatio limitado a `2`), iluminação quente/alegre (hemisférica + direcional com sombras) e céu colorido.
-- Implementar câmera isométrica otimizada por fase com botões para **girar 90°** ao redor do centro da fase (interpolação suave e limites seguros de elevação).
-- Garantir `ResizeObserver` e `dispose()` completo de geometrias, materiais e renderer.
+> **Catálogo detalhado completo:** consulte [docs/MISSIONS.md](MISSIONS.md) para a lista missão por missão, títulos, conceitos e mecânicas.
 
-### 2.2 Construtor de Cenário Orientado a Dados (`src/world3d/LevelBuilder3D.ts`)
-- Construir terrenos a partir de `GridWorldDefinition` com blocos *low-poly/voxel* coloridos, suporte a elevações (`height * elevationStep`), água animada suavemente, poças puláveis (`puddle`), árvores/pedras/arbustos decorativos.
-- Renderizar coletáveis flutuantes e giratórios (peixinhos dourados `fish` / novelos `yarn`) e a caminha/portal aconchegante de chegada (`goal`) com brilho suave.
-
-### 2.3 Rig do Gatinho Aventureiro (`src/world3d/CharacterRig.ts`)
-- Modelar proceduralmente o **Gatinho Aventureiro** em estilo *voxel/low-poly* (cabeça expressiva voltada para `-Z`, orelhas pontudas, focinho/olhos brilhantes, bigodes, corpinho, quatro patinhas, rabo balançando em idle e mochilinha de aventura).
-- Adicionar **seta guia brilhante no piso** logo à frente do gatinho para eliminar confusão de perspectiva esquerda/direita em 3D.
-
-### 2.4 Animações e Partículas (`Animator3D.ts` + `ParticleEffects.ts`)
-- Implementar `IAnimationPlayer` respeitando `speedMultiplier` (`0.5x`, `1x`, `2x`) e `AbortSignal`:
-  - Andar com passinho saltitante (`MOVE_FORWARD`).
-  - Giro suave respeitando `mesh.rotation.y = -degToRad(yawDeg)`.
-  - Pulo em parábola (`JUMP`) para saltar poça/abismo ou subir degrau.
-  - Animação de coleta (`PICK_ITEM`) + explosão de brilhos; ou dar de ombros com `?` quando não há item.
-  - Colisão leve/divertida (`BUMP_OBSTACLE`: recuo "boing" + estrelinhas tontas girando) e queda cômica (`FALL_WATER` / `FALL_VOID`: splash de bolhas).
-  - Dança/pulinhos de vitória + confetes coloridos ao chegar à caminha.
-- **Critério de Pronto da Etapa 2:**
-  - Cena carrega a partir de um JSON de fase sem erros WebGL, gira 90° suavemente e executa todas as animações em fluxo de demonstração/teste sem vazamento ao redimensionar ou resetar.
+| Grupo | Bloco | Qtd. Missões | Foco Pedagógico | Comandos / Conceitos Introduzidos |
+| :--- | :--- | :---: | :--- | :--- |
+| **Grupo 1 (Grid)** | **Bloco A** | 5 | Sequência, curvas e pulos | `andar`, `virar_esquerda`, `virar_direita`, `pular`, `pegar` |
+| **Grupo 1 (Grid)** | **Bloco B** | 7 | Loops e inventário de 1 item | `repita N`, loops aninhados, `soltar` (`drop_item`), mochila visual |
+| **Grupo 1 (Grid)** | **Bloco C** | 7 | Tempo, furtividade e física na grade | `esconder` (`hide`), `esperar` (`wait`), `miar` (`meow`), `empurrar`/`puxar`, grama alta, cães por turno, caixas e botão de pressão |
+| **Grupo 1 (Grid)** | **Bloco D** | 5 | Rotinas / Funções simplificadas | `definir rotina [nome]` + `chamar [nome]` (`def rotina():`) |
+| **Grupo 1 (Grid)** | **Bloco E** | 4 | Sensores e condicionais | `se/senão` (`if/else`), `enquanto` (`while`), `path_clear()`, `has_item_here()`, `dog_watching()` |
+| **Grupo 1 (Grid)** | **Bloco F** | 5 | Variáveis e funções completas | Variáveis numéricas, incremento, `def fn(arg):`, `return` |
+| **Grupo 2 (360°)** | **Bloco G** | 6 | Movimentação em graus + 3ª pessoa | `move_forward(n)`, `turn_left(deg)`, `turn_right(deg)`, câmera 3ª pessoa, rastro luminoso |
+| **Grupo 3 (Hardcore)** | **Hardcore** | Todas | Python puro sem blocos | Editor de código Python + interpretador AST leve com erros em PT-BR |
 
 ---
 
-## Etapa 3 — Simulação Pura e Motor de Execução Sincronizado
+# Parte 3 — Etapas Técnicas de Implementação (Etapas 5 a 12)
 
-### 3.1 Simulação Pura da Grade (`src/simulation/`)
-- Definir `MovementStrategy.ts` (interface polimórfica que permitirá plugar `Free360MovementStrategy` no futuro).
-- Implementar `GridMovementStrategy.ts` e `WorldSimulation.ts` em TS puro (zero Three.js): estado resetável, coleta de itens, verificação de vitória, detecção de colisões e quedas.
-- **Testes Vitest:** cobrir todas as transições (`andar`, `virar`, `pular` poça/degrau/plano/obstáculo, `pegar` presente/ausente, `FALL_WATER`, `FALL_VOID`, `isGoalReached`).
+## Etapa 5 — Bloco A Completo + Agrupamento de Missões na UI
+- **5.1 Agrupamento por Blocos (`blockGroup`):** Adicionar campo `blockGroup` (`'A' | 'B' | ...`) e `missionCode` (`'A.1'`, `'B.4'`...) em `LevelDefinition`; atualizar `LevelSelectModal` para exibir abas/seções por Bloco (A, B, C, D, E, F, 360°, Hardcore).
+- **5.2 Novas Fases do Bloco A:** Criar `A.3` (curvas mais complexas) e `A.5` (pulos múltiplos + degraus), reordenando `level-01`..`level-03` para `A.1`, `A.2`, `A.4` sem quebrar progresso salvo.
+- **Critério de Pronto:** Bloco A com 5 missões jogáveis e 100% testadas no Vitest atingindo 3★.
 
-### 3.2 Motor de Execução Assíncrona (`src/engine/`)
-- Implementar `ExecutionErrors.ts` (`ExecutionCancelledError`, `InfiniteLoopError`, `ActionFailedError`).
-- Implementar `StepGate.ts` para controle de **Passo a Passo (Debug)** e cancelamento instantâneo.
-- Implementar `ExecutionEngine.ts`: máquina de estados (`IDLE`, `RUNNING`, `STEP_PAUSED`, `COMPLETED`, `FAILED`), `activeRunId`, `AbortController`, guarda `MAX_STEPS = 500`, emissão de `HighlightEvent` (incluindo `LoopIterationInfo` para o selo `Volta X de Y`).
-- **Testes Vitest (com `IAnimationPlayer` mockado):** validar execução sequencial, laços, pausa/avanço passo a passo, cancelamento no meio de um tween ou pausa sem vazamento de estado e disparo de `InfiniteLoopError`.
+## Etapa 6 — Bloco B Completo (Mochila 1 Item, Depósito por Cor e Loops Aninhados)
+- **6.1 Simulação de Inventário (`GridMovementStrategy`):** Suportar `dropZones` coloridas (azul/amarelo/etc.), capacidade máxima de 1 item na mochila nas fases com depósito, novo comando `soltar` (`DROP_ITEM` -> `drop_item()`) e validação de entrega no local correto.
+- **6.2 Visual 3D de Mochila e Cestos (`CharacterRig` + `LevelBuilder3D`):** Exibir o novelo carregado sobre a mochila do gatinho e construir cestos/caminhas coloridas de depósito no cenário 3D.
+- **6.3 Novas Fases do Bloco B:** Criar `B.3` (loop + pulo + item), `B.4` (pegar/soltar por cor sem loop), `B.5` (pegar/soltar + loop), `B.6` (loop aninhado) e `B.7` (loop aninhado + entrega por cor), mantendo `A Ponte Comprida` como `B.1` e `Volta na Praça` como `B.2`.
+- **Critério de Pronto:** Todas as 7 missões do Bloco B validadas no Vitest (3★) e visualizadas em 3D.
 
-### 3.3 Integração Completa (`src/app/GameSession.ts`)
-- Conectar `BlocklyController` ↔ `ExecutionEngine` ↔ `WorldSimulation` ↔ `Scene3DController` ↔ `PythonPanel` / `Toolbar`.
-- Implementar destaque sincronizado: bloco aceso no Blockly + linha(s) acesa(s) no Python + selo `Volta X de Y` + animação 3D rodando.
-- Implementar destaque reverso (hover em linha Python destaca o bloco no Blockly).
-- Implementar trava de edição durante `RUNNING` e auto-reset do mundo 3D ao editar qualquer bloco após conclusão/falha.
-- **Critério de Pronto da Etapa 3:**
-  - *Executar*, *Passo a Passo*, *Velocidade (0.5x / 1x / 2x)* e *Parar / Resetar* funcionam de ponta a ponta; clicar em *Resetar* a qualquer momento zera animação, destaque e posição instantaneamente.
+## Etapa 7 — Bloco C (Furtividade, Grama Alta, Cães por Turno, Miar e Caixas/Botão)
+- **7.1 Motor de Turnos e Entidades (`GridMovementStrategy` + `ExecutionEngine`):**
+  - Adicionar `tall_grass` (permite atravessar e esconder), `guardDogs` com padrão determinístico por turno + detecção por cone/linha de visão (bloqueada por obstáculos e caixas), `movableBoxes` (`empurrar`/`puxar`), `pressurePlates` e `gates`.
+  - Novos comandos: `esconder` (`HIDE` -> `hide()`), `esperar` (`WAIT` -> `wait()`), `miar` (`MEOW` -> `meow()`), `empurrar` (`PUSH` -> `push()`), `puxar` (`PULL` -> `pull()`).
+- **7.2 Visuais e Animações 3D (`world3d/`):**
+  - Modelar cão de guarda *low-poly* com cone luminoso de visão no piso, grama alta balançando, caixa de papelão deslizante, botão de pressão e portão/ponte animada.
+  - Animar o gatinho abaixando na grama alta, miando com onda sonora, empurrando/puxando a caixa e cão reagindo ao miado ou detecção.
+- **7.3 As 7 Missões do Bloco C:** Criar `C.1` a `C.7` com testes automatizados no Vitest (incluindo testes negativos provando que ser visto pelo cão falha quando não está escondido/bloqueado).
 
----
+## Etapa 8 — Bloco D (Rotinas / Funções Simplificadas)
+- **8.1 Blocos Simplificados de Rotina (`src/blockly/`):** Criar bloco `definir rotina [nome]` (chapéu secundário com dropdown/texto amigável) e bloco `chamar [nome]`, gerando `async function __fn_nome()` no JS e `def nome():` no Python (com mapeamento de linhas para o bloco chamado e definição!).
+- **8.2 As 5 Missões do Bloco D:** Criar `D.1` a `D.5` com contagem de blocos justa incentivando o reuso das rotinas para ganhar 3★ e testes Vitest.
 
-## Etapa 4 — As 5 Fases do MVP, Estrelas, Dicas, Áudio e Polimento
+## Etapa 9 — Bloco E (Sensores e Condicionais)
+- **9.1 Blocos e Sensores (`src/blockly/` + `GridMovementStrategy`):** Criar blocos `se ... faça`, `se ... faça ... senão`, `repita até chegar na caminha` (`while not at_goal():`) e sensores `path_clear()`, `has_item_here()`, `dog_watching()`.
+- **9.2 As 4 Missões do Bloco E:** Criar `E.1` a `E.4` com validação no Vitest.
 
-### 4.1 Conteúdo e Validação das 5 Fases (`src/levels/`)
-- Criar `level-01.json` a `level-05.json` seguindo a progressão pedagógica:
-  - **Fase 1 ("Primeiros Passos"):** Sequência reta simples (`andar`) — 3 blocos ideais.
-  - **Fase 2 ("A Curva do Caminho"):** Curvas desviando de árvores/pedras (`andar`, `virar_esquerda`, `virar_direita`).
-  - **Fase 3 ("Pulo e Tesouro!"):** Pular poça/degrau e pegar peixinho antes da caminha (`+ pular, pegar`).
-  - **Fase 4 ("A Ponte Comprida"):** Introdução ao laço (`+ repita N vezes`) — `repita 5 { andar }` = 2 blocos (3★) vs. 5 blocos manuais (2★).
-  - **Fase 5 ("Volta na Praça"):** Laço com padrão composto coletando múltiplos itens — laço = 5 blocos (3★) vs. manual = 12 blocos (2★).
-- Criar `levels/index.ts` com validação de integridade do schema.
-- **Teste automatizado de solubilidade (Vitest):** simular a solução ideal de cada uma das 5 fases e confirmar que todas alcançam vitória com `blocksUsed <= idealBlockCount` (**3 estrelas**).
+## Etapa 10 — Bloco F (Variáveis e Funções com Argumentos e Retorno)
+- **10.1 Variáveis e Funções Parametrizadas (`src/blockly/`):** Blocos simplificados para `definir [var] = [valor]`, `somar [n] em [var]`, `definir função [nome]([arg])`, `retornar [expr]` e uso de variáveis no `repita [var] vezes`, gerando Python real legível.
+- **10.2 As 5 Missões do Bloco F:** Criar `F.1` a `F.5` (contador, espiral crescente, pontes sob medida, correio parametrizado e função com retorno) com testes Vitest.
 
-### 4.2 Sistema de Estrelas, Seleção de Fases e Feedback Amigável
-- Implementar `FeedbackOverlay.tsx` (modal de vitória com 2★ ou 3★ animadas e sugestão gentil quando ganhar 2★ de tentar usar menos blocos/laços; e toast amigável para colisões/quedas com botão *Tentar de Novo*).
-- Implementar `LevelSelectModal.tsx` mostrando o progresso e estrelas de cada fase.
+## Etapa 11 — Grupo 2: Missões 360° em Graus + Câmera em 3ª Pessoa
+- **11.1 `Free360MovementStrategy` e `ThirdPersonFollowCamera`:** Movimentação contínua `(x, y, z, yawDeg)`, colisão círculo/AABB, câmera em 3ª pessoa seguindo atrás do gatinho (com botão de espiar de cima) e rastro luminoso no chão (`drawTrail`).
+- **11.2 Blocos Parametrizados e Bloco G (6 missões):** `andar [N] passos`, `virar à esquerda [G]°`, `virar à direita [G]°`, missões `G.1` a `G.6` (ângulos, polígonos e estrela) + Modo Caixa de Areia criativo.
 
-### 4.3 Dicas Progressivas, Áudio Procedural e Persistência
-- Implementar `SoundManager.ts` (Web Audio API — zero arquivos externos): som de encaixe, miado/passinho, pulo, coleta de peixinho, fanfarra de vitória e "boing/splash" cômico, com botão de **Mudo** persistido.
-- Implementar `ProgressStore.ts` (`localStorage`): salva estrelas conquistadas por fase e o XML/JSON do workspace Blockly de cada fase.
-- Ativar **dicas progressivas sem punição** (balão do gatinho exibido ao clicar em 💡 *Dica* ou automaticamente após 2–3 erros na mesma fase).
-
-### 4.4 Polimento Visual e Validação Ponta a Ponta
-- Revisar acessibilidade, contraste, legibilidade para 8 anos, responsividade e testes completos (`npm run typecheck`, `npm test`, `npm run build` + verificação visual no navegador).
-
----
-
-## Etapa 5 — Pós-MVP (Evolução Planejada)
-- **5.1 Movimentação Livre 360°:** Implementar `Free360MovementStrategy.ts` e blocos parametrizados (`andar [N] passos`, `virar [graus]°`).
-- **5.2 Modo Caixa de Areia (Tartaruga 3D):** Cenário criativo livre onde o gatinho deixa um rastro luminoso no chão para desenhar estrelas e figuras geométricas usando laços.
+## Etapa 12 — Grupo 3: Modo Hardcore (Somente Código Python)
+- **12.1 Interpretador AST de Subconjunto Python (`src/pythonRuntime/`):**
+  - Parser + avaliador AST em TypeScript puro (0 KB externo) suportando `def`, `return`, `for i in range(...)`, `while`, `if/elif/else`, variáveis numéricas/booleanas e chamadas das ações/sensores do jogo.
+  - Emite erros didáticos de sintaxe/indentação em PT-BR com número de linha e executa direto sobre `ExecutionEngine` (`StepGate`, `AbortController`, destaque da linha ativa).
+- **12.2 Editor de Código + Progressão Hardcore:** Alternar painel esquerdo entre *Blocos* e *Modo Hardcore (Python Puro)*, salvar estrelas separadas por modo no `ProgressStore` e validar todas as missões via suíte Vitest.

@@ -77,3 +77,42 @@ Este documento registra as decisões técnicas e pedagógicas aprovadas para o p
   - Rotação do rig 3D no Three.js (assumindo que a frente local do gatinho aponta para `-Z`):
     `mesh.rotation.y = -THREE.MathUtils.degToRad(yawDeg)`.
 - **Justificativa:** Elimina inversões clássicas entre esquerda/direita no espaço 3D e garante transição transparente para blocos de ângulo livre no futuro (`turn_right(45)`).
+
+---
+
+## ADR-009 — Organização Curricular por Blocos de Missões (A–F, 360° e Hardcore)
+- **Decisão:** Agrupar a progressão pedagógica em blocos temáticos (consultar [docs/MISSIONS.md](MISSIONS.md)):
+  - **Grupo 1 (Grid):** Bloco A (movimento básico), Bloco B (loops + mochila 1 item + depósito por cor), Bloco C (furtividade + tempo por turno + distração + caixas/botão), Bloco D (rotinas simplificadas), Bloco E (sensores e condicionais) e Bloco F (variáveis e funções com argumentos/retorno).
+  - **Grupo 2 (360°):** Bloco G (graus contínuos + câmera 3ª pessoa + rastro luminoso).
+  - **Grupo 3 (Hardcore):** todas as missões resolvidas apenas digitando Python.
+- **Justificativa:** Mantém o princípio de *uma nova variável cognitiva por vez*, suavizando transições para crianças de 8 anos.
+
+---
+
+## ADR-010 — Mochila de 1 Item para Missões de Entrega (Bloco B em diante)
+- **Decisão:** Em fases sem `dropZones`, `pick_item()` coleta itens diretamente. Em fases com `dropZones` coloridas, o gatinho só pode carregar **1 item por vez** (exibido visualmente sobre sua mochilinha 3D) e usa `drop_item()` (`soltar`) para entregá-lo no cesto da cor correspondente.
+- **Justificativa:** Torna concreto o conceito de *estado atual* antes da introdução formal de variáveis.
+
+---
+
+## ADR-011 — Cães de Guarda Orientados a Turnos Determinísticos (Bloco C)
+- **Decisão:** Todo cão de guarda avança **1 passo de seu ciclo de patrulha/rotação a cada ação executada** (`andar`, `esconder`, `esperar`, `miar`, `empurrar`, `puxar`, etc.), exibindo um cone luminoso de visão no piso.
+- **Justificativa:** Garante 100% de determinismo independente do seletor de velocidade (`Lento / Normal / Rápido`) e do modo *Passo a Passo (Debug)*.
+
+---
+
+## ADR-012 — Blocos Simplificados de Rotinas e Funções (Blocos D e F)
+- **Decisão:** Em vez do plugin padrão de procedimentos com engrenagem mutator do Blockly, usar **blocos simplificados próprios** para `definir rotina [nome]` + `chamar [nome]` no Bloco D, evoluindo no Bloco F para parâmetro/retorno explícito.
+- **Justificativa:** Reduz o atrito visual para crianças de 8 anos mantendo geração real de `def nome():` e `def nome(arg):` no Painel Python.
+
+---
+
+## ADR-013 — Câmera em 3ª Pessoa no Modo 360° (Grupo 2)
+- **Decisão:** Nas fases `free360`, a câmera padrão acompanha o gatinho por trás e acima (`third_person`), alinhada à sua direção `yawDeg`, com botão opcional para espiar de cima ao conferir ângulos e desenhos.
+
+---
+
+## ADR-014 — Interpretador AST Educacional de Python para o Modo Hardcore (Grupo 3)
+- **Decisão:** Implementar um parser/interpretador AST de subconjunto Python em **TypeScript puro** (sem Pyodide), ligado diretamente ao `ExecutionEngine`.
+- **Justificativa:** Carregamento instantâneo (0 KB externo), execução passo a passo com destaque exato da linha no editor e mensagens de erro de sintaxe/indentação amigáveis em PT-BR.
+
