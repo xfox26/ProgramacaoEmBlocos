@@ -1,7 +1,7 @@
 import type * as Blockly from 'blockly';
 import { javascriptGenerator } from 'blockly/javascript';
 import { START_BLOCK_TYPE } from '../blocks';
-import { sanitizeRepeatCount } from './pythonMapper';
+import { sanitizeRepeatCount, sanitizeRoutineName } from './pythonMapper';
 
 let javascriptRegistered = false;
 
@@ -65,12 +65,26 @@ export function registerJavascriptGenerators(): void {
     );
   };
 
+  javascriptGenerator.forBlock['definir_rotina'] = (block: Blockly.Block, generator) => {
+    const name = sanitizeRoutineName(block.getFieldValue('NAME'));
+    const branch = generator.statementToCode(block, 'BODY');
+    return `async function __fn_${name}() {\n${branch}}\n`;
+  };
+
+  javascriptGenerator.forBlock['chamar_rotina'] = (block: Blockly.Block) => {
+    const name = sanitizeRoutineName(block.getFieldValue('NAME'));
+    return (
+      `await api.callRoutine(${JSON.stringify(block.id)});\n` +
+      `if (typeof __fn_${name} === 'function') await __fn_${name}();\n`
+    );
+  };
+
   javascriptRegistered = true;
 }
 
 /**
- * Gera o corpo async JavaScript executável apenas a partir do bloco chapéu inicial,
- * ignorando blocos soltos no workspace.
+ * Gera o corpo async JavaScript executável a partir das rotinas definidas
+ * e do bloco chapéu inicial, ignorando outros blocos soltos no workspace.
  */
 export function generateExecutableJsFromWorkspace(workspace: Blockly.Workspace): string {
   registerJavascriptGenerators();
@@ -81,11 +95,29 @@ export function generateExecutableJsFromWorkspace(workspace: Blockly.Workspace):
     return '';
   }
 
+  const routineBlocks = workspace
+    .getTopBlocks(true)
+    .filter((block) => block.type === 'definir_rotina');
+
   javascriptGenerator.init(workspace);
   try {
-    const raw = javascriptGenerator.blockToCode(firstBlock);
-    const code = typeof raw === 'string' ? raw : raw[0];
-    return code.trim();
+    const parts: string[] = [];
+
+    for (const routineBlock of routineBlocks) {
+      const rawDef = javascriptGenerator.blockToCode(routineBlock);
+      const defCode = typeof rawDef === 'string' ? rawDef : rawDef[0];
+      if (defCode.trim().length > 0) {
+        parts.push(defCode.trim());
+      }
+    }
+
+    const rawMain = javascriptGenerator.blockToCode(firstBlock);
+    const mainCode = typeof rawMain === 'string' ? rawMain : rawMain[0];
+    if (mainCode.trim().length > 0) {
+      parts.push(mainCode.trim());
+    }
+
+    return parts.join('\n');
   } finally {
     javascriptGenerator.nameDB_?.reset();
   }

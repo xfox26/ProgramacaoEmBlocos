@@ -176,4 +176,54 @@ describe('Geradores Python e JS a partir de workspace headless', () => {
       workspace.dispose();
     }
   });
+
+  it('gera def nome(): e nome() no Python com mapa de linhas e async function __fn_nome() no JS (Etapa 8.1)', () => {
+    registerMvpBlocks();
+    const workspace = new Blockly.Workspace();
+
+    try {
+      const defBlock = workspace.newBlock('definir_rotina');
+      defBlock.setFieldValue('atravessar_poca', 'NAME');
+      const rMove = workspace.newBlock('andar');
+      const rJump = workspace.newBlock('pular');
+      defBlock.getInput('BODY')!.connection!.connect(rMove.previousConnection!);
+      rMove.nextConnection!.connect(rJump.previousConnection!);
+
+      const start = workspace.newBlock(START_BLOCK_TYPE);
+      const call1 = workspace.newBlock('chamar_rotina');
+      call1.setFieldValue('atravessar_poca', 'NAME');
+      const turn = workspace.newBlock('virar_direita');
+      const call2 = workspace.newBlock('chamar_rotina');
+      call2.setFieldValue('atravessar_poca', 'NAME');
+
+      start.nextConnection!.connect(call1.previousConnection!);
+      call1.nextConnection!.connect(turn.previousConnection!);
+      turn.nextConnection!.connect(call2.previousConnection!);
+
+      const projection = generatePythonFromWorkspace(workspace);
+      expect(projection.lines.map((l) => l.code)).toEqual([
+        'def atravessar_poca():',
+        '    move_forward()',
+        '    jump()',
+        '',
+        'atravessar_poca()',
+        'turn_right()',
+        'atravessar_poca()',
+      ]);
+      expect(projection.blockToLines.get(defBlock.id)).toEqual([1]);
+      expect(projection.blockToLines.get(rMove.id)).toEqual([2]);
+      expect(projection.blockToLines.get(rJump.id)).toEqual([3]);
+      expect(projection.blockToLines.get(call1.id)).toEqual([5]);
+      expect(projection.blockToLines.get(turn.id)).toEqual([6]);
+      expect(projection.blockToLines.get(call2.id)).toEqual([7]);
+
+      const js = generateExecutableJsFromWorkspace(workspace);
+      expect(js).toContain('async function __fn_atravessar_poca() {');
+      expect(js).toContain(`await api.callRoutine(${JSON.stringify(call1.id)});`);
+      expect(js).toContain(`await api.callRoutine(${JSON.stringify(call2.id)});`);
+      expect(js).toContain('await __fn_atravessar_poca();');
+    } finally {
+      workspace.dispose();
+    }
+  });
 });

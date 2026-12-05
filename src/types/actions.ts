@@ -14,7 +14,9 @@ export type BlockTypeId =
   | 'miar'
   | 'empurrar'
   | 'puxar'
-  | 'repita';
+  | 'repita'
+  | 'definir_rotina'
+  | 'chamar_rotina';
 
 /**
  * Ações semânticas enviadas do código gerado para o motor de execução e simulação.

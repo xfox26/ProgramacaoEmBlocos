@@ -1,0 +1,81 @@
+{
+  "id": "level-d4",
+  "blockGroup": "D",
+  "missionCode": "D.4",
+  "order": 23,
+  "title": "Missão Dupla no Quintal",
+  "subtitle": "Divida o desafio em duas rotinas: tapar_vigia e passar_escondido!",
+  "hint": "Defina 'tapar_vigia' (2 empurrões + contorno por baixo) e 'passar_escondido' (andar + esconder + andar), depois alterne as duas!",
+  "movementMode": "grid",
+  "theme": "night",
+  "pedagogy": {
+    "concept": "decomposição do problema em 2 rotinas distintas",
+    "allowedBlocks": ["andar", "virar_esquerda", "virar_direita", "empurrar", "esconder", "esperar", "definir_rotina", "chamar_rotina"],
+    "idealBlockCount": 15,
+    "requireAllCollectibles": false
+  },
+  "world": {
+    "tileSize": 1,
+    "elevationStep": 0.5,
+    "legend": {
+      "T": { "type": "obstacle", "height": 0, "visual": "tree" },
+      "G": { "type": "ground", "height": 0, "visual": "grass" },
+      "M": { "type": "tall_grass", "height": 0, "visual": "tall_grass" }
+    },
+    "map": [
+      "TTTTTTTTTTTTT",
+      "TTTTGTTTTTTTT",
+      "TGGGGTTTTGTTT",
+      "TTTGGMGGGGTTT",
+      "TTTTTTTTGGMGT",
+      "TTTTTGTTTTTTT",
+      "TTTTTTTTTTGTT",
+      "TTTTTTTTTTTTT"
+    ],
+    "start": { "x": 1, "z": 2, "yawDeg": 90 },
+    "goal": { "x": 11, "z": 4 },
+    "collectibles": [],
+    "movableBoxes": [
+      { "id": "box-d4-1", "x": 2, "z": 2 },
+      { "id": "box-d4-2", "x": 7, "z": 3 }
+    ],
+    "guardDogs": [
+      {
+        "id": "dog-d4-1",
+        "visionRange": 3,
+        "path": [
+          { "x": 4, "z": 1, "yawDeg": 180 }
+        ]
+      },
+      {
+        "id": "dog-d4-2",
+        "visionRange": 2,
+        "path": [
+          { "x": 5, "z": 5, "yawDeg": 180 },
+          { "x": 5, "z": 5, "yawDeg": 180 },
+          { "x": 5, "z": 5, "yawDeg": 0 }
+        ]
+      },
+      {
+        "id": "dog-d4-3",
+        "visionRange": 3,
+        "path": [
+          { "x": 9, "z": 2, "yawDeg": 180 }
+        ]
+      },
+      {
+        "id": "dog-d4-4",
+        "visionRange": 2,
+        "path": [
+          { "x": 10, "z": 6, "yawDeg": 180 },
+          { "x": 10, "z": 6, "yawDeg": 180 },
+          { "x": 10, "z": 6, "yawDeg": 0 }
+        ]
+      }
+    ]
+  },
+  "camera": {
+    "offset": [0, 12.6, 12.0],
+    "lookAtOffset": [0, 0, 0]
+  }
+}

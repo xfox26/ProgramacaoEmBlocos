@@ -21,6 +21,8 @@ const DEFAULT_ALLOWED_BLOCKS: BlockTypeId[] = [
   'empurrar',
   'puxar',
   'repita',
+  'definir_rotina',
+  'chamar_rotina',
 ];
 
 let localeConfigured = false;
@@ -198,17 +200,23 @@ export class BlocklyController {
   }
 
   /**
-   * Conta quantos blocos estão conectados abaixo do bloco chapéu inicial,
-   * excluindo o próprio bloco inicial e blocos soltos (órfãos).
+   * Conta quantos blocos estão conectados abaixo do bloco chapéu inicial e nas rotinas definidas,
+   * excluindo o bloco inicial fixo e blocos soltos (órfãos).
    */
   public getConnectedBlockCount(): number {
+    let count = 0;
+
     const startBlock = this.getStartBlock();
-    if (!startBlock) return 0;
+    const firstChild = startBlock?.getNextBlock();
+    if (firstChild) {
+      count += firstChild.getDescendants(false).length;
+    }
 
-    const firstChild = startBlock.getNextBlock();
-    if (!firstChild) return 0;
+    for (const routineBlock of this.workspace.getBlocksByType('definir_rotina', false)) {
+      count += routineBlock.getDescendants(false).length;
+    }
 
-    return firstChild.getDescendants(false).length;
+    return count;
   }
 
   /**

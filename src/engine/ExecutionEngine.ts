@@ -25,6 +25,7 @@ const DEFAULT_MAX_STEPS = 500;
 interface RuntimeApi {
   exec(action: ActionType, blockId: string): Promise<void>;
   loopTick(blockId: string, current: number, total: number): Promise<void>;
+  callRoutine(blockId: string): Promise<void>;
 }
 
 type CompiledAsyncRunner = (api: RuntimeApi) => Promise<void>;
@@ -146,6 +147,19 @@ export class ExecutionEngine {
       loopTick: async (blockId: string, current: number, total: number) => {
         assertActive();
         currentLoopInfo = { blockId, current, total };
+        this.callbacks.onHighlight?.({
+          blockId,
+          pythonLines: blockToLines.get(blockId) ?? [],
+          loopInfo: currentLoopInfo,
+        });
+      },
+
+      callRoutine: async (blockId: string) => {
+        assertActive();
+        stepCount += 1;
+        if (stepCount > this.maxSteps) {
+          throw new InfiniteLoopError();
+        }
         this.callbacks.onHighlight?.({
           blockId,
           pythonLines: blockToLines.get(blockId) ?? [],

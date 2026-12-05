@@ -22,6 +22,7 @@ const PYTHON_KEYWORDS = new Set([
   'while',
   'def',
   'return',
+  'pass',
   'True',
   'False',
   'and',

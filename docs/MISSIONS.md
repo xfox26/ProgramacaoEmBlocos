@@ -60,11 +60,11 @@ Este documento define a trilha completa de missões do jogo, organizada em **3 g
 
 | Código | Título | Status | Conceito Pedagógico | Resumo da Missão |
 | :--- | :--- | :---: | :--- | :--- |
-| **D.1** | Pulo em Dose Dupla | 🔜 Nova | Criar e chamar 1 rotina simples | 3 trechos iguais separados por curvas (*andar → pular poça → andar*). Criar a rotina `atravessar_poca()` e chamá-la 3 vezes. |
-| **D.2** | Entregador Organizado | 🔜 Nova | Encapsular tarefa longa repetida | 3 pares idênticos de entrega (ir até o novelo, pegar, ir ao cesto, soltar). Criar `entregar_novelo()` deixa o principal limpo. |
-| **D.3** | Escadaria no Jardim | 🔜 Nova | Rotina + laço (`repita`) | Degraus/canteiros simétricos onde uma rotina é chamada dentro de `repita` (ou contém `repita`) para bater a meta de 3★. |
-| **D.4** | Missão Dupla no Quintal | 🔜 Nova | Decomposição em 2 rotinas | Separar o desafio em duas rotinas com nomes claros: `tapar_vigia()` (mover caixa) e `passar_escondido()` (grama alta + espera). |
-| **D.5** | O Grande Resgate Felino | 🔜 Nova | Integração total do Grid | Missão final combinando 2 rotinas (uma podendo chamar a outra), furtividade, caixa/botão, entrega por cor e pulos. |
+| **D.1** | Pulo em Dose Dupla | ✅ (`level-d1`) | Criar e chamar 1 rotina simples | 3 trechos iguais separados por curvas (*andar → pular poça → andar*). Criar a rotina `atravessar_poca()` e chamá-la 3 vezes. |
+| **D.2** | Entregador Organizado | ✅ (`level-d2`) | Encapsular tarefa longa repetida | 3 pares idênticos de entrega (ir até o novelo, pegar, ir ao cesto, soltar). Criar `entregar_novelo()` deixa o principal limpo. |
+| **D.3** | Escadaria no Jardim | ✅ (`level-d3`) | Rotina + laço (`repita`) | Degraus/canteiros simétricos onde uma rotina é chamada dentro de `repita` (ou contém `repita`) para bater a meta de 3★. |
+| **D.4** | Missão Dupla no Quintal | ✅ (`level-d4`) | Decomposição em 2 rotinas | Separar o desafio em duas rotinas com nomes claros: `tapar_vigia()` (mover caixa) e `passar_escondido()` (grama alta + espera). |
+| **D.5** | O Grande Resgate Felino | ✅ (`level-d5`) | Integração total do Grid | Missão final combinando 2 rotinas (uma podendo chamar a outra), furtividade, caixa/botão, entrega por cor e pulos. |
 
 ---
 
