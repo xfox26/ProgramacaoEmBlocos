@@ -49,6 +49,7 @@ export interface GuardDogState {
   x: number;
   z: number;
   yawDeg: number;
+  nextYawDeg?: number;
   visionRange: number;
   visionCells: Array<{ x: number; z: number }>;
   distracted: boolean;

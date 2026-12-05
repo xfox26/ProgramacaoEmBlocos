@@ -11,6 +11,8 @@ export { GuardDogRig } from './GuardDogRig';
 export { ParticleEffects } from './ParticleEffects';
 export {
   buildGridLevel3D,
+  deterministicTileHash,
+  inferGateAxis,
   type BuiltDropZone,
   type BuiltGate,
   type BuiltGridLevel,
@@ -18,6 +20,11 @@ export {
   type GrassTuftEffect,
   type PuddleRippleEffect,
 } from './LevelBuilder3D';
+export {
+  SCENE_THEME_PRESETS,
+  getSceneThemePreset,
+  type SceneThemePreset,
+} from './themePresets';
 export {
   ITEM_COLOR_PALETTES,
   createCollectibleVisualGroup,
@@ -33,6 +40,7 @@ export {
 export {
   type CameraOrbitState,
   clampCameraOffset,
+  computeAspectDistanceScale,
   computeOrbitCameraPosition,
   createOrbitState,
   quarterTurnsToRadians,

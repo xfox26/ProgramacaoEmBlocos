@@ -4,6 +4,7 @@ import type {
   DynamicWorldSnapshot,
   GridLevelDefinition,
   IAnimationPlayer,
+  LevelTheme,
   Pose3D,
   SimulationOutcome,
 } from '../types';
@@ -23,13 +24,14 @@ import {
   getTileHeightAt,
   gridToWorldPosition,
 } from './gridCoordinates';
+import { getSceneThemePreset } from './themePresets';
 
 function disposeObjectTree(root: THREE.Object3D): void {
   const geometries = new Set<THREE.BufferGeometry>();
   const materials = new Set<THREE.Material>();
 
   root.traverse((obj) => {
-    if (obj instanceof THREE.Mesh) {
+    if (obj instanceof THREE.Mesh || obj instanceof THREE.Points) {
       geometries.add(obj.geometry);
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       for (const material of mats) {
@@ -59,7 +61,9 @@ export class Scene3DController implements IAnimationPlayer {
   private readonly resizeObserver: ResizeObserver;
   private readonly animator: Animator3D;
   private readonly particles: ParticleEffects;
+  private hemiLight!: THREE.HemisphereLight;
   private sunLight!: THREE.DirectionalLight;
+  private nightStars!: THREE.Points;
 
   private orbitState: CameraOrbitState;
   private currentOrbitRad = 0;
@@ -154,6 +158,7 @@ export class Scene3DController implements IAnimationPlayer {
       this.applyDynamicSnapshot(initialSnapshot);
     }
 
+    this.applyThemeAtmosphere(level.theme, built.center);
     this.updateSunShadowBounds(built.center, level);
     this.setCameraFocus(built.center, level.camera);
   }
@@ -315,6 +320,7 @@ export class Scene3DController implements IAnimationPlayer {
     if (snapshot) {
       this.applyDynamicSnapshot(snapshot);
     }
+    this.renderer.render(this.scene, this.camera);
   }
 
   public clearLevelRoot(): void {
@@ -408,6 +414,7 @@ export class Scene3DController implements IAnimationPlayer {
           dogState,
           (cx, cz) => getTileHeightAt(world, cx, cz) * world.elevationStep,
           world.tileSize,
+          (cx, cz) => this.isTallGrassCell(cx, cz),
         );
       }
 
@@ -466,8 +473,17 @@ export class Scene3DController implements IAnimationPlayer {
         dogState,
         (cx, cz) => getTileHeightAt(world, cx, cz) * world.elevationStep,
         world.tileSize,
+        (cx, cz) => this.isTallGrassCell(cx, cz),
       );
     }
+  }
+
+  private isTallGrassCell(gx: number, gz: number): boolean {
+    const world = this.currentGridLevel?.world;
+    if (!world) return false;
+    const symbol = world.map[gz]?.[gx];
+    if (!symbol) return false;
+    return world.legend[symbol]?.type === 'tall_grass';
   }
 
   private lastCanvasWidth = 0;
@@ -511,9 +527,10 @@ export class Scene3DController implements IAnimationPlayer {
   }
 
   private setupLights(): void {
-    const hemiLight = new THREE.HemisphereLight('#ffffff', '#9dc88d', 0.95);
+    const hemiLight = new THREE.HemisphereLight('#ffffff', '#9dc88d', 0.96);
     hemiLight.position.set(0, 14, 0);
     this.scene.add(hemiLight);
+    this.hemiLight = hemiLight;
 
     const sunLight = new THREE.DirectionalLight('#fff6e0', 1.35);
     sunLight.position.set(8, 14, 7);
@@ -530,6 +547,49 @@ export class Scene3DController implements IAnimationPlayer {
     this.scene.add(sunLight);
     this.scene.add(sunLight.target);
     this.sunLight = sunLight;
+
+    // Estrelinhas discretas no céu para fases com tema `night` (V-01 / ADR-017)
+    const starCount = 90;
+    const positions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const theta = ((i * 2.39996) % (Math.PI * 2));
+      const radius = 16 + (i % 7) * 2.2;
+      const height = 4 + ((i * 1.618) % 1) * 14;
+      positions[i * 3] = Math.cos(theta) * radius;
+      positions[i * 3 + 1] = height;
+      positions[i * 3 + 2] = Math.sin(theta) * radius;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const starMat = new THREE.PointsMaterial({
+      color: '#f1f5ff',
+      size: 0.24,
+      transparent: true,
+      opacity: 0.85,
+      fog: false,
+    });
+    this.nightStars = new THREE.Points(starGeo, starMat);
+    this.nightStars.visible = false;
+    this.scene.add(this.nightStars);
+  }
+
+  private applyThemeAtmosphere(
+    theme: LevelTheme,
+    center: readonly [number, number, number],
+  ): void {
+    const preset = getSceneThemePreset(theme);
+    this.scene.background = new THREE.Color(preset.skyColor);
+    this.scene.fog = new THREE.Fog(preset.fogColor, preset.fogNear, preset.fogFar);
+
+    this.hemiLight.color.set(preset.hemiSkyColor);
+    this.hemiLight.groundColor.set(preset.hemiGroundColor);
+    this.hemiLight.intensity = preset.hemiIntensity;
+
+    this.sunLight.color.set(preset.sunColor);
+    this.sunLight.intensity = preset.sunIntensity;
+
+    this.nightStars.visible = preset.showStars;
+    this.nightStars.position.set(center[0], 0, center[2]);
   }
 
   private updateSunShadowBounds(
@@ -591,6 +651,10 @@ export class Scene3DController implements IAnimationPlayer {
         this.characterRig.updateIdle(this.elapsedSeconds);
       }
 
+      if (this.nightStars.visible) {
+        this.nightStars.rotation.y = this.elapsedSeconds * 0.015;
+      }
+
       if (this.builtLevel) {
         const t = this.elapsedSeconds;
 
@@ -601,14 +665,14 @@ export class Scene3DController implements IAnimationPlayer {
           item.rotation.y += dt * 1.6;
         }
 
-        // 1. Ondulação suave nos blocos de água
+        // 1. Ondulação suave e contínua nos blocos de água (sem abrir frestas — V-02)
         for (const water of this.builtLevel.waterMeshes) {
           const baseY = typeof water.userData.baseY === 'number' ? water.userData.baseY : -0.22;
           const phase =
             typeof water.userData.phaseOffset === 'number' ? water.userData.phaseOffset : 0;
-          water.position.y = baseY + Math.sin(t * 2.2 + phase) * 0.032;
-          water.rotation.x = Math.sin(t * 1.8 + phase) * 0.024;
-          water.rotation.z = Math.cos(t * 1.6 + phase) * 0.024;
+          water.position.y = baseY + Math.sin(t * 2.1 + phase) * 0.024;
+          water.rotation.x = Math.sin(t * 1.7 + phase) * 0.011;
+          water.rotation.z = Math.cos(t * 1.5 + phase) * 0.011;
         }
 
         // 2. Gotas caindo e ondas expansivas leves nas poças

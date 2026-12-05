@@ -155,8 +155,8 @@ No modo grade, `world.map` é uma matriz de strings onde cada caractere represen
 - **Caixas Móveis (`movableBoxes`):** `{ id, x, z }` — movidas por `empurrar()` / `puxar()` e bloqueiam a linha de visão dos cães.
 - **Botões de Pressão e Portões (`pressurePlates` / `gates`):** manter uma caixa sobre o botão mantém o portão/ponte aberto.
 
-### 6.3 Extensões Planejadas na Etapa 10.5.4 (Polimento 3D)
-- **`gates[].axis` *(opcional)*:** `'x' | 'z'` (ou detecção automática pelos tiles adjacentes) para que pontes retráteis articulem sempre no eixo real de travessia.
+### 6.3 Extensões Implementadas na Etapa 10.5.4 (Polimento 3D ✅)
+- **`gates[].axis` *(opcional)*:** `'x' | 'z'` (com detecção automática pelos vizinhos caminháveis em `inferGateAxis`) para que pontes retráteis articulem sempre no eixo real de travessia.
 
 ### 6.4 Modo `free360` (Grupo 2 — Bloco G / Etapa 11)
 - `cameraMode`: `'isometric' | 'third_person'` (`'isometric'` padrão no Grid; `'third_person'` no 360°).

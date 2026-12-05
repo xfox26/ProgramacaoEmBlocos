@@ -175,9 +175,7 @@ export class Animator3D {
       if (outcome.action === 'HIDE') {
         if (outcome.status === 'HIDING') {
           const crouchT = easeInOutQuad(rawT);
-          rig.bodyGroup.scale.set(1 + 0.08 * crouchT, 1 - 0.46 * crouchT, 1 + 0.08 * crouchT);
-          rig.bodyGroup.position.y = -0.02 * crouchT;
-          rig.headGroup.rotation.x = 0.22 * crouchT;
+          rig.applyCrouchProgress(crouchT);
           if (rawT >= 1) {
             rig.setHiding(true);
           }
@@ -218,6 +216,10 @@ export class Animator3D {
         });
         const stretch = 1 + Math.sin(rawT * Math.PI) * 0.14;
         rig.bodyGroup.scale.set(1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch));
+        if (!effectTriggered && rawT >= 0.88) {
+          effectTriggered = true;
+          particles.spawnDustPuff(new THREE.Vector3(to.x, to.y, to.z));
+        }
         return;
       }
 
@@ -270,6 +272,14 @@ export class Animator3D {
 
       if (isPushOrPull) {
         rig.headGroup.rotation.x = outcome.action === 'PUSH' ? 0.18 : -0.08;
+        if (
+          !effectTriggered &&
+          rawT >= 0.35 &&
+          (outcome.status === 'PUSHED_BOX' || outcome.status === 'PULLED_BOX')
+        ) {
+          effectTriggered = true;
+          particles.spawnDustPuff(new THREE.Vector3(to.x, to.y, to.z));
+        }
       }
 
       if (outcome.action === 'MOVE_FORWARD' || isPushOrPull) {

@@ -64,7 +64,7 @@ Este roteiro organiza o projeto em **3 grandes frentes**:
 
 ---
 
-## Etapa 10.5 — Revisão Geral, Estabilização, Layout, Pedagogia e Polimento 3D 🔜 *(Próximo Marco)*
+## Etapa 10.5 — Revisão Geral, Estabilização, Layout, Pedagogia e Polimento 3D ✅
 > **Diagnóstico completo:** consulte [docs/REVISAO_GERAL.md](REVISAO_GERAL.md) para a lista detalhada de itens `C-01..C-12`, `L-01..L-08`, ajustes pedagógicos e `V-01..V-08`.
 
 - **10.5.1 Estabilização de Código, Motor e Simulação (`C-01`–`C-12`) ✅:**
@@ -82,13 +82,13 @@ Este roteiro organiza o projeto em **3 grandes frentes**:
   - Suavizados os picos em `A.3` (11→9), `B.4` (12→10), `C.6` (24→15), `D.5` (27→19) e `F.4` (23→17); renomeada `B.6` para `"Contorno da Ilha"`.
   - Implementado `pedagogy.requiredBlocks` com feedback amigável para 3★ e redesenhadas `F.1`, `F.3` (14 vs. 16+ blocos) e `F.5` contra soluções sem o conceito-alvo.
   - Expandido o **Bloco E** de 4 para **6 missões** (ordenando `se` antes de `se/senão`, nova `E.5` multi-sensor e nova `E.6` com operador lógico `🚫 não` / `not`).
-- **10.5.4 Polimento de Assets 3D, Clareza Visual e Performance (`V-01`–`V-08`):**
-  - Presets de céu, fog e iluminação por tema (incluindo `night` legível com céu índigo/estrelas e `beach` vibrante, ADR-017).
-  - Eliminar frestas verticais entre blocos de terreno e água; destacar degraus elevados com faixa/borda clara.
-  - Diferenciar silhueta de **cestos de entrega** (quadrados trançados) vs. **caminha objetivo** (redonda com travesseiro/orelhinhas e estrela dourada).
-  - Refinar cone de visão dos cães (borda luminosa visível sobre grama alta, cor lilás para distração por miado e mini-indicador de próximo turno), detectar eixo da ponte automaticamente e ligar visualmente `pressurePlate` ↔ `gate`.
-  - Adicionar bigodinhos e contraste na seta guia do gatinho, ondas sonoras concêntricas no `miar()`, poeirinha de pouso/arraste e cache/reuso de geometrias e materiais reduzindo draw calls.
-- **Critério de Pronto:** Zero bugs P0/P1 abertos, layout validado no navegador em `1280×800`, `820×700` e `390×844` (incluindo `F.4` e `C.2`), todas as missões A–F com 3 dicas progressivas e 100% testadas no Vitest (incluindo testes anti-"cheese").
+- **10.5.4 Polimento de Assets 3D, Clareza Visual e Performance (`V-01`–`V-08`) ✅:**
+  - Presets de céu, fog e iluminação por tema (`themePresets.ts` incluindo `night` legível com céu índigo/estrelas e `beach` vibrante, ADR-017).
+  - Eliminadas frestas verticais no piso/água (com plano marinho sob a ilha) e adicionada faixa clara nos degraus elevados.
+  - Silhuetas distintas para **cestos quadrados trançados** (com item real depositado) vs. **caminha objetivo redonda com travesseiro, orelhinhas de gato e estrela dourada**.
+  - Cone de visão dos cães com bordas luminosas elevadas sobre grama alta + feixe visual, cor lilás na distração e indicador de próximo turno (`nextYawDeg`); ponte retrátil auto-orientada (`inferGateAxis`) + cabo luminoso ligando botão ↔ portão.
+  - Bigodinhos, lenço, contraste escuro na seta guia e agachamento natural no gatinho; ondas sonoras concêntricas no `miar()`, poeirinha tátil ao pousar/arrastar caixas e cache compartilhado de geometrias/materiais sem sombras na grama rasa.
+- **Critério de Pronto:** Zero bugs P0/P1 abertos, layout e cenas 3D validados no navegador em `1280×800`, `820×700` e `390×844` (`A.1`, `B.4`, `C.2`, `C.7`, `D.3`, `E.6`, `F.4`), todas as 35 missões A–F com 3 dicas progressivas e 100% testadas no Vitest (15 suítes / 106 testes).
 
 ---
 

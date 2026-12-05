@@ -4,8 +4,15 @@ import { yawDegToThreeRotationY } from './gridCoordinates';
 
 const MAX_VISION_QUADS = 10;
 
+interface VisionCellVisual {
+  group: THREE.Group;
+  fill: THREE.Mesh;
+  border: THREE.Group;
+}
+
 /**
- * Rig procedural low-poly de um Cão de Guarda + tiles luminosos do cone de visão (Etapa 7.2).
+ * Rig procedural low-poly de um Cão de Guarda + cone de visão legível sobre grama alta,
+ * cor lilás na distração e indicador de próximo turno (V-04 / Etapa 10.5.4).
  * Convenção ADR-008: a frente local aponta para -Z.
  */
 export class GuardDogRig {
@@ -18,10 +25,16 @@ export class GuardDogRig {
 
   private readonly alertBadge: THREE.Group;
   private readonly distractedBadge: THREE.Group;
-  private readonly visionQuads: THREE.Mesh[] = [];
+  private readonly visionCellsVisuals: VisionCellVisual[] = [];
+  private readonly visionBeam: THREE.Mesh;
+  private readonly nextTurnIndicator: THREE.Group;
   private readonly visionMat: THREE.MeshBasicMaterial;
+  private readonly visionBorderMat: THREE.MeshBasicMaterial;
+  private readonly visionBeamMat: THREE.MeshBasicMaterial;
+  private readonly nextTurnMat: THREE.MeshBasicMaterial;
   private currentGridPose: { x: number; z: number; yawDeg: number } = { x: 0, z: 0, yawDeg: 0 };
   private isDistracted = false;
+  private isSpotted = false;
 
   constructor(id: string, tileSize = 1) {
     this.id = id;
@@ -118,8 +131,8 @@ export class GuardDogRig {
     this.alertBadge.visible = false;
     this.headGroup.add(this.alertBadge);
 
-    // Emblema "?" amarelo/ciano (distraído pelo miado)
-    const qMat = new THREE.MeshBasicMaterial({ color: '#ffd43b' });
+    // Emblema "?" lilás/amarelo (distraído pelo miado)
+    const qMat = new THREE.MeshBasicMaterial({ color: '#d0bfff' });
     const qTop = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.026, 6, 12, Math.PI * 1.4), qMat);
     qTop.position.set(0, 0.34, 0);
     qTop.rotation.z = -0.3;
@@ -141,7 +154,7 @@ export class GuardDogRig {
 
     this.root.add(this.bodyGroup);
 
-    // Pool de quadrantes do cone de visão no chão
+    // Materiais do cone de visão (preenchimento + borda luminosa + feixe elevado visível sobre grama alta)
     this.visionMat = new THREE.MeshBasicMaterial({
       color: '#ff922b',
       transparent: true,
@@ -149,14 +162,96 @@ export class GuardDogRig {
       side: THREE.DoubleSide,
       depthWrite: false,
     });
+    this.visionBorderMat = new THREE.MeshBasicMaterial({
+      color: '#ffd8a8',
+      transparent: true,
+      opacity: 0.85,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    this.visionBeamMat = new THREE.MeshBasicMaterial({
+      color: '#ff922b',
+      transparent: true,
+      opacity: 0.18,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+
+    // Feixe de visão suave na altura dos olhos (permanece legível mesmo sobre grama alta)
+    const beamGeo = new THREE.PlaneGeometry(tileSize * 0.54, 1);
+    beamGeo.rotateX(-Math.PI / 2);
+    beamGeo.translate(0, 0, -0.5);
+    this.visionBeam = new THREE.Mesh(beamGeo, this.visionBeamMat);
+    this.visionBeam.position.set(0, 0.45, -0.34);
+    this.visionBeam.visible = false;
+    this.root.add(this.visionBeam);
+
+    // Pool de quadrantes do cone de visão + bordas luminosas
     const quadGeo = new THREE.PlaneGeometry(tileSize * 0.86, tileSize * 0.86);
+    const barThickness = 0.055;
+    const span = tileSize * 0.86;
+    const hBarGeo = new THREE.PlaneGeometry(span, barThickness);
+    const vBarGeo = new THREE.PlaneGeometry(barThickness, span);
+    const half = span / 2 - barThickness / 2;
+
     for (let i = 0; i < MAX_VISION_QUADS; i++) {
-      const quad = new THREE.Mesh(quadGeo, this.visionMat);
-      quad.rotation.x = -Math.PI / 2;
-      quad.visible = false;
-      this.visionQuads.push(quad);
-      this.visionGroup.add(quad);
+      const cellGroup = new THREE.Group();
+
+      const fill = new THREE.Mesh(quadGeo, this.visionMat);
+      fill.rotation.x = -Math.PI / 2;
+      fill.position.y = 0.032;
+      cellGroup.add(fill);
+
+      const border = new THREE.Group();
+      border.position.y = 0.048;
+
+      const topBar = new THREE.Mesh(hBarGeo, this.visionBorderMat);
+      topBar.rotation.x = -Math.PI / 2;
+      topBar.position.z = -half;
+
+      const bottomBar = new THREE.Mesh(hBarGeo, this.visionBorderMat);
+      bottomBar.rotation.x = -Math.PI / 2;
+      bottomBar.position.z = half;
+
+      const leftBar = new THREE.Mesh(vBarGeo, this.visionBorderMat);
+      leftBar.rotation.x = -Math.PI / 2;
+      leftBar.position.x = -half;
+
+      const rightBar = new THREE.Mesh(vBarGeo, this.visionBorderMat);
+      rightBar.rotation.x = -Math.PI / 2;
+      rightBar.position.x = half;
+
+      border.add(topBar, bottomBar, leftBar, rightBar);
+      cellGroup.add(border);
+      cellGroup.visible = false;
+
+      this.visionCellsVisuals.push({ group: cellGroup, fill, border });
+      this.visionGroup.add(cellGroup);
     }
+
+    // Indicador discreto da próxima direção do cão (V-04c)
+    this.nextTurnIndicator = new THREE.Group();
+    this.nextTurnMat = new THREE.MeshBasicMaterial({
+      color: '#ffe066',
+      transparent: true,
+      opacity: 0.9,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const nextArc = new THREE.Mesh(
+      new THREE.RingGeometry(0.32, 0.37, 16, 1, Math.PI * 0.28, Math.PI * 0.44),
+      this.nextTurnMat,
+    );
+    nextArc.rotation.x = -Math.PI / 2;
+    this.nextTurnIndicator.add(nextArc);
+
+    const nextChevron = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.14, 3), this.nextTurnMat);
+    nextChevron.rotation.x = -Math.PI / 2;
+    nextChevron.position.set(0, 0.01, -0.44);
+    this.nextTurnIndicator.add(nextChevron);
+
+    this.nextTurnIndicator.visible = false;
+    this.visionGroup.add(this.nextTurnIndicator);
   }
 
   public getGridPose(): { x: number; z: number; yawDeg: number } {
@@ -186,49 +281,112 @@ export class GuardDogRig {
 
   public setDistracted(distracted: boolean): void {
     this.isDistracted = distracted;
-    this.distractedBadge.visible = distracted;
-    this.visionMat.color.set(distracted ? '#74c0fc' : '#ff922b');
-    this.visionMat.opacity = distracted ? 0.25 : 0.34;
+    this.distractedBadge.visible = distracted && !this.isSpotted;
+    if (!this.isSpotted) {
+      this.applyVisionColors();
+    }
   }
 
   public setSpotted(spotted: boolean): void {
+    this.isSpotted = spotted;
     this.alertBadge.visible = spotted;
     if (spotted) {
       this.distractedBadge.visible = false;
+      this.nextTurnIndicator.visible = false;
       this.visionMat.color.set('#ff4d4f');
-      this.visionMat.opacity = 0.52;
+      this.visionMat.opacity = 0.54;
+      this.visionBorderMat.color.set('#ffc9c9');
+      this.visionBorderMat.opacity = 0.96;
+      this.visionBeamMat.color.set('#ff4d4f');
+      this.visionBeamMat.opacity = 0.28;
     } else {
-      this.setDistracted(this.isDistracted);
+      this.distractedBadge.visible = this.isDistracted;
+      this.applyVisionColors();
+    }
+  }
+
+  private applyVisionColors(): void {
+    if (this.isDistracted) {
+      // Lilás combinando com o bloco e as ondas sonoras de `miar` (V-04)
+      this.visionMat.color.set('#b197fc');
+      this.visionMat.opacity = 0.28;
+      this.visionBorderMat.color.set('#e5dbff');
+      this.visionBorderMat.opacity = 0.84;
+      this.visionBeamMat.color.set('#b197fc');
+      this.visionBeamMat.opacity = 0.16;
+    } else {
+      this.visionMat.color.set('#ff922b');
+      this.visionMat.opacity = 0.36;
+      this.visionBorderMat.color.set('#ffe8cc');
+      this.visionBorderMat.opacity = 0.88;
+      this.visionBeamMat.color.set('#ff922b');
+      this.visionBeamMat.opacity = 0.2;
     }
   }
 
   public updateVisionCells(
-    state: Pick<GuardDogState, 'visionCells'>,
+    state: Pick<GuardDogState, 'visionCells' | 'nextYawDeg' | 'yawDeg'>,
     getTileY: (gx: number, gz: number) => number,
     tileSize: number,
+    isTallGrassTile?: (gx: number, gz: number) => boolean,
   ): void {
-    for (let i = 0; i < this.visionQuads.length; i++) {
-      const quad = this.visionQuads[i];
-      if (!quad) continue;
+    const visibleCount = Math.min(state.visionCells.length, this.visionCellsVisuals.length);
+    for (let i = 0; i < this.visionCellsVisuals.length; i++) {
+      const visual = this.visionCellsVisuals[i];
+      if (!visual) continue;
       const cell = state.visionCells[i];
       if (!cell) {
-        quad.visible = false;
+        visual.group.visible = false;
         continue;
       }
-      quad.visible = true;
-      quad.position.set(cell.x * tileSize, getTileY(cell.x, cell.z) + 0.03, cell.z * tileSize);
+      visual.group.visible = true;
+      const baseY = getTileY(cell.x, cell.z);
+      visual.group.position.set(cell.x * tileSize, baseY, cell.z * tileSize);
+      // Em grama alta, eleva a borda luminosa acima das folhas para leitura imediata (V-04)
+      visual.border.position.y = isTallGrassTile?.(cell.x, cell.z) ? 0.42 : 0.048;
+    }
+
+    if (visibleCount > 0) {
+      this.visionBeam.visible = true;
+      this.visionBeam.scale.z = Math.max(0.2, visibleCount * tileSize - 0.18);
+    } else {
+      this.visionBeam.visible = false;
+    }
+
+    const activeYaw = state.yawDeg ?? this.currentGridPose.yawDeg;
+    if (
+      !this.isSpotted &&
+      state.nextYawDeg !== undefined &&
+      state.nextYawDeg !== activeYaw
+    ) {
+      this.nextTurnIndicator.visible = true;
+      this.nextTurnIndicator.position.set(
+        this.currentGridPose.x * tileSize,
+        getTileY(this.currentGridPose.x, this.currentGridPose.z) + 0.055,
+        this.currentGridPose.z * tileSize,
+      );
+      this.nextTurnIndicator.rotation.y = yawDegToThreeRotationY(state.nextYawDeg);
+    } else {
+      this.nextTurnIndicator.visible = false;
     }
   }
 
   public updateIdle(elapsedSeconds: number): void {
     this.bodyGroup.position.y = Math.sin(elapsedSeconds * 3.1 + this.currentGridPose.x) * 0.012;
     this.tailGroup.rotation.z = Math.sin(elapsedSeconds * 5.0) * 0.25;
-    this.headGroup.rotation.z = this.isDistracted ? Math.sin(elapsedSeconds * 4) * 0.12 + 0.14 : 0;
+    this.headGroup.rotation.z = this.isDistracted
+      ? Math.sin(elapsedSeconds * 4) * 0.12 + 0.14
+      : 0;
     if (this.distractedBadge.visible) {
       this.distractedBadge.position.y = Math.sin(elapsedSeconds * 4.5) * 0.03;
     }
     if (this.alertBadge.visible) {
       this.alertBadge.position.y = Math.abs(Math.sin(elapsedSeconds * 8)) * 0.05;
+    }
+    if (this.nextTurnIndicator.visible) {
+      const pulse = 0.94 + Math.sin(elapsedSeconds * 4.5) * 0.08;
+      this.nextTurnIndicator.scale.set(pulse, 1, pulse);
+      this.nextTurnMat.opacity = 0.65 + (Math.sin(elapsedSeconds * 4.5) + 1) * 0.15;
     }
   }
 }

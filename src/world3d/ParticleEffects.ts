@@ -10,11 +10,14 @@ interface ParticleItem {
   orbitCenter?: THREE.Vector3;
   orbitRadius?: number;
   orbitAngle?: number;
+  scaleStart?: number;
+  scaleEnd?: number;
+  maxOpacity?: number;
 }
 
 /**
  * Gerenciador leve de partículas 3D procedurais (brilhos de coleta, estrelinhas tontas,
- * splash na água e confetes de vitória).
+ * splash na água, ondas sonoras concêntricas do miado, poeira tátil e confetes de vitória).
  */
 export class ParticleEffects {
   private readonly root: THREE.Group;
@@ -23,7 +26,8 @@ export class ParticleEffects {
   private readonly bumpStarGeo = new THREE.OctahedronGeometry(0.06, 0);
   private readonly splashGeo = new THREE.SphereGeometry(0.055, 6, 6);
   private readonly confettiGeo = new THREE.BoxGeometry(0.08, 0.08, 0.02);
-  private readonly meowWaveGeo = new THREE.TorusGeometry(0.14, 0.024, 8, 20);
+  private readonly meowWaveGeo = new THREE.TorusGeometry(0.28, 0.024, 8, 28);
+  private readonly dustGeo = new THREE.SphereGeometry(0.065, 6, 6);
 
   constructor(parent: THREE.Object3D) {
     this.root = new THREE.Group();
@@ -155,29 +159,69 @@ export class ParticleEffects {
     }
   }
 
+  /**
+   * 3 anéis sonoros concêntricos em expansão para o comando `miar` (V-07c).
+   */
   public spawnMeowWave(position: THREE.Vector3): void {
-    const colors = ['#b197fc', '#ffd43b', '#9775fa'];
+    const colors = ['#b197fc', '#d0bfff', '#ffd43b'];
 
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 3; i++) {
       const mat = new THREE.MeshBasicMaterial({
         color: colors[i % colors.length],
         transparent: true,
-        opacity: 0.95,
+        opacity: 0.9,
+        depthWrite: false,
       });
       const mesh = new THREE.Mesh(this.meowWaveGeo, mat);
       mesh.rotation.x = Math.PI / 2;
-      mesh.position.copy(position).add(new THREE.Vector3(0, 0.48, 0));
+      const startScale = 0.35 + i * 0.22;
+      mesh.scale.setScalar(startScale);
+      mesh.position.copy(position).add(new THREE.Vector3(0, 0.44 + i * 0.05, 0));
 
-      const angle = (i / 6) * Math.PI * 2;
-      const speed = 1.05;
       this.root.add(mesh);
       this.particles.push({
         mesh,
-        velocity: new THREE.Vector3(Math.cos(angle) * speed, 0.35, Math.sin(angle) * speed),
+        velocity: new THREE.Vector3(0, 0.14, 0),
         gravity: 0,
-        spinSpeed: 2.5,
+        spinSpeed: 0,
         age: 0,
-        maxAge: 0.55,
+        maxAge: 0.52 + i * 0.12,
+        scaleStart: startScale,
+        scaleEnd: 2.35 + i * 0.55,
+        maxOpacity: 0.9,
+      });
+    }
+  }
+
+  /**
+   * Puff leve de poeira ao pousar de um salto ou arrastar caixas (V-07d).
+   */
+  public spawnDustPuff(position: THREE.Vector3): void {
+    const colors = ['#f3e7d3', '#e5d4bc', '#ffffff'];
+
+    for (let i = 0; i < 5; i++) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: colors[i % colors.length],
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(this.dustGeo, mat);
+      const angle = (i / 5) * Math.PI * 2 + 0.3;
+      mesh.position.copy(position).add(new THREE.Vector3(Math.cos(angle) * 0.12, 0.08, Math.sin(angle) * 0.12));
+      mesh.scale.setScalar(0.55);
+
+      this.root.add(mesh);
+      this.particles.push({
+        mesh,
+        velocity: new THREE.Vector3(Math.cos(angle) * 0.45, 0.32, Math.sin(angle) * 0.45),
+        gravity: 0.4,
+        spinSpeed: 0,
+        age: 0,
+        maxAge: 0.42,
+        scaleStart: 0.55,
+        scaleEnd: 1.45,
+        maxOpacity: 0.72,
       });
     }
   }
@@ -207,11 +251,19 @@ export class ParticleEffects {
         item.mesh.position.addScaledVector(item.velocity, dt);
       }
 
-      item.mesh.rotation.x += item.spinSpeed * dt;
-      item.mesh.rotation.y += item.spinSpeed * dt;
+      if (item.spinSpeed !== 0) {
+        item.mesh.rotation.x += item.spinSpeed * dt;
+        item.mesh.rotation.y += item.spinSpeed * dt;
+      }
+
+      if (item.scaleStart !== undefined && item.scaleEnd !== undefined) {
+        const s = item.scaleStart + (item.scaleEnd - item.scaleStart) * progress;
+        item.mesh.scale.setScalar(s);
+      }
 
       const mat = item.mesh.material as THREE.MeshBasicMaterial;
-      mat.opacity = Math.max(0, 1 - progress);
+      const baseOpacity = item.maxOpacity ?? 1;
+      mat.opacity = Math.max(0, baseOpacity * (1 - progress));
       remaining.push(item);
     }
 
@@ -232,6 +284,7 @@ export class ParticleEffects {
     this.splashGeo.dispose();
     this.confettiGeo.dispose();
     this.meowWaveGeo.dispose();
+    this.dustGeo.dispose();
   }
 
   private disposeParticle(item: ParticleItem): void {

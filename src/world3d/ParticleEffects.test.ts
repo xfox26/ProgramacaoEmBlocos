@@ -46,4 +46,24 @@ describe('ParticleEffects (Etapa 10.5.1)', () => {
 
     effects.dispose();
   });
+
+  it('expande 3 anéis sonoros concêntricos em spawnMeowWave e cria poeira tátil em spawnDustPuff (V-07)', () => {
+    const scene = new THREE.Scene();
+    const effects = new ParticleEffects(scene);
+
+    effects.spawnMeowWave(new THREE.Vector3(0, 0, 0));
+    expect(effects.getActiveCount()).toBe(3);
+
+    const group = scene.children[0] as THREE.Group;
+    const firstRing = group.children[0] as THREE.Mesh;
+    const initialScale = firstRing.scale.x;
+
+    effects.update(0.25);
+    expect(firstRing.scale.x).toBeGreaterThan(initialScale);
+
+    effects.spawnDustPuff(new THREE.Vector3(1, 0, 1));
+    expect(effects.getActiveCount()).toBe(8);
+
+    effects.dispose();
+  });
 });

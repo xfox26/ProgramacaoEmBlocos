@@ -4,7 +4,7 @@ import { yawDegToThreeRotationY } from './gridCoordinates';
 import { createCollectibleVisualGroup } from './itemMeshes';
 
 /**
- * Rig procedural low-poly/voxel do Gatinho Aventureiro.
+ * Rig procedural low-poly/voxel do Gatinho Aventureiro (V-06 / ADR-001 / ADR-008).
  * Convenção ADR-008: a frente local do gatinho aponta para -Z.
  */
 export class CharacterRig {
@@ -21,12 +21,14 @@ export class CharacterRig {
     backRight: THREE.Mesh;
   };
 
+  private readonly torsoGroup: THREE.Group;
   private readonly guideMat: THREE.MeshStandardMaterial;
   private hiding = false;
 
   constructor() {
     this.root = new THREE.Group();
     this.bodyGroup = new THREE.Group();
+    this.torsoGroup = new THREE.Group();
     this.headGroup = new THREE.Group();
     this.tailGroup = new THREE.Group();
     this.guideArrow = new THREE.Group();
@@ -39,6 +41,8 @@ export class CharacterRig {
     const innerEarMat = new THREE.MeshStandardMaterial({ color: '#ffa6b8', roughness: 0.7 });
     const noseMat = new THREE.MeshStandardMaterial({ color: '#ff758f', roughness: 0.45 });
     const eyeMat = new THREE.MeshStandardMaterial({ color: '#1f1d1c', roughness: 0.25 });
+    const whiskerMat = new THREE.MeshStandardMaterial({ color: '#4a3a30', roughness: 0.5 });
+    const scarfMat = new THREE.MeshStandardMaterial({ color: '#e85d75', roughness: 0.55 });
     const eyeSparkleMat = new THREE.MeshStandardMaterial({
       color: '#ffffff',
       emissive: '#ffffff',
@@ -52,22 +56,34 @@ export class CharacterRig {
     torso.position.set(0, 0.22, 0.02);
     torso.castShadow = true;
     torso.receiveShadow = true;
-    this.bodyGroup.add(torso);
+    this.torsoGroup.add(torso);
 
     // Barriguinha creme
     const belly = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.34), creamMat);
     belly.position.set(0, 0.16, 0.01);
-    this.bodyGroup.add(belly);
+    this.torsoGroup.add(belly);
+
+    // Lenço / coleira de aventureiro ao redor do pescoço
+    const scarfBand = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.06, 0.14), scarfMat);
+    scarfBand.position.set(0, 0.31, -0.14);
+    this.torsoGroup.add(scarfBand);
+
+    const scarfKnot = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.05), scarfMat);
+    scarfKnot.position.set(0, 0.27, -0.21);
+    scarfKnot.rotation.z = Math.PI / 4;
+    this.torsoGroup.add(scarfKnot);
 
     // Mochilinha de aventureiro nas costas (+Z)
     const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.14), packMat);
     backpack.position.set(0, 0.34, 0.12);
     backpack.castShadow = true;
-    this.bodyGroup.add(backpack);
+    this.torsoGroup.add(backpack);
 
     const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.03), buckleMat);
     buckle.position.set(0, 0.34, 0.195);
-    this.bodyGroup.add(buckle);
+    this.torsoGroup.add(buckle);
+
+    this.bodyGroup.add(this.torsoGroup);
 
     // Quatro patinhas com meias brancas
     const pawGeo = new THREE.BoxGeometry(0.1, 0.12, 0.1);
@@ -124,7 +140,7 @@ export class CharacterRig {
 
     this.headGroup.add(leftEar, rightEar, leftInner, rightInner);
 
-    // Focinho e narizinho na face frontal (-Z)
+    // Focinho, narizinho e bigodes fofos (ADR-001 / V-06)
     const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.06), creamMat);
     muzzle.position.set(0, -0.05, -0.16);
     this.headGroup.add(muzzle);
@@ -132,6 +148,18 @@ export class CharacterRig {
     const nose = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.04, 0.03), noseMat);
     nose.position.set(0, -0.02, -0.19);
     this.headGroup.add(nose);
+
+    const whiskerGeo = new THREE.BoxGeometry(0.11, 0.012, 0.012);
+    const whiskerAngles = [-0.16, 0, 0.16];
+    for (const side of [-1, 1] as const) {
+      whiskerAngles.forEach((angle, idx) => {
+        const whisker = new THREE.Mesh(whiskerGeo, whiskerMat);
+        whisker.position.set(side * 0.145, -0.032 - (idx - 1) * 0.022, -0.165);
+        whisker.rotation.z = side * angle;
+        whisker.rotation.y = -side * 0.18;
+        this.headGroup.add(whisker);
+      });
+    }
 
     // Olhos expressivos com brilho
     const eyeGeo = new THREE.BoxGeometry(0.055, 0.065, 0.03);
@@ -162,22 +190,36 @@ export class CharacterRig {
 
     this.root.add(this.bodyGroup);
 
-    // Seta guia brilhante no piso apontando para frente (-Z) (Melhoria M1)
+    // Seta guia brilhante com contorno escuro de alto contraste (V-06 — legível até sobre areia)
+    const outlineMat = new THREE.MeshBasicMaterial({ color: '#2b2520' });
+    const arrowOutlineHead = new THREE.Mesh(new THREE.ConeGeometry(0.145, 0.22, 4), outlineMat);
+    arrowOutlineHead.rotation.x = -Math.PI / 2;
+    arrowOutlineHead.rotation.z = Math.PI / 4;
+    arrowOutlineHead.scale.set(1, 1, 0.35);
+    arrowOutlineHead.position.set(0, 0.018, -0.425);
+
+    const arrowOutlineShaft = new THREE.Mesh(
+      new THREE.BoxGeometry(0.11, 0.018, 0.15),
+      outlineMat,
+    );
+    arrowOutlineShaft.position.set(0, 0.016, -0.315);
+
     this.guideMat = new THREE.MeshStandardMaterial({
       color: '#ffd43b',
       emissive: '#f59f00',
-      emissiveIntensity: 0.45,
-      roughness: 0.3,
+      emissiveIntensity: 0.5,
+      roughness: 0.28,
     });
     const arrowHead = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.18, 4), this.guideMat);
     arrowHead.rotation.x = -Math.PI / 2;
     arrowHead.rotation.z = Math.PI / 4;
-    arrowHead.position.set(0, 0.035, -0.42);
+    arrowHead.scale.set(1, 1, 0.55);
+    arrowHead.position.set(0, 0.038, -0.42);
 
-    const arrowShaft = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.025, 0.12), this.guideMat);
-    arrowShaft.position.set(0, 0.025, -0.32);
+    const arrowShaft = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.026, 0.125), this.guideMat);
+    arrowShaft.position.set(0, 0.032, -0.32);
 
-    this.guideArrow.add(arrowHead, arrowShaft);
+    this.guideArrow.add(arrowOutlineHead, arrowOutlineShaft, arrowHead, arrowShaft);
     this.root.add(this.guideArrow);
   }
 
@@ -190,22 +232,31 @@ export class CharacterRig {
   }
 
   /**
+   * Aplica interpolação de agachamento (0 = em pé, 1 = escondido na grama alta)
+   * preservando a proporção fofa da cabeça espiando entre as folhas (V-06).
+   */
+  public applyCrouchProgress(t: number): void {
+    const clamped = Math.max(0, Math.min(1, t));
+    this.bodyGroup.position.set(0, -0.05 * clamped, 0);
+    this.bodyGroup.scale.set(1, 1, 1);
+    this.torsoGroup.scale.set(1 + 0.08 * clamped, 1 - 0.34 * clamped, 1 + 0.06 * clamped);
+    this.torsoGroup.position.y = -0.03 * clamped;
+    this.headGroup.position.set(0, 0.44 - 0.13 * clamped, -0.15 - 0.03 * clamped);
+    this.headGroup.rotation.set(0.14 * clamped, 0, 0);
+    this.tailGroup.position.y = 0.26 - 0.08 * clamped;
+    const pawY = 0.06 - 0.025 * clamped;
+    this.paws.frontLeft.position.y = pawY;
+    this.paws.frontRight.position.y = pawY;
+    this.paws.backLeft.position.y = pawY;
+    this.paws.backRight.position.y = pawY;
+  }
+
+  /**
    * Restaura o corpo e membros para postura neutra (ou agachada se escondido) após animações de ação.
    */
   public resetPoseTransforms(): void {
-    this.bodyGroup.position.set(0, this.hiding ? -0.02 : 0, 0);
     this.bodyGroup.rotation.set(0, 0, 0);
-    if (this.hiding) {
-      this.bodyGroup.scale.set(1.08, 0.54, 1.08);
-      this.headGroup.rotation.set(0.22, 0, 0);
-    } else {
-      this.bodyGroup.scale.set(1, 1, 1);
-      this.headGroup.rotation.set(0, 0, 0);
-    }
-    this.paws.frontLeft.position.y = 0.06;
-    this.paws.frontRight.position.y = 0.06;
-    this.paws.backLeft.position.y = 0.06;
-    this.paws.backRight.position.y = 0.06;
+    this.applyCrouchProgress(this.hiding ? 1 : 0);
   }
 
   /**
@@ -242,10 +293,12 @@ export class CharacterRig {
    * Animação suave de espera: respiração leve, rabo balançando e seta guia pulsando.
    */
   public updateIdle(elapsedSeconds: number): void {
-    const baseY = this.hiding ? -0.02 : 0;
-    this.bodyGroup.position.y = baseY + Math.sin(elapsedSeconds * 2.8) * (this.hiding ? 0.008 : 0.015);
-    this.tailGroup.rotation.z = Math.sin(elapsedSeconds * (this.hiding ? 2.4 : 4.2)) * (this.hiding ? 0.14 : 0.28);
-    this.guideMat.emissiveIntensity = 0.35 + (Math.sin(elapsedSeconds * 3.5) + 1) * 0.18;
+    const baseY = this.hiding ? -0.05 : 0;
+    this.bodyGroup.position.y =
+      baseY + Math.sin(elapsedSeconds * 2.8) * (this.hiding ? 0.008 : 0.015);
+    this.tailGroup.rotation.z =
+      Math.sin(elapsedSeconds * (this.hiding ? 2.4 : 4.2)) * (this.hiding ? 0.14 : 0.28);
+    this.guideMat.emissiveIntensity = 0.4 + (Math.sin(elapsedSeconds * 3.5) + 1) * 0.2;
     if (this.carriedSlot.children.length > 0) {
       this.carriedSlot.rotation.y = elapsedSeconds * 1.8;
     }

@@ -95,6 +95,7 @@ export interface GateDefinition {
   x: number;
   z: number;
   visual?: 'gate' | 'bridge';
+  axis?: 'x' | 'z';
 }
 
 export interface LevelPedagogy {

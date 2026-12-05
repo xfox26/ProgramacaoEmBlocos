@@ -94,13 +94,16 @@ export class GridMovementStrategy implements MovementStrategy {
     const initialGates = this.computeGateStatesForBoxes(initialBoxes);
     const initialDogs: GuardDogState[] = (this.level.world.guardDogs ?? []).map((def) => {
       const step = def.path[0] ?? { x: 0, z: 0, yawDeg: 0 };
+      const nextStep = def.path[1 % Math.max(1, def.path.length)] ?? step;
       const yaw = normalizeYawDeg(step.yawDeg);
+      const nextYaw = normalizeYawDeg(nextStep.yawDeg);
       const range = def.visionRange ?? 3;
       return {
         id: def.id,
         x: step.x,
         z: step.z,
         yawDeg: yaw,
+        nextYawDeg: nextYaw,
         visionRange: range,
         visionCells: this.computeVisionCells(step.x, step.z, yaw, range, initialBoxes, initialGates),
         distracted: false,
@@ -1102,11 +1105,21 @@ export class GridMovementStrategy implements MovementStrategy {
   private buildWorldSnapshot(): DynamicWorldSnapshot {
     const guardDogs: GuardDogState[] = this.dogs.map((dog) => {
       const range = dog.def.visionRange ?? 3;
+      let nextYawDeg = dog.yawDeg;
+      if (dog.distractedRemaining > 1 && dog.overrideYawDeg !== null) {
+        nextYawDeg = dog.overrideYawDeg;
+      } else if (dog.def.path.length > 0) {
+        const nextStep = dog.def.path[(dog.stepIndex + 1) % dog.def.path.length];
+        if (nextStep) {
+          nextYawDeg = normalizeYawDeg(nextStep.yawDeg);
+        }
+      }
       return {
         id: dog.def.id,
         x: dog.x,
         z: dog.z,
         yawDeg: dog.yawDeg,
+        nextYawDeg,
         visionRange: range,
         visionCells: this.computeVisionCells(
           dog.x,
