@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SoundManager } from '../audio';
-import { GRID_LEVELS, getLevelById } from '../levels';
+import { ALL_LEVELS, getLevelById } from '../levels';
 import { ProgressStore } from '../storage';
 import type { LevelDefinition, SimulationOutcome, StarRating } from '../types';
 import {
@@ -26,7 +26,7 @@ export function App() {
   const initialLevel = useMemo(
     () =>
       (initialProgress.lastLevelId ? getLevelById(initialProgress.lastLevelId) : undefined) ??
-      GRID_LEVELS[0]!,
+      ALL_LEVELS[0]!,
     [initialProgress.lastLevelId],
   );
 
@@ -208,11 +208,12 @@ export function App() {
     });
   };
 
-  const currentIndex = GRID_LEVELS.findIndex((l) => l.id === sessionState.level.id);
+  const currentIndex = ALL_LEVELS.findIndex((l) => l.id === sessionState.level.id);
   const nextLevel =
-    currentIndex >= 0 && currentIndex + 1 < GRID_LEVELS.length
-      ? GRID_LEVELS[currentIndex + 1]!
+    currentIndex >= 0 && currentIndex + 1 < ALL_LEVELS.length
+      ? ALL_LEVELS[currentIndex + 1]!
       : null;
+  const isFree360 = sessionState.level.movementMode === 'free360';
 
   return (
     <>
@@ -259,6 +260,8 @@ export function App() {
             <div ref={sceneContainerRef} className="scene3d-host" />
             <StageHud
               status={sessionState.status}
+              movementMode={sessionState.level.movementMode}
+              catYawDeg={sessionState.catYawDeg}
               collectedCount={sessionState.collectedCount}
               totalCollectibles={sessionState.totalCollectibles}
               deliveredCount={sessionState.deliveredCount}
@@ -268,34 +271,56 @@ export function App() {
               hasGuardDogs={sessionState.hasGuardDogs}
             />
             <div className="scene3d-camera-controls" aria-label="Controles de câmera 3D">
-              <button
-                id="btn-cam-left"
-                type="button"
-                className="scene3d-cam-btn"
-                onClick={() => sessionRef.current?.rotateCameraLeft()}
-                title="Girar câmera 90° para a esquerda"
-              >
-                ↺ 90°
-              </button>
-              <button
-                id="btn-cam-reset"
-                type="button"
-                className="scene3d-cam-btn"
-                onClick={() => sessionRef.current?.resetCameraOrbit()}
-                title="Voltar câmera para o ângulo inicial"
-                aria-label="Resetar câmera"
-              >
-                ⟳
-              </button>
-              <button
-                id="btn-cam-right"
-                type="button"
-                className="scene3d-cam-btn"
-                onClick={() => sessionRef.current?.rotateCameraRight()}
-                title="Girar câmera 90° para a direita"
-              >
-                ↻ 90°
-              </button>
+              {isFree360 ? (
+                <button
+                  id="btn-cam-view-mode"
+                  type="button"
+                  className={`scene3d-cam-btn ${
+                    sessionState.cameraViewMode === 'top_down' ? 'scene3d-cam-btn-active' : ''
+                  }`}
+                  onClick={() => sessionRef.current?.toggleCameraViewMode()}
+                  title={
+                    sessionState.cameraViewMode === 'top_down'
+                      ? 'Voltar para câmera em 3ª pessoa atrás do gatinho'
+                      : 'Espiar o mapa de cima para conferir passos e ângulos'
+                  }
+                >
+                  {sessionState.cameraViewMode === 'top_down'
+                    ? '🎥 3ª Pessoa'
+                    : '🗺️ Vista de Cima'}
+                </button>
+              ) : (
+                <>
+                  <button
+                    id="btn-cam-left"
+                    type="button"
+                    className="scene3d-cam-btn"
+                    onClick={() => sessionRef.current?.rotateCameraLeft()}
+                    title="Girar câmera 90° para a esquerda"
+                  >
+                    ↺ 90°
+                  </button>
+                  <button
+                    id="btn-cam-reset"
+                    type="button"
+                    className="scene3d-cam-btn"
+                    onClick={() => sessionRef.current?.resetCameraOrbit()}
+                    title="Voltar câmera para o ângulo inicial"
+                    aria-label="Resetar câmera"
+                  >
+                    ⟳
+                  </button>
+                  <button
+                    id="btn-cam-right"
+                    type="button"
+                    className="scene3d-cam-btn"
+                    onClick={() => sessionRef.current?.rotateCameraRight()}
+                    title="Girar câmera 90° para a direita"
+                  >
+                    ↻ 90°
+                  </button>
+                </>
+              )}
             </div>
             <FeedbackOverlay
               result={sessionState.lastResult}
@@ -325,7 +350,7 @@ export function App() {
 
       <LevelSelectModal
         isOpen={isLevelSelectOpen}
-        levels={GRID_LEVELS}
+        levels={ALL_LEVELS}
         currentLevelId={sessionState.level.id}
         starsByLevel={starsByLevel}
         onSelectLevel={handleSelectLevel}

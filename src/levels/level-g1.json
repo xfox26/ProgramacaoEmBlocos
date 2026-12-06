@@ -1,0 +1,46 @@
+{
+  "id": "level-g1",
+  "order": 36,
+  "blockGroup": "G",
+  "missionCode": "G.1",
+  "storyChapter": "Ato 1 — Despertar em 3ª Pessoa",
+  "title": "Primeiro Passo em 3ª Pessoa",
+  "subtitle": "Avance 3 passos, pule o tronco caído e avance mais 3 passos até o portal!",
+  "hint": "Conte os quadradinhos no chão: 3 passos até o tronco, um pulo por cima dele e mais 3 passos até a caminha.",
+  "progressiveHints": [
+    "Olhe para a régua no chão: cada quadrado vale 1 passo! Quantos passos existem até o tronco?",
+    "Use 'andar 3 passos' para chegar na frente do tronco, depois encaixe 'pular' para passar por cima.",
+    "Solução 3★: andar 3 passos → pular → andar 3 passos."
+  ],
+  "movementMode": "free360",
+  "cameraMode": "third_person",
+  "theme": "meadow",
+  "pedagogy": {
+    "concept": "distancia_parametrizada_salto",
+    "allowedBlocks": ["andar_passos", "pular"],
+    "idealBlockCount": 3,
+    "requireAllCollectibles": true,
+    "requiredBlocks": ["andar_passos", "pular"]
+  },
+  "world": {
+    "bounds": { "width": 12, "depth": 14 },
+    "start": { "x": 0, "y": 0, "z": 4, "yawDeg": 0 },
+    "goal": { "x": 0, "z": -4, "radius": 1.0 },
+    "drawTrail": false,
+    "autoCollect": true,
+    "obstacles": [
+      { "id": "log-1", "x": 0, "z": 0, "radius": 0.55, "visual": "log", "jumpable": true },
+      { "id": "tree-l1", "x": -3.4, "z": 2.2, "radius": 0.7, "visual": "tree" },
+      { "id": "tree-r1", "x": 3.4, "z": -1.4, "radius": 0.7, "visual": "tree" },
+      { "id": "bush-l2", "x": -3.1, "z": -3.2, "radius": 0.6, "visual": "bush" }
+    ],
+    "collectibles": [
+      { "id": "star-1", "x": 0, "z": 2, "radius": 0.65, "visual": "star" },
+      { "id": "star-2", "x": 0, "z": -2, "radius": 0.65, "visual": "star" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8, 8],
+    "lookAtOffset": [0, 0.5, 0]
+  }
+}

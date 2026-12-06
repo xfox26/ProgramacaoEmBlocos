@@ -1,0 +1,49 @@
+{
+  "id": "level-g4",
+  "order": 39,
+  "blockGroup": "G",
+  "missionCode": "G.4",
+  "storyChapter": "Ato 2 — O Jardim dos Ângulos",
+  "title": "Atalho em 45°",
+  "subtitle": "Corte caminho pela diagonal de 45° seguindo as estrelas e o rastro luminoso!",
+  "hint": "45° é metade de uma curva de 90°! Vire 45° à direita, ande 6 passos na diagonal, desfaça com 45° à esquerda e avance 4 passos.",
+  "progressiveHints": [
+    "Olhe as três primeiras estrelas formando uma linha inclinada: elas estão exatamente a 45° à direita do início.",
+    "Depois de andar 6 passos na diagonal até o centro, vire 45° à esquerda para apontar de volta para 0° (Norte).",
+    "Solução 3★: virar à direita 45° → andar 6 passos → virar à esquerda 45° → andar 4 passos."
+  ],
+  "movementMode": "free360",
+  "cameraMode": "third_person",
+  "theme": "meadow",
+  "pedagogy": {
+    "concept": "angulos_diagonais_45",
+    "allowedBlocks": ["andar_passos", "virar_esquerda_graus", "virar_direita_graus"],
+    "idealBlockCount": 4,
+    "requireAllCollectibles": true,
+    "requiredBlocks": ["virar_direita_graus"]
+  },
+  "world": {
+    "bounds": { "width": 14, "depth": 14 },
+    "start": { "x": -4, "y": 0, "z": 4, "yawDeg": 0 },
+    "goal": { "x": 0.24, "z": -4.24, "radius": 1.0 },
+    "drawTrail": true,
+    "trailColor": "#ffd43b",
+    "autoCollect": true,
+    "obstacles": [
+      { "id": "tree-1", "x": -4, "z": 0.5, "radius": 0.75, "visual": "tree" },
+      { "id": "rock-1", "x": 0.5, "z": 3.5, "radius": 0.75, "visual": "rock" },
+      { "id": "bush-1", "x": -2.2, "z": -1.2, "radius": 0.65, "visual": "bush" },
+      { "id": "tree-2", "x": 2.5, "z": -0.5, "radius": 0.75, "visual": "tree" }
+    ],
+    "collectibles": [
+      { "id": "star-1", "x": -2.59, "z": 2.59, "radius": 0.65, "visual": "star" },
+      { "id": "star-2", "x": -1.17, "z": 1.17, "radius": 0.65, "visual": "star" },
+      { "id": "star-3", "x": 0.24, "z": -0.24, "radius": 0.65, "visual": "star" },
+      { "id": "star-4", "x": 0.24, "z": -2.24, "radius": 0.65, "visual": "star" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8, 8],
+    "lookAtOffset": [0, 0.5, 0]
+  }
+}

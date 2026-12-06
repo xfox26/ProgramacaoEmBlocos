@@ -1,8 +1,10 @@
-import type { CarriedItemInfo, ExecutionStatus, ItemColor } from '../types';
+import type { CarriedItemInfo, ExecutionStatus, ItemColor, MovementMode } from '../types';
 import styles from './StageHud.module.css';
 
 export interface StageHudProps {
   status: ExecutionStatus;
+  movementMode?: MovementMode;
+  catYawDeg?: number;
   collectedCount: number;
   totalCollectibles: number;
   deliveredCount: number;
@@ -19,8 +21,23 @@ const COLOR_LABELS_PT: Record<ItemColor, { label: string; dot: string }> = {
   green: { label: 'verde', dot: '#51cf66' },
 };
 
+function getCardinalSuffix(deg: number): string {
+  const normalized = ((Math.round(deg) % 360) + 360) % 360;
+  if (normalized === 0) return 'N';
+  if (normalized === 45) return 'NE';
+  if (normalized === 90) return 'L';
+  if (normalized === 135) return 'SE';
+  if (normalized === 180) return 'S';
+  if (normalized === 225) return 'SO';
+  if (normalized === 270) return 'O';
+  if (normalized === 315) return 'NO';
+  return '';
+}
+
 export function StageHud({
   status,
+  movementMode = 'grid',
+  catYawDeg = 0,
   collectedCount,
   totalCollectibles,
   deliveredCount,
@@ -29,15 +46,18 @@ export function StageHud({
   turnCount,
   hasGuardDogs,
 }: StageHudProps) {
+  const isFree360 = movementMode === 'free360';
   const showItems = totalCollectibles > 0 && totalDropZones === 0;
   const showDeliveries = totalDropZones > 0;
   const showStatus = status === 'RUNNING' || status === 'STEP_PAUSED';
 
-  if (!showItems && !showDeliveries && !hasGuardDogs && !showStatus) {
+  if (!isFree360 && !showItems && !showDeliveries && !hasGuardDogs && !showStatus) {
     return null;
   }
 
   const carriedColor = carriedItem?.color ? COLOR_LABELS_PT[carriedItem.color] : null;
+  const displayDeg = ((Math.round(catYawDeg) % 360) + 360) % 360;
+  const cardinal = getCardinalSuffix(displayDeg);
 
   return (
     <div className={styles.hud} aria-label="Informações da missão no palco 3D">
@@ -53,9 +73,29 @@ export function StageHud({
         </span>
       ) : null}
 
+      {isFree360 ? (
+        <span
+          className={`${styles.pill} ${styles.pillCompass}`}
+          title="Direção atual do gatinho em graus (0° = Norte, 90° = Leste, 180° = Sul, 270° = Oeste)"
+          aria-label={`Ângulo atual: ${displayDeg} graus`}
+        >
+          <span aria-hidden="true">🧭</span>
+          <span
+            className={styles.compassArrow}
+            style={{ transform: `rotate(${displayDeg}deg)` }}
+            aria-hidden="true"
+          >
+            ▲
+          </span>
+          <span>
+            {displayDeg}°{cardinal ? ` ${cardinal}` : ''}
+          </span>
+        </span>
+      ) : null}
+
       {showItems ? (
         <span className={styles.pill} title="Itens coletados na missão">
-          <span aria-hidden="true">🐟</span>
+          <span aria-hidden="true">{isFree360 ? '⭐' : '🐟'}</span>
           <span>
             {collectedCount} / {totalCollectibles}
           </span>

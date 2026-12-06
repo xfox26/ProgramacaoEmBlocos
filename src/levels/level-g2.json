@@ -1,0 +1,46 @@
+{
+  "id": "level-g2",
+  "order": 37,
+  "blockGroup": "G",
+  "missionCode": "G.2",
+  "storyChapter": "Ato 1 — Despertar em 3ª Pessoa",
+  "title": "Curvas de 90 Graus",
+  "subtitle": "Contorne o bosque usando giros de 90° e acompanhe a bússola no canto da tela!",
+  "hint": "Avance 3 passos até a primeira estrela, vire 90° à direita, cruze 6 passos, vire 90° à esquerda e avance 5 passos.",
+  "progressiveHints": [
+    "Você pode clicar em 'Vista de Cima' para enxergar o formato de Z do caminho e contar os passos.",
+    "Na primeira estrela, vire 90° à direita (a bússola vai de 0° para 90°). Na segunda estrela, vire 90° à esquerda (volta para 0°).",
+    "Solução 3★: andar 3 passos → virar à direita 90° → andar 6 passos → virar à esquerda 90° → andar 5 passos."
+  ],
+  "movementMode": "free360",
+  "cameraMode": "third_person",
+  "theme": "park",
+  "pedagogy": {
+    "concept": "rotacao_graus_90",
+    "allowedBlocks": ["andar_passos", "virar_esquerda_graus", "virar_direita_graus"],
+    "idealBlockCount": 5,
+    "requireAllCollectibles": true,
+    "requiredBlocks": ["virar_direita_graus", "virar_esquerda_graus"]
+  },
+  "world": {
+    "bounds": { "width": 14, "depth": 14 },
+    "start": { "x": -3, "y": 0, "z": 4, "yawDeg": 0 },
+    "goal": { "x": 3, "z": -4, "radius": 1.0 },
+    "drawTrail": false,
+    "autoCollect": true,
+    "obstacles": [
+      { "id": "tree-1", "x": -3, "z": -0.5, "radius": 0.75, "visual": "tree" },
+      { "id": "bush-1", "x": -1.5, "z": 3.5, "radius": 0.6, "visual": "bush" },
+      { "id": "rock-1", "x": 1.5, "z": -2.0, "radius": 0.65, "visual": "rock" },
+      { "id": "tree-2", "x": 4.8, "z": 1.5, "radius": 0.75, "visual": "tree" }
+    ],
+    "collectibles": [
+      { "id": "star-1", "x": -3, "z": 1, "radius": 0.65, "visual": "star" },
+      { "id": "star-2", "x": 3, "z": 1, "radius": 0.65, "visual": "star" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8, 8],
+    "lookAtOffset": [0, 0.5, 0]
+  }
+}

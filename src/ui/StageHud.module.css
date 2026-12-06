@@ -37,6 +37,20 @@
   color: #1c5f94;
 }
 
+.pillCompass {
+  background-color: rgba(255, 250, 232, 0.94);
+  border-color: var(--color-star-gold);
+  color: #7c4d00;
+}
+
+.compassArrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  line-height: 1;
+  color: #e67700;
+  transition: transform 0.2s ease-out;
+}
+
 .carriedRow {
   display: inline-flex;
   align-items: center;

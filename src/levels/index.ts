@@ -38,6 +38,12 @@ import levelF2 from './level-f2.json';
 import levelF3 from './level-f3.json';
 import levelF4 from './level-f4.json';
 import levelF5 from './level-f5.json';
+import levelG1 from './level-g1.json';
+import levelG2 from './level-g2.json';
+import levelG3 from './level-g3.json';
+import levelG4 from './level-g4.json';
+import levelG5 from './level-g5.json';
+import levelG6 from './level-g6.json';
 
 /**
  * Valida invariantes estruturais de uma fase em grade (para evitar mapas quebrados).
@@ -241,17 +247,36 @@ const rawLevels: GridLevelDefinition[] = [
   levelF5 as unknown as GridLevelDefinition,
 ];
 
+const rawFree360Levels: Free360LevelDefinition[] = [
+  levelG1 as unknown as Free360LevelDefinition,
+  levelG2 as unknown as Free360LevelDefinition,
+  levelG3 as unknown as Free360LevelDefinition,
+  levelG4 as unknown as Free360LevelDefinition,
+  levelG5 as unknown as Free360LevelDefinition,
+  levelG6 as unknown as Free360LevelDefinition,
+];
+
 rawLevels.forEach(validateGridLevel);
+rawFree360Levels.forEach(validateFree360Level);
 
 export const GRID_LEVELS: readonly LevelDefinition[] = [...rawLevels].sort(
   (a, b) => a.order - b.order,
 );
 
+export const FREE360_LEVELS: readonly Free360LevelDefinition[] = [...rawFree360Levels].sort(
+  (a, b) => a.order - b.order,
+);
+
+export const ALL_LEVELS: readonly LevelDefinition[] = [
+  ...GRID_LEVELS,
+  ...FREE360_LEVELS,
+].sort((a, b) => a.order - b.order);
+
 /** Alias retrocompatível para GRID_LEVELS (todas as missões em grade dos Blocos A–F). */
 export const MVP_LEVELS: readonly LevelDefinition[] = GRID_LEVELS;
 
 export function getLevelById(id: string): LevelDefinition | undefined {
-  return GRID_LEVELS.find((level) => level.id === id);
+  return ALL_LEVELS.find((level) => level.id === id);
 }
 
 export {

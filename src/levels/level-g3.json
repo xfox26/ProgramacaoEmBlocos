@@ -1,0 +1,51 @@
+{
+  "id": "level-g3",
+  "order": 38,
+  "blockGroup": "G",
+  "missionCode": "G.3",
+  "storyChapter": "Ato 1 — Despertar em 3ª Pessoa",
+  "title": "Passo de Caranguejo!",
+  "subtitle": "Desvie das pedras usando passos laterais sem tirar os olhos da caminha à frente!",
+  "hint": "Dê 2 passos à direita para escapar da primeira pedra, avance 4 passos, volte 2 passos à esquerda e avance 4 passos.",
+  "progressiveHints": [
+    "No passo lateral (strafing), o gatinho desliza para o lado sem girar a câmera nem mudar o ângulo de 0°.",
+    "Primeiro desvie 2 passos à direita, depois avance 4 passos passando pela estrela da direita.",
+    "Solução 3★: passo à direita 2 → andar 4 passos → passo à esquerda 2 → andar 4 passos."
+  ],
+  "movementMode": "free360",
+  "cameraMode": "third_person",
+  "theme": "beach",
+  "pedagogy": {
+    "concept": "strafing_passo_lateral",
+    "allowedBlocks": [
+      "andar_passos",
+      "recuar_passos",
+      "passo_lateral_esq",
+      "passo_lateral_dir"
+    ],
+    "idealBlockCount": 4,
+    "requireAllCollectibles": true,
+    "requiredBlocks": ["passo_lateral_dir", "passo_lateral_esq"]
+  },
+  "world": {
+    "bounds": { "width": 12, "depth": 14 },
+    "start": { "x": 0, "y": 0, "z": 4, "yawDeg": 0 },
+    "goal": { "x": 0, "z": -4, "radius": 1.0 },
+    "drawTrail": false,
+    "autoCollect": true,
+    "obstacles": [
+      { "id": "rock-1", "x": 0, "z": 1.5, "radius": 0.7, "visual": "rock" },
+      { "id": "rock-2", "x": 2, "z": -2.0, "radius": 0.7, "visual": "rock" },
+      { "id": "bush-1", "x": -3.2, "z": 0, "radius": 0.65, "visual": "bush" },
+      { "id": "tree-1", "x": 4.2, "z": 2.5, "radius": 0.7, "visual": "tree" }
+    ],
+    "collectibles": [
+      { "id": "star-1", "x": 2, "z": 2, "radius": 0.65, "visual": "star" },
+      { "id": "star-2", "x": 0, "z": -2, "radius": 0.65, "visual": "star" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8, 8],
+    "lookAtOffset": [0, 0.5, 0]
+  }
+}

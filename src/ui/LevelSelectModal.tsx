@@ -172,42 +172,49 @@ export function LevelSelectModal({
             </div>
           ) : (
             <div className={styles.list}>
-              {activeGroup.levels.map((level) => {
+              {activeGroup.levels.map((level, index) => {
                 const stars = starsByLevel[level.id] ?? 0;
                 const isCurrent = level.id === currentLevelId;
+                const prevChapter = index > 0 ? activeGroup.levels[index - 1]?.storyChapter : undefined;
+                const showChapterHeader =
+                  Boolean(level.storyChapter) && level.storyChapter !== prevChapter;
 
                 return (
-                  <button
-                    key={level.id}
-                    id={`btn-select-${level.id}`}
-                    type="button"
-                    className={`${styles.card} ${isCurrent ? styles.cardCurrent : ''}`}
-                    onClick={() => {
-                      onSelectLevel(level);
-                      onClose();
-                    }}
-                  >
-                    <div className={styles.cardMain}>
-                      <span className={styles.orderBadge}>
-                        {level.missionCode ?? level.order}
-                      </span>
-                      <div className={styles.cardCopy}>
-                        <h3 className={styles.cardTitle}>{level.title}</h3>
-                        <p className={styles.cardSub}>{level.subtitle}</p>
-                      </div>
-                    </div>
-
-                    <div className={styles.stars} aria-label={`${stars} de 3 estrelas`}>
-                      {[1, 2, 3].map((idx) => (
-                        <span
-                          key={idx}
-                          className={idx <= stars ? styles.starFilled : styles.starEmpty}
-                        >
-                          ★
+                  <div key={level.id} className={styles.cardGroup}>
+                    {showChapterHeader ? (
+                      <div className={styles.chapterHeading}>{level.storyChapter}</div>
+                    ) : null}
+                    <button
+                      id={`btn-select-${level.id}`}
+                      type="button"
+                      className={`${styles.card} ${isCurrent ? styles.cardCurrent : ''}`}
+                      onClick={() => {
+                        onSelectLevel(level);
+                        onClose();
+                      }}
+                    >
+                      <div className={styles.cardMain}>
+                        <span className={styles.orderBadge}>
+                          {level.missionCode ?? level.order}
                         </span>
-                      ))}
-                    </div>
-                  </button>
+                        <div className={styles.cardCopy}>
+                          <h3 className={styles.cardTitle}>{level.title}</h3>
+                          <p className={styles.cardSub}>{level.subtitle}</p>
+                        </div>
+                      </div>
+
+                      <div className={styles.stars} aria-label={`${stars} de 3 estrelas`}>
+                        {[1, 2, 3].map((idx) => (
+                          <span
+                            key={idx}
+                            className={idx <= stars ? styles.starFilled : styles.starEmpty}
+                          >
+                            ★
+                          </span>
+                        ))}
+                      </div>
+                    </button>
+                  </div>
                 );
               })}
             </div>

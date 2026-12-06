@@ -121,6 +121,12 @@ body,
   transform: translateY(0);
 }
 
+.scene3d-cam-btn-active {
+  background-color: #eef5ff;
+  border-color: var(--color-sky-blue);
+  color: #1c5f94;
+}
+
 @media (max-width: 600px) {
   .scene3d-camera-controls {
     top: 8px;

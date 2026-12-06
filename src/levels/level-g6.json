@@ -1,0 +1,49 @@
+{
+  "id": "level-g6",
+  "order": 41,
+  "blockGroup": "G",
+  "missionCode": "G.6",
+  "storyChapter": "Ato 2 — O Jardim dos Ângulos",
+  "title": "O Segredo do Triângulo",
+  "subtitle": "Descubra qual ângulo fecha um triângulo perfeito em 3 lados iguais (3 × ? = 360°)!",
+  "hint": "Para dar uma volta completa (360°) em 3 curvas iguais, cada curva precisa ter 360° ÷ 3 = 120°!",
+  "progressiveHints": [
+    "Teste 60° primeiro se tiver curiosidade — você vai ver o rastro abrir demais! Por quê? Porque o gatinho gira o ângulo EXTERNO!",
+    "Em 3 voltas iguais que somam 360°, cada giro vale 120°! Cada lado tem 6 passos.",
+    "Solução 3★: repita 3 vezes { andar 6 passos → virar à direita 120° }."
+  ],
+  "movementMode": "free360",
+  "cameraMode": "third_person",
+  "theme": "meadow",
+  "pedagogy": {
+    "concept": "angulo_externo_triangulo_120",
+    "allowedBlocks": [
+      "andar_passos",
+      "virar_esquerda_graus",
+      "virar_direita_graus",
+      "repita"
+    ],
+    "idealBlockCount": 3,
+    "requireAllCollectibles": true,
+    "requiredBlocks": ["repita"]
+  },
+  "world": {
+    "bounds": { "width": 14, "depth": 14 },
+    "start": { "x": -2, "y": 0, "z": 3, "yawDeg": 0 },
+    "goal": { "x": -2, "z": 3, "radius": 1.0 },
+    "drawTrail": true,
+    "trailColor": "#ff922b",
+    "autoCollect": true,
+    "obstacles": [
+      { "id": "bush-center", "x": -0.27, "z": 0, "radius": 0.55, "visual": "bush" }
+    ],
+    "collectibles": [
+      { "id": "star-1", "x": -2, "z": -3, "radius": 0.75, "visual": "star" },
+      { "id": "star-2", "x": 3.2, "z": 0, "radius": 0.75, "visual": "star" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8, 8],
+    "lookAtOffset": [0, 0.5, 0]
+  }
+}

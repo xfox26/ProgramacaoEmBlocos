@@ -199,6 +199,24 @@
   gap: 9px;
 }
 
+.cardGroup {
+  display: grid;
+  gap: 6px;
+}
+
+.chapterHeading {
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: #eef5ff;
+  border: 1px solid #c5dcfa;
+  color: #1c5f94;
+  font-size: 0.76rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  width: fit-content;
+}
+
 .emptyGroup {
   padding: 24px 18px;
   border-radius: var(--radius-md);

@@ -107,16 +107,16 @@ Este documento define a trilha completa de missões do jogo, organizada em **3 g
 ### Ato 1 — Despertar em 3ª Pessoa *(Campo das Brisas)*
 | Código | Título | Status | Conceito Principal | Resumo da Missão |
 | :--- | :--- | :---: | :--- | :--- |
-| **G.1** | Primeiro Passo em 3ª Pessoa | 🔜 Etapa 11.3 | Distância parametrizada + salto (`move_forward(n)`, `jump()`) | A câmera acompanha atrás do gatinho! Avançar `N` passos de uma vez e pular um tronco caído até o primeiro portal. |
-| **G.2** | Curvas de 90 Graus | 🔜 Etapa 11.3 | Rotação explícita em graus (`90°`) | Contornar o bosquinho usando giros explícitos de `90°` com apoio da bússola `🧭` no HUD. |
-| **G.3** | Passo de Caranguejo! | 🔜 Etapa 11.3 | *Strafing* (`strafe_left(n)`, `strafe_right(n)`, `move_backward(n)`) | Desviar lateralmente de pedras mantendo o gatinho alinhado à ponte estreita à frente (3 blocos em vez de 5). |
+| **G.1** | Primeiro Passo em 3ª Pessoa | ✅ (`level-g1`) | Distância parametrizada + salto (`move_forward(n)`, `jump()`) | A câmera acompanha atrás do gatinho! Avançar `N` passos de uma vez e pular um tronco caído até o primeiro portal. |
+| **G.2** | Curvas de 90 Graus | ✅ (`level-g2`) | Rotação explícita em graus (`90°`) | Contornar o bosquinho usando giros explícitos de `90°` com apoio da bússola `🧭` no HUD. |
+| **G.3** | Passo de Caranguejo! | ✅ (`level-g3`) | *Strafing* (`strafe_left(n)`, `strafe_right(n)`, `move_backward(n)`) | Desviar lateralmente de pedras mantendo o gatinho alinhado à ponte estreita à frente (4 blocos). |
 
 ### Ato 2 — O Jardim dos Ângulos *(Trilha do Sol — com Rastro Luminoso)*
 | Código | Título | Status | Conceito Principal | Resumo da Missão |
 | :--- | :--- | :---: | :--- | :--- |
-| **G.4** | Atalho em 45° | 🔜 Etapa 11.3 | Ângulos diagonais (`45°`, `135°`) | Cortar caminho em diagonal coletando estrelas-guia ao longo da reta inclinada com rastro no chão. |
-| **G.5** | O Portal Quadrado | 🔜 Etapa 11.3 | Laço geométrico (`repita 4` + `90°`) | Traçar um quadrado luminoso visitando os 4 vértices (`4 × 90° = 360°`) para abrir o portal. |
-| **G.6** | O Segredo do Triângulo | 🔜 Etapa 11.3 | Ângulo externo (`120°`) | Descobrir na prática, pelo rastro no chão, por que virar `120°` três vezes fecha um triângulo perfeito (`3 × 120° = 360°`). |
+| **G.4** | Atalho em 45° | ✅ (`level-g4`) | Ângulos diagonais (`45°`) | Cortar caminho em diagonal coletando estrelas-guia ao longo da reta inclinada com rastro no chão. |
+| **G.5** | O Portal Quadrado | ✅ (`level-g5`) | Laço geométrico (`repita 4` + `90°`) | Traçar um quadrado luminoso visitando os 4 vértices (`4 × 90° = 360°`) para abrir o portal. |
+| **G.6** | O Segredo do Triângulo | ✅ (`level-g6`) | Ângulo externo (`120°`) | Descobrir na prática, pelo rastro no chão, por que virar `120°` três vezes fecha um triângulo perfeito (`3 × 120° = 360°`). |
 
 ### Ato 3 — Autonomia em Campo Aberto *(Vale dos Pilares)*
 | Código | Título | Status | Conceito Principal | Resumo da Missão |

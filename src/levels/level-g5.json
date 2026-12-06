@@ -1,0 +1,50 @@
+{
+  "id": "level-g5",
+  "order": 40,
+  "blockGroup": "G",
+  "missionCode": "G.5",
+  "storyChapter": "Ato 2 — O Jardim dos Ângulos",
+  "title": "O Portal Quadrado",
+  "subtitle": "Desenhe um quadrado brilhante ao redor da árvore usando um laço de 4 lados (4 × 90° = 360°)!",
+  "hint": "Um quadrado tem 4 lados iguais de 5 passos e 4 curvas de 90° à direita. Use o bloco 'repita 4 vezes'!",
+  "progressiveHints": [
+    "Espie pela 'Vista de Cima': as estrelas e o portal formam os 4 cantos de um quadrado de lado 5.",
+    "Coloque 'andar 5 passos' e 'virar à direita 90°' dentro de um bloco 'repita 4 vezes'.",
+    "Solução 3★: repita 4 vezes { andar 5 passos → virar à direita 90° }."
+  ],
+  "movementMode": "free360",
+  "cameraMode": "third_person",
+  "theme": "park",
+  "pedagogy": {
+    "concept": "laco_geometrico_quadrado_90",
+    "allowedBlocks": [
+      "andar_passos",
+      "virar_esquerda_graus",
+      "virar_direita_graus",
+      "repita"
+    ],
+    "idealBlockCount": 3,
+    "requireAllCollectibles": true,
+    "requiredBlocks": ["repita"]
+  },
+  "world": {
+    "bounds": { "width": 14, "depth": 14 },
+    "start": { "x": -2.5, "y": 0, "z": 2.5, "yawDeg": 0 },
+    "goal": { "x": -2.5, "z": 2.5, "radius": 1.0 },
+    "drawTrail": true,
+    "trailColor": "#4dabf7",
+    "autoCollect": true,
+    "obstacles": [
+      { "id": "tree-center", "x": 0, "z": 0, "radius": 0.85, "visual": "tree" }
+    ],
+    "collectibles": [
+      { "id": "star-1", "x": -2.5, "z": -2.5, "radius": 0.7, "visual": "star" },
+      { "id": "star-2", "x": 2.5, "z": -2.5, "radius": 0.7, "visual": "star" },
+      { "id": "star-3", "x": 2.5, "z": 2.5, "radius": 0.7, "visual": "star" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8, 8],
+    "lookAtOffset": [0, 0.5, 0]
+  }
+}
