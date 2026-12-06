@@ -135,7 +135,7 @@ Este documento define a trilha completa de missões do jogo, organizada em **3 g
 
 ---
 
-## Grupo 3 — Modo Hardcore (Somente Código Python, sem Blocos)
+## Grupo 3 — Modo Hardcore (Somente Código Python, sem Blocos) ✅
 
 - **Regra do Modo:** O painel esquerdo substitui o Blockly por um **Editor de Código Python** (sem arrastar blocos).
 - **Suporte Pedagógico:**

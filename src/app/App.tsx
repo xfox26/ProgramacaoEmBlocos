@@ -2,11 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SoundManager } from '../audio';
 import { ALL_LEVELS, getLevelById } from '../levels';
 import { ProgressStore } from '../storage';
-import type { LevelDefinition, SimulationOutcome, StarRating } from '../types';
+import type { CodingMode, LevelDefinition, SimulationOutcome, StarRating } from '../types';
 import {
   FeedbackOverlay,
   LevelHeader,
   LevelSelectModal,
+  PythonEditorPane,
   PythonPanel,
   SplitLayout,
   StageHud,
@@ -43,10 +44,16 @@ export function App() {
   const [starsByLevel, setStarsByLevel] = useState<Record<string, StarRating>>(
     initialProgress.starsByLevel,
   );
+  const [hardcoreStarsByLevel, setHardcoreStarsByLevel] = useState<Record<string, StarRating>>(
+    initialProgress.hardcoreStarsByLevel,
+  );
   const [hintStepByLevel, setHintStepByLevel] = useState<Record<string, number>>({});
   const failedCountRef = useRef<Record<string, number>>({});
   const [sessionState, setSessionState] = useState<GameSessionState>({
     level: initialLevel,
+    codingMode: initialProgress.codingMode,
+    pythonSource: initialProgress.pythonCodeByLevel[initialLevel.id] ?? '',
+    pythonErrorLine: null,
     status: 'IDLE',
     speed: 'normal',
     blocksUsed: 0,
@@ -105,12 +112,15 @@ export function App() {
     };
 
     const savedWorkspace = progressStore.getWorkspace(initialLevel.id);
+    const savedPython = progressStore.getPythonCode(initialLevel.id);
 
     const session = new GameSession({
       blocklyContainer: blocklyEl,
       sceneContainer: sceneEl,
       initialLevel,
+      initialCodingMode: initialProgress.codingMode,
       initialWorkspaceState: savedWorkspace,
+      initialPythonSource: savedPython,
       onOutcome: handleOutcomeSound,
       onBlockEdit: (levelId, workspaceJson, playSnap) => {
         if (playSnap) {
@@ -118,11 +128,19 @@ export function App() {
         }
         progressStore.saveWorkspace(levelId, workspaceJson);
       },
-      onComplete: (result, completedLevel) => {
+      onPythonEdit: (levelId, code) => {
+        progressStore.savePythonCode(levelId, code);
+      },
+      onComplete: (result, completedLevel, completedMode) => {
         if (result.passed) {
           soundManager.playVictory();
-          const updated = progressStore.saveStars(result.levelId, result.stars);
-          setStarsByLevel(updated.starsByLevel);
+          if (completedMode === 'python_hardcore') {
+            const updated = progressStore.saveHardcoreStars(result.levelId, result.stars);
+            setHardcoreStarsByLevel(updated.hardcoreStarsByLevel);
+          } else {
+            const updated = progressStore.saveStars(result.levelId, result.stars);
+            setStarsByLevel(updated.starsByLevel);
+          }
           failedCountRef.current[result.levelId] = 0;
           setActiveHint(null);
         } else {
@@ -144,7 +162,21 @@ export function App() {
       session.dispose();
       sessionRef.current = null;
     };
-  }, [initialLevel, progressStore, soundManager]);
+  }, [initialLevel, initialProgress.codingMode, progressStore, soundManager]);
+
+  // Se ocorrer erro de sintaxe Python no mobile, mantém foco no editor para corrigir a linha
+  useEffect(() => {
+    if (sessionState.codingMode === 'python_hardcore' && sessionState.pythonErrorLine !== null) {
+      setMobileTab('blocks');
+    }
+  }, [sessionState.codingMode, sessionState.pythonErrorLine]);
+
+  // Redimensiona Blockly ao voltar do Modo Hardcore para o Modo Blocos
+  useEffect(() => {
+    if (sessionState.codingMode === 'blocks') {
+      requestAnimationFrame(() => sessionRef.current?.resize());
+    }
+  }, [sessionState.codingMode]);
 
   const handlePaneResize = useCallback(() => {
     sessionRef.current?.resize();
@@ -188,7 +220,18 @@ export function App() {
     setMobileTab('blocks');
     progressStore.saveLastLevelId(level.id);
     const saved = progressStore.getWorkspace(level.id);
-    sessionRef.current?.loadLevel(level, saved);
+    const savedPython = progressStore.getPythonCode(level.id);
+    sessionRef.current?.loadLevel(level, saved, savedPython);
+  };
+
+  const handleToggleCodingMode = () => {
+    const nextMode: CodingMode =
+      sessionState.codingMode === 'python_hardcore' ? 'blocks' : 'python_hardcore';
+    setActiveHint(null);
+    setMobileTab('blocks');
+    progressStore.saveCodingMode(nextMode);
+    const savedPython = progressStore.getPythonCode(sessionState.level.id) ?? '';
+    sessionRef.current?.setCodingMode(nextMode, savedPython);
   };
 
   const handleRequestHint = () => {
@@ -214,6 +257,7 @@ export function App() {
       ? ALL_LEVELS[currentIndex + 1]!
       : null;
   const isFree360 = sessionState.level.movementMode === 'free360';
+  const isHardcore = sessionState.codingMode === 'python_hardcore';
 
   return (
     <>
@@ -222,10 +266,13 @@ export function App() {
         isPythonOpen={isPythonOpen}
         mobileTab={mobileTab}
         onMobileTabChange={setMobileTab}
+        leftTabLabel={isHardcore ? 'Código' : 'Blocos'}
+        leftTabIcon={isHardcore ? '🔥' : '🧩'}
         header={
           <LevelHeader
             levelOrder={sessionState.level.order}
             missionCode={sessionState.level.missionCode}
+            codingMode={sessionState.codingMode}
             levelTitle={sessionState.level.title}
             levelSubtitle={sessionState.level.subtitle}
             blocksUsed={sessionState.blocksUsed}
@@ -237,6 +284,7 @@ export function App() {
         toolbar={
           <Toolbar
             status={sessionState.status}
+            codingMode={sessionState.codingMode}
             speed={sessionState.speed}
             blocksUsed={sessionState.blocksUsed}
             isMuted={isMuted}
@@ -252,9 +300,29 @@ export function App() {
             onSpeedChange={(nextSpeed) => sessionRef.current?.setSpeed(nextSpeed)}
             onToggleMute={handleToggleMute}
             onTogglePython={() => setIsPythonOpen((prev) => !prev)}
+            onToggleCodingMode={handleToggleCodingMode}
           />
         }
-        leftPane={<div ref={blocklyContainerRef} className="blockly-host" />}
+        leftPane={
+          <>
+            <div
+              ref={blocklyContainerRef}
+              className="blockly-host"
+              style={isHardcore ? { display: 'none' } : undefined}
+            />
+            {isHardcore ? (
+              <PythonEditorPane
+                level={sessionState.level}
+                code={sessionState.pythonSource}
+                status={sessionState.status}
+                activeLines={sessionState.activeLines}
+                errorLine={sessionState.pythonErrorLine}
+                errorMessage={sessionState.errorMessage}
+                onChange={(nextCode) => sessionRef.current?.setPythonSource(nextCode)}
+              />
+            ) : null}
+          </>
+        }
         rightPane={
           <div className="scene3d-wrapper">
             <div ref={sceneContainerRef} className="scene3d-host" />
@@ -324,6 +392,7 @@ export function App() {
             </div>
             <FeedbackOverlay
               result={sessionState.lastResult}
+              codingMode={sessionState.codingMode}
               errorMessage={sessionState.errorMessage}
               activeHint={activeHint}
               hasNextLevel={nextLevel !== null}
@@ -336,15 +405,17 @@ export function App() {
           </div>
         }
         pythonPanel={
-          <PythonPanel
-            lines={sessionState.pythonProjection.lines}
-            activeLines={sessionState.activeLines}
-            isOpen={isPythonOpen || mobileTab === 'python'}
-            onToggle={() => setIsPythonOpen((prev) => !prev)}
-            onHoverBlock={(blockId) => {
-              sessionRef.current?.hoverBlockFromPython(blockId);
-            }}
-          />
+          isHardcore ? undefined : (
+            <PythonPanel
+              lines={sessionState.pythonProjection.lines}
+              activeLines={sessionState.activeLines}
+              isOpen={isPythonOpen || mobileTab === 'python'}
+              onToggle={() => setIsPythonOpen((prev) => !prev)}
+              onHoverBlock={(blockId) => {
+                sessionRef.current?.hoverBlockFromPython(blockId);
+              }}
+            />
+          )
         }
       />
 
@@ -352,8 +423,11 @@ export function App() {
         isOpen={isLevelSelectOpen}
         levels={ALL_LEVELS}
         currentLevelId={sessionState.level.id}
+        codingMode={sessionState.codingMode}
         starsByLevel={starsByLevel}
+        hardcoreStarsByLevel={hardcoreStarsByLevel}
         onSelectLevel={handleSelectLevel}
+        onToggleCodingMode={handleToggleCodingMode}
         onClose={() => setIsLevelSelectOpen(false)}
       />
     </>

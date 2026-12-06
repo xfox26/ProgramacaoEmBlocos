@@ -14,8 +14,8 @@ function createFakeStorage(): StorageLike {
   };
 }
 
-describe('ProgressStore (Etapa 4.3 / M6)', () => {
-  it('salva estrelas preservando a maior pontuação conquistada', () => {
+describe('ProgressStore (Etapa 4.3 / M6 / 12.2)', () => {
+  it('salva estrelas preservando a maior pontuação conquistada e mantém Hardcore separado', () => {
     const store = new ProgressStore(createFakeStorage());
 
     store.saveStars('level-01', 3);
@@ -24,20 +24,32 @@ describe('ProgressStore (Etapa 4.3 / M6)', () => {
     // Nova tentativa com 2 estrelas não deve rebaixar 3 estrelas já ganhas
     store.saveStars('level-01', 2);
     expect(store.load().starsByLevel['level-01']).toBe(3);
+
+    // Estrelas Hardcore são salvas em mapa separado
+    store.saveHardcoreStars('level-01', 2);
+    expect(store.load().hardcoreStarsByLevel['level-01']).toBe(2);
+    store.saveHardcoreStars('level-01', 3);
+    expect(store.load().hardcoreStarsByLevel['level-01']).toBe(3);
+    store.saveHardcoreStars('level-01', 2);
+    expect(store.load().hardcoreStarsByLevel['level-01']).toBe(3);
   });
 
-  it('salva e recupera workspace Blockly, mudo e última fase', () => {
+  it('salva e recupera workspace Blockly, código Python Hardcore, modo, mudo e última fase', () => {
     const store = new ProgressStore(createFakeStorage());
     const sampleState = { blocks: { blocks: [{ type: 'quando_executar' }] } };
 
     store.saveWorkspace('level-02', sampleState);
+    store.savePythonCode('level-02', 'move_forward()\nturn_right()');
+    store.saveCodingMode('python_hardcore');
     store.saveMuted(true);
     store.saveLastLevelId('level-02');
 
     const loaded = store.load();
     expect(loaded.muted).toBe(true);
+    expect(loaded.codingMode).toBe('python_hardcore');
     expect(loaded.lastLevelId).toBe('level-02');
     expect(store.getWorkspace('level-02')).toEqual(sampleState);
+    expect(store.getPythonCode('level-02')).toBe('move_forward()\nturn_right()');
   });
 
   it('recupera graciosamente caso o JSON salvo esteja corrompido', () => {
@@ -47,7 +59,10 @@ describe('ProgressStore (Etapa 4.3 / M6)', () => {
 
     expect(store.load()).toEqual({
       starsByLevel: {},
+      hardcoreStarsByLevel: {},
       workspacesByLevel: {},
+      pythonCodeByLevel: {},
+      codingMode: 'blocks',
       muted: false,
     });
   });

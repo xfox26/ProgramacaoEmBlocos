@@ -1,9 +1,16 @@
 import { BlocklyController } from '../blockly';
 import { ExecutionEngine } from '../engine';
+import {
+  PythonCompileError,
+  buildPythonProjectionFromSource,
+  compilePythonForLevel,
+  countExecutableSourceLines,
+} from '../pythonRuntime';
 import { WorldSimulation } from '../simulation';
 import type {
   CameraViewMode,
   CarriedItemInfo,
+  CodingMode,
   ExecutionSpeed,
   ExecutionStatus,
   LevelDefinition,
@@ -16,6 +23,9 @@ import { Scene3DController } from '../world3d';
 
 export interface GameSessionState {
   level: LevelDefinition;
+  codingMode: CodingMode;
+  pythonSource: string;
+  pythonErrorLine: number | null;
   status: ExecutionStatus;
   speed: ExecutionSpeed;
   blocksUsed: number;
@@ -39,15 +49,18 @@ export interface GameSessionOptions {
   blocklyContainer: HTMLElement;
   sceneContainer: HTMLElement;
   initialLevel: LevelDefinition;
+  initialCodingMode?: CodingMode;
   initialWorkspaceState?: Record<string, unknown>;
+  initialPythonSource?: string;
   onStateChange: (state: GameSessionState) => void;
-  onComplete?: (result: LevelResult, level: LevelDefinition) => void;
+  onComplete?: (result: LevelResult, level: LevelDefinition, codingMode: CodingMode) => void;
   onOutcome?: (outcome: SimulationOutcome) => void;
   onBlockEdit?: (
     levelId: string,
     workspaceJson: Record<string, unknown>,
     playSnap: boolean,
   ) => void;
+  onPythonEdit?: (levelId: string, code: string) => void;
 }
 
 function getInitialHudCounts(level: LevelDefinition) {
@@ -79,20 +92,25 @@ function getInitialHudCounts(level: LevelDefinition) {
 }
 
 /**
- * Fachada TypeScript pura que conecta BlocklyController, ExecutionEngine,
- * WorldSimulation e Scene3DController (Etapa 3.3).
+ * Fachada TypeScript pura que conecta BlocklyController, pythonRuntime (Modo Hardcore),
+ * ExecutionEngine, WorldSimulation e Scene3DController (Etapa 3.3 / 12.2).
  */
 export class GameSession {
   private readonly blockly: BlocklyController;
   private readonly scene: Scene3DController;
   private readonly onStateChange: (state: GameSessionState) => void;
-  private readonly onCompleteCallback?: (result: LevelResult, level: LevelDefinition) => void;
+  private readonly onCompleteCallback?: (
+    result: LevelResult,
+    level: LevelDefinition,
+    codingMode: CodingMode,
+  ) => void;
   private readonly onOutcomeCallback?: (outcome: SimulationOutcome) => void;
   private readonly onBlockEditCallback?: (
     levelId: string,
     workspaceJson: Record<string, unknown>,
     playSnap: boolean,
   ) => void;
+  private readonly onPythonEditCallback?: (levelId: string, code: string) => void;
 
   private simulation: WorldSimulation;
   private engine: ExecutionEngine;
@@ -105,6 +123,7 @@ export class GameSession {
     this.onCompleteCallback = options.onComplete;
     this.onOutcomeCallback = options.onOutcome;
     this.onBlockEditCallback = options.onBlockEdit;
+    this.onPythonEditCallback = options.onPythonEdit;
 
     this.scene = new Scene3DController(options.sceneContainer);
     this.blockly = new BlocklyController(options.blocklyContainer, {
@@ -117,12 +136,24 @@ export class GameSession {
     this.simulation = new WorldSimulation(options.initialLevel);
     this.engine = this.createEngine(this.simulation);
 
+    const initialCodingMode = options.initialCodingMode ?? 'blocks';
+    const initialPythonSource = options.initialPythonSource ?? '';
+
     this.state = {
       level: options.initialLevel,
+      codingMode: initialCodingMode,
+      pythonSource: initialPythonSource,
+      pythonErrorLine: null,
       status: 'IDLE',
       speed: 'normal',
-      blocksUsed: this.blockly.getConnectedBlockCount(),
-      pythonProjection: this.blockly.getPythonProjection(),
+      blocksUsed:
+        initialCodingMode === 'python_hardcore'
+          ? countExecutableSourceLines(initialPythonSource)
+          : this.blockly.getConnectedBlockCount(),
+      pythonProjection:
+        initialCodingMode === 'python_hardcore'
+          ? buildPythonProjectionFromSource(initialPythonSource)
+          : this.blockly.getPythonProjection(),
       activeLines: [],
       loopInfo: undefined,
       lastResult: null,
@@ -130,7 +161,11 @@ export class GameSession {
       ...getInitialHudCounts(options.initialLevel),
     };
 
-    this.loadLevel(options.initialLevel, options.initialWorkspaceState);
+    this.loadLevel(
+      options.initialLevel,
+      options.initialWorkspaceState,
+      options.initialPythonSource,
+    );
   }
 
   public getState(): GameSessionState {
@@ -140,6 +175,7 @@ export class GameSession {
   public loadLevel(
     level: LevelDefinition,
     savedWorkspaceState?: Record<string, unknown>,
+    savedPythonCode?: string,
   ): void {
     if (this.isDisposed) return;
 
@@ -168,17 +204,92 @@ export class GameSession {
       this.isApplyingWorkspaceLoad = false;
     }
 
+    const nextPythonSource = savedPythonCode ?? '';
+    const isHardcore = this.state.codingMode === 'python_hardcore';
+
     this.updateState({
       level,
+      pythonSource: nextPythonSource,
+      pythonErrorLine: null,
       status: 'IDLE',
-      blocksUsed: this.blockly.getConnectedBlockCount(),
-      pythonProjection: this.blockly.getPythonProjection(),
+      blocksUsed: isHardcore
+        ? countExecutableSourceLines(nextPythonSource)
+        : this.blockly.getConnectedBlockCount(),
+      pythonProjection: isHardcore
+        ? buildPythonProjectionFromSource(nextPythonSource)
+        : this.blockly.getPythonProjection(),
       activeLines: [],
       loopInfo: undefined,
       lastResult: null,
       errorMessage: null,
       ...getInitialHudCounts(level),
       cameraViewMode: this.scene.getCameraViewMode(),
+    });
+  }
+
+  public setCodingMode(mode: CodingMode, savedPythonCode?: string): void {
+    if (this.isDisposed || this.state.codingMode === mode) return;
+
+    this.engine.reset();
+    this.blockly.setLocked(false);
+    this.blockly.highlightBlock(null);
+
+    const nextPythonSource =
+      savedPythonCode !== undefined ? savedPythonCode : this.state.pythonSource;
+    const isHardcore = mode === 'python_hardcore';
+
+    this.updateState({
+      codingMode: mode,
+      pythonSource: nextPythonSource,
+      pythonErrorLine: null,
+      status: 'IDLE',
+      blocksUsed: isHardcore
+        ? countExecutableSourceLines(nextPythonSource)
+        : this.blockly.getConnectedBlockCount(),
+      pythonProjection: isHardcore
+        ? buildPythonProjectionFromSource(nextPythonSource)
+        : this.blockly.getPythonProjection(),
+      activeLines: [],
+      loopInfo: undefined,
+      lastResult: null,
+      errorMessage: null,
+      ...getInitialHudCounts(this.state.level),
+      cameraViewMode: this.scene.getCameraViewMode(),
+    });
+  }
+
+  public setPythonSource(code: string): void {
+    if (this.isDisposed) return;
+    if (this.state.status === 'RUNNING' || this.state.status === 'STEP_PAUSED') {
+      return;
+    }
+
+    const shouldResetHud = this.state.status === 'COMPLETED' || this.state.status === 'FAILED';
+    if (shouldResetHud) {
+      this.engine.reset();
+    }
+
+    this.onPythonEditCallback?.(this.state.level.id, code);
+
+    this.updateState({
+      pythonSource: code,
+      pythonErrorLine: null,
+      blocksUsed:
+        this.state.codingMode === 'python_hardcore'
+          ? countExecutableSourceLines(code)
+          : this.state.blocksUsed,
+      pythonProjection:
+        this.state.codingMode === 'python_hardcore'
+          ? buildPythonProjectionFromSource(code)
+          : this.state.pythonProjection,
+      lastResult: null,
+      errorMessage: null,
+      ...(shouldResetHud
+        ? {
+            ...getInitialHudCounts(this.state.level),
+            cameraViewMode: this.scene.getCameraViewMode(),
+          }
+        : {}),
     });
   }
 
@@ -195,19 +306,7 @@ export class GameSession {
       return;
     }
 
-    this.updateState({
-      lastResult: null,
-      errorMessage: null,
-      ...getInitialHudCounts(this.state.level),
-      cameraViewMode: this.scene.getCameraViewMode(),
-    });
-    await this.engine.run({
-      jsCode: this.blockly.getExecutableJs(),
-      pythonProjection: this.state.pythonProjection,
-      blocksUsed: this.state.blocksUsed,
-      usedBlockTypes: this.blockly.getConnectedBlockTypes(),
-      mode: 'RUN',
-    });
+    await this.startExecution('RUN');
   }
 
   public async step(): Promise<void> {
@@ -218,18 +317,54 @@ export class GameSession {
       return;
     }
 
+    await this.startExecution('STEP');
+  }
+
+  private async startExecution(mode: 'RUN' | 'STEP'): Promise<void> {
     this.updateState({
       lastResult: null,
       errorMessage: null,
+      pythonErrorLine: null,
       ...getInitialHudCounts(this.state.level),
       cameraViewMode: this.scene.getCameraViewMode(),
     });
+
+    if (this.state.codingMode === 'python_hardcore') {
+      try {
+        const compiled = compilePythonForLevel(this.state.pythonSource, this.state.level);
+        this.updateState({
+          blocksUsed: compiled.statementCount,
+          pythonProjection: compiled.pythonProjection,
+          pythonErrorLine: null,
+        });
+        await this.engine.run({
+          jsCode: compiled.jsCode,
+          pythonProjection: compiled.pythonProjection,
+          blocksUsed: compiled.statementCount,
+          usedBlockTypes: compiled.usedBlockTypes,
+          mode,
+        });
+      } catch (err) {
+        if (err instanceof PythonCompileError) {
+          this.updateState({
+            errorMessage: err.messagePtBr,
+            pythonErrorLine: err.line,
+          });
+          return;
+        }
+        this.updateState({
+          errorMessage: 'Não foi possível ler o código Python. Confira a sintaxe e tente novamente.',
+        });
+      }
+      return;
+    }
+
     await this.engine.run({
       jsCode: this.blockly.getExecutableJs(),
       pythonProjection: this.state.pythonProjection,
       blocksUsed: this.state.blocksUsed,
       usedBlockTypes: this.blockly.getConnectedBlockTypes(),
-      mode: 'STEP',
+      mode,
     });
   }
 
@@ -244,6 +379,7 @@ export class GameSession {
       loopInfo: undefined,
       lastResult: null,
       errorMessage: null,
+      pythonErrorLine: null,
       ...getInitialHudCounts(this.state.level),
       cameraViewMode: this.scene.getCameraViewMode(),
     });
@@ -256,6 +392,25 @@ export class GameSession {
     }
 
     this.engine.reset();
+
+    if (this.state.codingMode === 'python_hardcore') {
+      this.onPythonEditCallback?.(this.state.level.id, '');
+      this.updateState({
+        pythonSource: '',
+        pythonErrorLine: null,
+        status: 'IDLE',
+        blocksUsed: 0,
+        pythonProjection: { lines: [], blockToLines: new Map() },
+        activeLines: [],
+        loopInfo: undefined,
+        lastResult: null,
+        errorMessage: null,
+        ...getInitialHudCounts(this.state.level),
+        cameraViewMode: this.scene.getCameraViewMode(),
+      });
+      return;
+    }
+
     this.isApplyingWorkspaceLoad = true;
     try {
       this.blockly.resetToStartBlock();
@@ -287,7 +442,11 @@ export class GameSession {
 
   public hoverBlockFromPython(blockId: string | null): void {
     if (this.isDisposed) return;
-    if (this.state.status === 'RUNNING' || this.state.status === 'STEP_PAUSED') {
+    if (
+      this.state.codingMode === 'python_hardcore' ||
+      this.state.status === 'RUNNING' ||
+      this.state.status === 'STEP_PAUSED'
+    ) {
       return;
     }
     this.blockly.highlightBlock(blockId);
@@ -340,7 +499,9 @@ export class GameSession {
           this.updateState({ status });
         },
         onHighlight: (event) => {
-          this.blockly.highlightBlock(event.blockId);
+          if (this.state.codingMode === 'blocks') {
+            this.blockly.highlightBlock(event.blockId);
+          }
           this.updateState({
             activeLines: event.pythonLines,
             loopInfo: event.loopInfo,
@@ -366,7 +527,7 @@ export class GameSession {
             lastResult: result,
             loopInfo: undefined,
           });
-          this.onCompleteCallback?.(result, this.state.level);
+          this.onCompleteCallback?.(result, this.state.level, this.state.codingMode);
         },
         onError: (messagePtBr) => {
           this.updateState({ errorMessage: messagePtBr });
@@ -378,13 +539,16 @@ export class GameSession {
   private handleWorkspaceChanged(playSnap: boolean): void {
     if (this.isDisposed || this.isApplyingWorkspaceLoad) return;
 
-    // ADR-003: editar após concluir ou falhar reseta automaticamente o personagem ao início
     const shouldResetHud = this.state.status === 'COMPLETED' || this.state.status === 'FAILED';
     if (shouldResetHud) {
       this.engine.reset();
     }
 
     this.onBlockEditCallback?.(this.state.level.id, this.blockly.getStateJson(), playSnap);
+
+    if (this.state.codingMode === 'python_hardcore') {
+      return;
+    }
 
     this.updateState({
       blocksUsed: this.blockly.getConnectedBlockCount(),

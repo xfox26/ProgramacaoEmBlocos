@@ -131,6 +131,26 @@
   display: none;
 }
 
+.btnHardcore {
+  background: linear-gradient(135deg, #2b2d42, #1e2430);
+  color: #ffd166;
+  border: 1.5px solid #ff922b;
+  padding: 6px 11px;
+  font-size: 0.84rem;
+}
+
+.btnHardcore:hover:not(:disabled) {
+  background: linear-gradient(135deg, #353852, #252d3d);
+}
+
+.btnHardcoreActive {
+  background: linear-gradient(135deg, #ff6b35, #f59f00);
+  color: #ffffff;
+  border: 1.5px solid #e8590c;
+  padding: 6px 11px;
+  font-size: 0.84rem;
+}
+
 @media (max-width: 900px) {
   .toolbar {
     gap: 6px;

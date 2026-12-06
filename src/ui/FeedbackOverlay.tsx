@@ -1,4 +1,4 @@
-import type { BlockTypeId, LevelResult } from '../types';
+import type { BlockTypeId, CodingMode, LevelResult } from '../types';
 import styles from './FeedbackOverlay.module.css';
 
 const REQUIRED_BLOCK_LABELS: Partial<Record<BlockTypeId, string>> = {
@@ -12,6 +12,20 @@ const REQUIRED_BLOCK_LABELS: Partial<Record<BlockTypeId, string>> = {
   chamar_funcao_2: 'chamar função',
   chamar_funcao_ret: 'resultado da função',
   retornar_valor: 'retornar',
+  andar_passos: 'andar passos',
+  passo_lateral_dir: 'passo lateral à direita',
+  passo_lateral_esq: 'passo lateral à esquerda',
+  virar_direita_graus: 'virar em graus',
+  virar_esquerda_graus: 'virar em graus',
+  virar_direita_expr: 'virar com ângulo livre',
+  sensor_obstaculo_frente: 'obstáculo à frente',
+  sensor_tem_item: 'tem item aqui',
+  enquanto_nao_meta: 'repita até chegar na caminha',
+  definir_rotina: 'definir rotina',
+  chamar_rotina: 'chamar rotina',
+  repita: 'repita',
+  pular: 'pular',
+  pegar: 'pegar',
 };
 
 function formatRequiredBlocks(blocks: readonly BlockTypeId[]): string {
@@ -21,6 +35,7 @@ function formatRequiredBlocks(blocks: readonly BlockTypeId[]): string {
 
 export interface FeedbackOverlayProps {
   result: LevelResult | null;
+  codingMode?: CodingMode;
   errorMessage: string | null;
   activeHint: string | null;
   hasNextLevel: boolean;
@@ -31,6 +46,7 @@ export interface FeedbackOverlayProps {
 
 export function FeedbackOverlay({
   result,
+  codingMode = 'blocks',
   errorMessage,
   activeHint,
   hasNextLevel,
@@ -39,15 +55,21 @@ export function FeedbackOverlay({
   onDismissHint,
 }: FeedbackOverlayProps) {
   if (result?.passed) {
+    const isHardcore = codingMode === 'python_hardcore';
+    const unitLabel = isHardcore ? 'linhas' : 'blocos';
     const isThreeStars = result.stars === 3;
     const missingRequired = result.missingRequiredBlocks ?? [];
     const victoryMessage = !hasNextLevel
-      ? 'Você concluiu todas as missões do Grupo 1 (Blocos A–F)! Explore o Mapa de Missões para conquistar 3 estrelas em todas.'
+      ? isHardcore
+        ? 'Incrível! Você dominou a jornada em Python puro! Explore o Mapa de Missões para conquistar 3 medalhas 🔥 em todas.'
+        : 'Você concluiu toda a jornada (Grade A–F e Mundo 360°)! Experimente também o 🔥 Modo Hardcore em Python puro.'
       : isThreeStars
-        ? 'Você guiou o gatinho usando o número ideal de blocos!'
+        ? isHardcore
+          ? 'Medalha 🔥 Hardcore conquistada! Seu código Python guiou o gatinho com maestria!'
+          : 'Você guiou o gatinho usando o número ideal de blocos!'
         : missingRequired.length > 0
-          ? `O gatinho chegou na caminha! Para conquistar 3 estrelas, use o conceito principal desta fase (${formatRequiredBlocks(missingRequired)}) em até ${result.idealBlockCount} blocos.`
-          : `O gatinho chegou na caminha! Tente usar até ${result.idealBlockCount} blocos para conquistar 3 estrelas.`;
+          ? `O gatinho chegou na caminha! Para conquistar 3 estrelas, use o conceito principal desta fase (${formatRequiredBlocks(missingRequired)}) em até ${result.idealBlockCount} ${unitLabel}.`
+          : `O gatinho chegou na caminha! Tente usar até ${result.idealBlockCount} ${unitLabel} para conquistar 3 estrelas.`;
 
     return (
       <div className={styles.backdrop} role="dialog" aria-modal="true" aria-label="Fase concluída">
@@ -65,16 +87,21 @@ export function FeedbackOverlay({
 
           <h2 className={styles.victoryTitle}>
             {!hasNextLevel
-              ? '🏆 Parabéns, Mestre da Grade!'
+              ? isHardcore
+                ? '🏆 Mestre Hardcore do Python!'
+                : '🏆 Parabéns, Mestre Aventureiro!'
               : isThreeStars
-                ? 'Miau! Perfeito!'
+                ? isHardcore
+                  ? '🔥 Miau! Perfeito em Python!'
+                  : 'Miau! Perfeito!'
                 : 'Muito bem! Fase concluída!'}
           </h2>
 
           <p className={styles.victoryText}>{victoryMessage}</p>
 
           <div className={styles.statsPill}>
-            Blocos usados: {result.blocksUsed} / Meta: {result.idealBlockCount}
+            {isHardcore ? 'Linhas usadas' : 'Blocos usados'}: {result.blocksUsed} / Meta:{' '}
+            {result.idealBlockCount}
           </div>
 
           <div className={styles.victoryActions}>

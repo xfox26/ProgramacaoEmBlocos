@@ -20,6 +20,8 @@ export type ExecutionStatus =
 
 export type ExecutionMode = 'RUN' | 'STEP';
 
+export type CodingMode = 'blocks' | 'python_hardcore';
+
 export type ActionOutcomeStatus =
   | 'SUCCESS'
   | 'COLLECTED'

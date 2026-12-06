@@ -145,5 +145,12 @@ Este documento registra as decisões técnicas e pedagógicas aprovadas para o p
   - Utilizar **colisão e coleta varridas (segmento vs. círculo)** em `Free360MovementStrategy`, raios generosos (`>= 0.70`) desenhados no chão, régua de unidades no piso, alternância `🎥 3ª Pessoa ↔ 🗺️ Vista de Cima`, presets de ângulos (`45°/90°/120°/135°/144°/180°`) nos Atos iniciais evoluindo para expressões livres no Ato 4, e `autoCollect: true` nas fases geométricas (reservando `pegar` explícito para fases de sensor de item).
 - **Justificativa:** Garante que crianças a partir de 8 anos explorem geometria e vetores 3D com precisão visual e zero frustração por erro de arredondamento ou travessia de obstáculos (*tunneling*).
 
+## ADR-019 — Modo Hardcore: Transpilador AST de Subconjunto Python em TS Puro (Etapa 12)
+- **Decisão:**
+  - Implementar em `src/pythonRuntime/` um lexer sensível à indentação, parser descendente recursivo e transpilador AST → JS assíncrono em **TypeScript puro (0 KB externo)**, sem depender de Pyodide/Brython ou Monaco/CodeMirror.
+  - Validar chamadas contra a lista branca derivada de `level.pedagogy.allowedBlocks`, emitindo erros didáticos em PT-BR com número exato de linha (`PythonCompileError`) e integrando diretamente com o `ExecutionEngine` (`StepGate`, `MAX_STEPS`, destaque da linha em execução).
+  - Oferecer editor interativo leve (`PythonEditorPane`) com colorização sincronizada, auto-indentação (`Tab`/`Enter`), guia rápido clicável de comandos liberados e progressão de medalhas `🔥` salva separadamente no `ProgressStore`.
+- **Justificativa:** Mantém o bundle enxuto e o carregamento instantâneo em qualquer dispositivo escolar/mobile, garante segurança total contra injeção de código arbitrário e permite reutilizar todas as 48 missões dos Grupos 1 e 2 no desafio de Python puro.
+
 
 

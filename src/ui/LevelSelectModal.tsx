@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { groupLevelsByBlock } from '../levels';
-import type { BlockGroupId, LevelDefinition, StarRating } from '../types';
+import type { BlockGroupId, CodingMode, LevelDefinition, StarRating } from '../types';
 import styles from './LevelSelectModal.module.css';
 
 export interface LevelSelectModalProps {
   isOpen: boolean;
   levels: readonly LevelDefinition[];
   currentLevelId: string;
+  codingMode: CodingMode;
   starsByLevel: Record<string, StarRating>;
+  hardcoreStarsByLevel: Record<string, StarRating>;
   onSelectLevel: (level: LevelDefinition) => void;
+  onToggleCodingMode: () => void;
   onClose: () => void;
 }
 
@@ -16,8 +19,11 @@ export function LevelSelectModal({
   isOpen,
   levels,
   currentLevelId,
+  codingMode,
   starsByLevel,
+  hardcoreStarsByLevel,
   onSelectLevel,
+  onToggleCodingMode,
   onClose,
 }: LevelSelectModalProps) {
   const grouped = useMemo(() => groupLevelsByBlock(levels), [levels]);
@@ -35,7 +41,12 @@ export function LevelSelectModal({
     () => levels.reduce((sum, lvl) => sum + (starsByLevel[lvl.id] ?? 0), 0),
     [levels, starsByLevel],
   );
+  const totalHardcoreStars = useMemo(
+    () => levels.reduce((sum, lvl) => sum + (hardcoreStarsByLevel[lvl.id] ?? 0), 0),
+    [levels, hardcoreStarsByLevel],
+  );
   const totalStarsMax = levels.length * 3;
+  const isHardcore = codingMode === 'python_hardcore';
 
   useEffect(() => {
     if (isOpen) {
@@ -76,8 +87,9 @@ export function LevelSelectModal({
   if (!isOpen) return null;
 
   const activeGroup = grouped.find((g) => g.meta.id === selectedGroup) ?? grouped[0]!;
+  const activeStarsMap = isHardcore ? hardcoreStarsByLevel : starsByLevel;
   const activeGroupStars = activeGroup.levels.reduce(
-    (sum, lvl) => sum + (starsByLevel[lvl.id] ?? 0),
+    (sum, lvl) => sum + (activeStarsMap[lvl.id] ?? 0),
     0,
   );
   const activeGroupMaxStars = activeGroup.levels.length * 3;
@@ -98,10 +110,19 @@ export function LevelSelectModal({
         <div className={styles.header}>
           <div className={styles.titleRow}>
             <h2 className={styles.title}>🐾 Mapa de Missões</h2>
-            <span className={styles.totalStarsBadge} title="Total de estrelas conquistadas">
+            <span className={styles.totalStarsBadge} title="Estrelas conquistadas no modo Blocos">
               <span aria-hidden="true">★</span>
               <span>
                 {totalStarsEarned} / {totalStarsMax}
+              </span>
+            </span>
+            <span
+              className={styles.totalHardcoreBadge}
+              title="Estrelas conquistadas no Modo Hardcore (Python Puro)"
+            >
+              <span aria-hidden="true">🔥</span>
+              <span>
+                {totalHardcoreStars} / {totalStarsMax}
               </span>
             </span>
           </div>
@@ -120,7 +141,9 @@ export function LevelSelectModal({
           {grouped.map(({ meta, levels: groupLevels }) => {
             const isSelected = meta.id === activeGroup.meta.id;
             const isEmpty = groupLevels.length === 0;
-            const completedCount = groupLevels.filter((l) => (starsByLevel[l.id] ?? 0) > 0).length;
+            const completedCount = groupLevels.filter(
+              (l) => (activeStarsMap[l.id] ?? 0) > 0,
+            ).length;
             const allCleared = groupLevels.length > 0 && completedCount === groupLevels.length;
 
             return (
@@ -157,7 +180,7 @@ export function LevelSelectModal({
           <div className={styles.groupBadges}>
             {activeGroup.levels.length > 0 ? (
               <span className={styles.groupStarBadge}>
-                ★ {activeGroupStars}/{activeGroupMaxStars}
+                {isHardcore ? '🔥' : '★'} {activeGroupStars}/{activeGroupMaxStars}
               </span>
             ) : null}
             <span className={styles.groupModeBadge}>{activeGroup.meta.modeLabel}</span>
@@ -173,9 +196,12 @@ export function LevelSelectModal({
           ) : (
             <div className={styles.list}>
               {activeGroup.levels.map((level, index) => {
-                const stars = starsByLevel[level.id] ?? 0;
+                const blockStars = starsByLevel[level.id] ?? 0;
+                const hardcoreStars = hardcoreStarsByLevel[level.id] ?? 0;
+                const primaryStars = isHardcore ? hardcoreStars : blockStars;
                 const isCurrent = level.id === currentLevelId;
-                const prevChapter = index > 0 ? activeGroup.levels[index - 1]?.storyChapter : undefined;
+                const prevChapter =
+                  index > 0 ? activeGroup.levels[index - 1]?.storyChapter : undefined;
                 const showChapterHeader =
                   Boolean(level.storyChapter) && level.storyChapter !== prevChapter;
 
@@ -203,15 +229,38 @@ export function LevelSelectModal({
                         </div>
                       </div>
 
-                      <div className={styles.stars} aria-label={`${stars} de 3 estrelas`}>
-                        {[1, 2, 3].map((idx) => (
+                      <div className={styles.cardRatings}>
+                        <div
+                          className={styles.stars}
+                          aria-label={`${primaryStars} de 3 estrelas`}
+                        >
+                          {[1, 2, 3].map((idx) => (
+                            <span
+                              key={idx}
+                              className={
+                                idx <= primaryStars ? styles.starFilled : styles.starEmpty
+                              }
+                            >
+                              ★
+                            </span>
+                          ))}
+                        </div>
+                        {hardcoreStars > 0 && !isHardcore ? (
                           <span
-                            key={idx}
-                            className={idx <= stars ? styles.starFilled : styles.starEmpty}
+                            className={styles.hardcorePill}
+                            title={`Modo Hardcore: ${hardcoreStars} de 3 estrelas`}
                           >
-                            ★
+                            🔥 {hardcoreStars}★
                           </span>
-                        ))}
+                        ) : null}
+                        {blockStars > 0 && isHardcore ? (
+                          <span
+                            className={styles.blocksPill}
+                            title={`Modo Blocos: ${blockStars} de 3 estrelas`}
+                          >
+                            🧩 {blockStars}★
+                          </span>
+                        ) : null}
                       </div>
                     </button>
                   </div>
@@ -222,7 +271,22 @@ export function LevelSelectModal({
         </div>
 
         <div className={styles.hardcoreNote}>
-          <span>🔥 Em breve: Modo Hardcore — resolva todas as missões digitando Python puro!</span>
+          <span>
+            {isHardcore
+              ? '🔥 Modo Hardcore ativo: todas as missões A–G jogáveis em Python puro com medalhas próprias!'
+              : '🔥 Modo Hardcore disponível: alterne para resolver qualquer missão digitando Python puro!'}
+          </span>
+          <button
+            id="btn-modal-toggle-hardcore"
+            type="button"
+            className={styles.hardcoreFooterBtn}
+            onClick={() => {
+              onToggleCodingMode();
+              onClose();
+            }}
+          >
+            {isHardcore ? '🧩 Voltar p/ Blocos' : '🔥 Jogar Hardcore'}
+          </button>
         </div>
       </div>
     </div>

@@ -2,7 +2,7 @@
 
 > **Status do Grupo 1 — Grid (Etapas 0 a 10.5):** **Concluído e Polido (35 missões A–F ✅)!**
 > **Status do Grupo 2 — Mundo 360° em 3ª Pessoa (Etapa 11):** **Concluído e Validado (12 missões G.1–G.12 em 4 Atos + Caixa de Areia 360° ✅)!**
-> **Próxima tarefa imediata (Etapa 12.1):** Grupo 3 — Modo Hardcore (Somente Código Python): interpretador/transpilador AST de subconjunto Python em TS puro + execução passo a passo no `ExecutionEngine`.
+> **Status do Grupo 3 — Modo Hardcore Python Puro (Etapa 12):** **Concluído e Validado (interpretador AST TS puro + editor interativo + medalhas 🔥 separadas em todas as 48 fases ✅)!**
 > **Catálogo completo de missões:** [docs/MISSIONS.md](docs/MISSIONS.md).
 
 ---
@@ -91,4 +91,4 @@
 
 ## Etapa 12 — Grupo 3: Modo Hardcore (Somente Código Python)
 - [x] **12.1** Implementar interpretador/transpilador AST de subconjunto Python em TS puro (erros didáticos em PT-BR + passo a passo por linha no `ExecutionEngine`).
-- [ ] **12.2** Implementar editor Python interativo no painel esquerdo, toggle de Modo Hardcore e medalhas separadas no `ProgressStore`.
+- [x] **12.2** Implementar editor Python interativo no painel esquerdo, toggle de Modo Hardcore e medalhas separadas no `ProgressStore`.

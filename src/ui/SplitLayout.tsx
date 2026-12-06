@@ -20,6 +20,8 @@ export interface SplitLayoutProps {
   isPythonOpen?: boolean;
   mobileTab?: MobilePaneTab;
   onMobileTabChange?: (tab: MobilePaneTab) => void;
+  leftTabLabel?: string;
+  leftTabIcon?: string;
   initialLeftPercent?: number;
   initialPythonHeight?: number;
   onPaneResize?: () => void;
@@ -47,6 +49,8 @@ export function SplitLayout({
   isPythonOpen = true,
   mobileTab = 'blocks',
   onMobileTabChange,
+  leftTabLabel = 'Blocos',
+  leftTabIcon = '🧩',
   initialLeftPercent = 48,
   initialPythonHeight = 185,
   onPaneResize,
@@ -162,8 +166,8 @@ export function SplitLayout({
           }`}
           onClick={() => onMobileTabChange?.('blocks')}
         >
-          <span aria-hidden="true">🧩</span>
-          <span>Blocos</span>
+          <span aria-hidden="true">{leftTabIcon}</span>
+          <span>{leftTabLabel}</span>
         </button>
         <button
           id="tab-mobile-stage"

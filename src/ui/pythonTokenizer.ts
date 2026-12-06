@@ -24,6 +24,8 @@ const PYTHON_KEYWORDS = new Set([
   'def',
   'return',
   'pass',
+  'break',
+  'continue',
   'True',
   'False',
   'and',
@@ -31,10 +33,11 @@ const PYTHON_KEYWORDS = new Set([
   'not',
 ]);
 
-const TOKEN_PATTERN = /(\s+|#.*$|[A-Za-z_][A-Za-z0-9_]*|\d+|[():,]|[=+\-*])/;
+const TOKEN_PATTERN =
+  /(\s+|#.*$|[A-Za-z_][A-Za-z0-9_]*|\d+(?:\.\d+)?|[():,]|==|!=|<=|>=|\/\/|\+=|-=|\*=|[=+\-*/%<>])/;
 
 /**
- * Tokeniza uma linha de código Python para colorização leve (somente leitura),
+ * Tokeniza uma linha de código Python para colorização leve (somente leitura e editor Hardcore),
  * evitando dependências pesadas como Monaco ou CodeMirror.
  */
 export function tokenizePythonLine(line: string): PythonToken[] {
@@ -53,9 +56,9 @@ export function tokenizePythonLine(line: string): PythonToken[] {
       tokens.push({ type: 'whitespace', value: part });
     } else if (part.startsWith('#')) {
       tokens.push({ type: 'comment', value: part });
-    } else if (/^\d+$/.test(part)) {
+    } else if (/^\d+(?:\.\d+)?$/.test(part)) {
       tokens.push({ type: 'number', value: part });
-    } else if (/^[=+\-*]$/.test(part)) {
+    } else if (/^(?:==|!=|<=|>=|\/\/|\+=|-=|\*=|[=+\-*/%<>])$/.test(part)) {
       tokens.push({ type: 'operator', value: part });
     } else if (/^[():,]$/.test(part)) {
       tokens.push({ type: 'punctuation', value: part });

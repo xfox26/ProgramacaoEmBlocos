@@ -1,8 +1,9 @@
-import type { ExecutionSpeed, ExecutionStatus, LoopIterationInfo } from '../types';
+import type { CodingMode, ExecutionSpeed, ExecutionStatus, LoopIterationInfo } from '../types';
 import styles from './Toolbar.module.css';
 
 export interface ToolbarProps {
   status: ExecutionStatus;
+  codingMode: CodingMode;
   speed: ExecutionSpeed;
   blocksUsed: number;
   isMuted: boolean;
@@ -15,6 +16,7 @@ export interface ToolbarProps {
   onSpeedChange: (speed: ExecutionSpeed) => void;
   onToggleMute: () => void;
   onTogglePython: () => void;
+  onToggleCodingMode: () => void;
 }
 
 const SPEED_OPTIONS: Array<{ value: ExecutionSpeed; label: string; shortLabel: string }> = [
@@ -25,6 +27,7 @@ const SPEED_OPTIONS: Array<{ value: ExecutionSpeed; label: string; shortLabel: s
 
 export function Toolbar({
   status,
+  codingMode,
   speed,
   blocksUsed,
   isMuted,
@@ -37,10 +40,12 @@ export function Toolbar({
   onSpeedChange,
   onToggleMute,
   onTogglePython,
+  onToggleCodingMode,
 }: ToolbarProps) {
   const isRunning = status === 'RUNNING';
   const isStepPaused = status === 'STEP_PAUSED';
   const isBusy = isRunning || isStepPaused;
+  const isHardcore = codingMode === 'python_hardcore';
 
   return (
     <div className={styles.toolbar} role="toolbar" aria-label="Controles de execução">
@@ -51,7 +56,7 @@ export function Toolbar({
           className={`${styles.btn} ${styles.btnRun}`}
           onClick={onRun}
           disabled={isRunning}
-          title="Executar blocos (Ctrl+Enter)"
+          title={isHardcore ? 'Executar código Python (Ctrl+Enter)' : 'Executar blocos (Ctrl+Enter)'}
         >
           <span aria-hidden="true">▶</span>
           <span>{isStepPaused ? 'Continuar' : 'Executar'}</span>
@@ -86,7 +91,7 @@ export function Toolbar({
           className={`${styles.btn} ${styles.btnSecondary}`}
           onClick={onClearBlocks}
           disabled={isBusy || blocksUsed === 0}
-          title="Limpar todos os blocos desta fase"
+          title={isHardcore ? 'Limpar código Python desta fase' : 'Limpar todos os blocos desta fase'}
         >
           <span aria-hidden="true">🧹</span>
           <span className={styles.hideSmall}>Limpar</span>
@@ -105,6 +110,25 @@ export function Toolbar({
       </div>
 
       <div className={styles.group}>
+        <button
+          id="btn-toggle-hardcore"
+          type="button"
+          className={`${styles.btn} ${
+            isHardcore ? styles.btnHardcoreActive : styles.btnHardcore
+          }`}
+          aria-pressed={isHardcore}
+          disabled={isBusy}
+          onClick={onToggleCodingMode}
+          title={
+            isHardcore
+              ? 'Voltar para o modo de programação em Blocos'
+              : 'Ativar Modo Hardcore: resolva digitando somente código Python!'
+          }
+        >
+          <span aria-hidden="true">{isHardcore ? '🧩' : '🔥'}</span>
+          <span>{isHardcore ? 'Blocos' : 'Hardcore'}</span>
+        </button>
+
         <div className={styles.speedGroup} role="group" aria-label="Velocidade da animação">
           <span className={styles.speedLabel}>Velocidade:</span>
           {SPEED_OPTIONS.map((option) => (
@@ -137,19 +161,23 @@ export function Toolbar({
           <span className={styles.hideSmall}>{isMuted ? 'Mudo' : 'Som'}</span>
         </button>
 
-        <button
-          id="btn-toggle-python"
-          type="button"
-          className={`${styles.btn} ${styles.btnSecondary} ${styles.desktopOnly} ${
-            isPythonOpen ? styles.btnActive : ''
-          }`}
-          aria-expanded={isPythonOpen}
-          onClick={onTogglePython}
-          title={isPythonOpen ? 'Ocultar painel de código Python' : 'Mostrar painel de código Python'}
-        >
-          <span aria-hidden="true">{'</>'}</span>
-          <span>Python</span>
-        </button>
+        {!isHardcore ? (
+          <button
+            id="btn-toggle-python"
+            type="button"
+            className={`${styles.btn} ${styles.btnSecondary} ${styles.desktopOnly} ${
+              isPythonOpen ? styles.btnActive : ''
+            }`}
+            aria-expanded={isPythonOpen}
+            onClick={onTogglePython}
+            title={
+              isPythonOpen ? 'Ocultar painel de código Python' : 'Mostrar painel de código Python'
+            }
+          >
+            <span aria-hidden="true">{'</>'}</span>
+            <span>Python</span>
+          </button>
+        ) : null}
       </div>
     </div>
   );

@@ -294,6 +294,14 @@
   color: var(--color-text-muted);
 }
 
+.cardRatings {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
 .stars {
   flex: 0 0 auto;
   font-size: 1.15rem;
@@ -308,6 +316,37 @@
   color: #dcd3c4;
 }
 
+.totalHardcoreBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: #2b2d42;
+  border: 1.5px solid #ff922b;
+  color: #ffd166;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.hardcorePill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: #2b2d42;
+  color: #ffd166;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.blocksPill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: #eef5ff;
+  color: #1c5f94;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
 .hardcoreNote {
   flex: 0 0 auto;
   margin-top: 12px;
@@ -320,6 +359,24 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+}
+
+.hardcoreFooterBtn {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #ff922b;
+  background: linear-gradient(135deg, #ff6b35, #f59f00);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.hardcoreFooterBtn:hover {
+  filter: brightness(1.06);
 }
 
 @media (max-width: 600px) {

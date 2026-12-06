@@ -1,4 +1,4 @@
-import type { StarRating } from '../types';
+import type { CodingMode, StarRating } from '../types';
 
 export const PROGRESS_STORAGE_KEY = 'gatinho_aventureiro_progress_v1';
 
@@ -10,7 +10,10 @@ export interface StorageLike {
 
 export interface StoredProgress {
   starsByLevel: Record<string, StarRating>;
+  hardcoreStarsByLevel: Record<string, StarRating>;
   workspacesByLevel: Record<string, Record<string, unknown>>;
+  pythonCodeByLevel: Record<string, string>;
+  codingMode: CodingMode;
   muted: boolean;
   lastLevelId?: string;
 }
@@ -38,13 +41,17 @@ function resolveDefaultStorage(): StorageLike {
 function createEmptyProgress(): StoredProgress {
   return {
     starsByLevel: {},
+    hardcoreStarsByLevel: {},
     workspacesByLevel: {},
+    pythonCodeByLevel: {},
+    codingMode: 'blocks',
     muted: false,
   };
 }
 
 /**
- * Persistência de estrelas, última solução Blockly e preferências em localStorage (M6).
+ * Persistência de estrelas (Blocos e Hardcore separadas), última solução Blockly/Python
+ * e preferências em localStorage (M6 / Etapa 12.2).
  */
 export class ProgressStore {
   private readonly storage: StorageLike;
@@ -62,7 +69,10 @@ export class ProgressStore {
       const parsed = JSON.parse(raw) as Partial<StoredProgress>;
       return {
         starsByLevel: parsed.starsByLevel ?? {},
+        hardcoreStarsByLevel: parsed.hardcoreStarsByLevel ?? {},
         workspacesByLevel: parsed.workspacesByLevel ?? {},
+        pythonCodeByLevel: parsed.pythonCodeByLevel ?? {},
+        codingMode: parsed.codingMode === 'python_hardcore' ? 'python_hardcore' : 'blocks',
         muted: Boolean(parsed.muted),
         lastLevelId: typeof parsed.lastLevelId === 'string' ? parsed.lastLevelId : undefined,
       };
@@ -79,6 +89,14 @@ export class ProgressStore {
     return current;
   }
 
+  public saveHardcoreStars(levelId: string, stars: StarRating): StoredProgress {
+    const current = this.load();
+    const prev = current.hardcoreStarsByLevel[levelId] ?? 0;
+    current.hardcoreStarsByLevel[levelId] = Math.max(prev, stars) as StarRating;
+    this.persist(current);
+    return current;
+  }
+
   public saveWorkspace(levelId: string, workspaceJson: Record<string, unknown>): void {
     const current = this.load();
     current.workspacesByLevel[levelId] = workspaceJson;
@@ -87,6 +105,22 @@ export class ProgressStore {
 
   public getWorkspace(levelId: string): Record<string, unknown> | undefined {
     return this.load().workspacesByLevel[levelId];
+  }
+
+  public savePythonCode(levelId: string, code: string): void {
+    const current = this.load();
+    current.pythonCodeByLevel[levelId] = code;
+    this.persist(current);
+  }
+
+  public getPythonCode(levelId: string): string | undefined {
+    return this.load().pythonCodeByLevel[levelId];
+  }
+
+  public saveCodingMode(mode: CodingMode): void {
+    const current = this.load();
+    current.codingMode = mode;
+    this.persist(current);
   }
 
   public saveMuted(muted: boolean): void {

@@ -1,8 +1,10 @@
+import type { CodingMode } from '../types';
 import styles from './LevelHeader.module.css';
 
 export interface LevelHeaderProps {
   levelOrder: number;
   missionCode?: string;
+  codingMode?: CodingMode;
   levelTitle: string;
   levelSubtitle: string;
   blocksUsed: number;
@@ -14,6 +16,7 @@ export interface LevelHeaderProps {
 export function LevelHeader({
   levelOrder,
   missionCode,
+  codingMode = 'blocks',
   levelTitle,
   levelSubtitle,
   blocksUsed,
@@ -21,6 +24,7 @@ export function LevelHeader({
   onOpenLevelSelect,
   onRequestHint,
 }: LevelHeaderProps) {
+  const isHardcore = codingMode === 'python_hardcore';
   const isOptimal = blocksUsed > 0 && blocksUsed <= idealBlockCount;
   const isOverIdeal = blocksUsed > idealBlockCount;
 
@@ -42,7 +46,7 @@ export function LevelHeader({
           onClick={onOpenLevelSelect}
           title="Escolher outra missão"
         >
-          <span aria-hidden="true">🐾</span>
+          <span aria-hidden="true">{isHardcore ? '🔥' : '🐾'}</span>
           <span>Missão {missionCode ?? levelOrder} ▾</span>
         </button>
 
@@ -57,13 +61,13 @@ export function LevelHeader({
       <div className={styles.actions}>
         <span
           className={counterClassName}
-          title={`Use até ${idealBlockCount} blocos para ganhar 3 estrelas`}
+          title={`Use até ${idealBlockCount} ${isHardcore ? 'linhas' : 'blocos'} para ganhar 3 estrelas`}
           aria-live="polite"
         >
           <span>
-            Blocos: {blocksUsed} / {idealBlockCount}
+            {isHardcore ? 'Linhas' : 'Blocos'}: {blocksUsed} / {idealBlockCount}
           </span>
-          <span aria-hidden="true">⭐</span>
+          <span aria-hidden="true">{isHardcore ? '🔥' : '⭐'}</span>
         </span>
 
         <button
