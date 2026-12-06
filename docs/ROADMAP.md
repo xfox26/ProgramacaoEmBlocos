@@ -92,7 +92,7 @@ Este roteiro organiza o projeto em **3 grandes frentes**:
 
 ---
 
-## Etapa 11 — Grupo 2: Missões 360° em Graus + Câmera em 3ª Pessoa *(A Grande Jornada 360° — ADR-018)*
+## Etapa 11 — Grupo 2: Missões 360° em Graus + Câmera em 3ª Pessoa *(A Grande Jornada 360° — ADR-018)* ✅
 - **11.1 Motor Contínuo (`Free360MovementStrategy`), Câmera 3ª Pessoa e Rastro 3D ✅:**
   - Movimentação contínua `(x, y, z, yawDeg)` com suporte a `MOVE_FORWARD(n)`, `MOVE_BACKWARD(n)`, `STRAFE_LEFT(n)`, `STRAFE_RIGHT(n)`, `TURN_LEFT/RIGHT(deg)`, `JUMP(n)` e sensor `OBSTACLE_AHEAD`.
   - Colisão e coleta varridas (segmento vs. círculo), `Free360Builder3D` com régua de 1 unidade no piso e anéis de raio visuais, `TrailRenderer3D` (rastro luminoso) e câmera em 3ª pessoa seguindo o gatinho com alternância `🎥 3ª Pessoa ↔ 🗺️ Vista de Cima`.
@@ -100,8 +100,8 @@ Este roteiro organiza o projeto em **3 grandes frentes**:
   - Novos blocos parametrizados (`andar_passos`, `recuar_passos`, `virar_esquerda_graus`, `virar_direita_graus` com presets + versão expressão, `passo_lateral_esq`, `passo_lateral_dir`, `sensor_obstaculo_frente`) + categoria/shadow blocks e geradores JS/Python testados no Vitest.
 - **11.3 Atos 1 e 2 (`G.1`–`G.6`) + Bússola no HUD ✅:**
   - Missões `G.1` a `G.6` (3ª pessoa, `90°`, *strafing*, `45°`/`135°`, quadrado `90°` e triângulo `120°` com rastro), indicador `🧭 Ângulo` no `StageHud`, botão de alternância de câmera na UI e testes de solubilidade 3★.
-- **11.4 Atos 3 e 4 (`G.7`–`G.12`) + Caixa de Areia 360°:**
-  - Missões `G.7` a `G.12` (sensor + *strafe*, curvas livres com `pegar`, rotina 3D, estrela `144°`, função parametrizada de polígonos e Grande Final) + Modo Caixa de Areia 360° e verificação visual ponta a ponta.
+- **11.4 Atos 3 e 4 (`G.7`–`G.12`) + Caixa de Areia 360° ✅:**
+  - Missões `G.7` a `G.12` (sensor + *strafe*, curvas livres com `pegar`, rotina 3D, estrela `144°`, função parametrizada de polígonos e Grande Final) + Modo Caixa de Areia 360° (`sandbox: true`), 18 suítes / 138 testes Vitest e verificação visual em desktop (`1280×800`) e mobile (`390×844`) com 0 erros de console.
 
 ## Etapa 12 — Grupo 3: Modo Hardcore (Somente Código Python)
 - **12.1 Interpretador AST de Subconjunto Python (`src/pythonRuntime/`):**

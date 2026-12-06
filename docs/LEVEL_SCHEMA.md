@@ -158,7 +158,7 @@ No modo grade, `world.map` é uma matriz de strings onde cada caractere represen
 ### 6.3 Extensões Implementadas na Etapa 10.5.4 (Polimento 3D ✅)
 - **`gates[].axis` *(opcional)*:** `'x' | 'z'` (com detecção automática pelos vizinhos caminháveis em `inferGateAxis`) para que pontes retráteis articulem sempre no eixo real de travessia.
 
-### 6.4 Modo `free360` (Grupo 2 — Bloco G / Etapa 11)
+### 6.4 Modo `free360` (Grupo 2 — Bloco G / Etapa 11 ✅)
 - `cameraMode`: `'isometric' | 'third_person'` (`'isometric'` padrão no Grid; `'third_person'` padrão no 360°, com alternância rápida para `Vista de Cima`).
 - `storyChapter`: `string` *(opcional — rótulo do Ato na aventura contínua, ex.: `'Ato 1 — Despertar em 3ª Pessoa'`)*.
 - Quando `movementMode === "free360"`, o campo `world` usa `Free360WorldDefinition`:
@@ -168,6 +168,7 @@ No modo grade, `world.map` é uma matriz de strings onde cada caractere represen
   - `drawTrail`: `boolean` *(opcional — desenha rastro luminoso contínuo no piso ao andar/deslizar)*.
   - `trailColor`: `string` *(opcional — cor hex do rastro luminoso)*.
   - `autoCollect`: `boolean` *(opcional, padrão `true` no 360° — coleta itens automaticamente ao passar pelo raio do item durante o deslocamento; `false` exige `pegar()` explícito)*.
+  - `sandbox`: `boolean` *(opcional — ativa o Modo Caixa de Areia 360°, onde qualquer trajeto sem colisão conclui com celebração)*.
   - `obstacles`: lista de `{ id, x, z, radius, visual, jumpable?, height? }` (`jumpable: true` permite saltar por cima com `pular()`).
   - `collectibles`: lista de `{ id, x, y?, z, radius, visual, color? }`.
 

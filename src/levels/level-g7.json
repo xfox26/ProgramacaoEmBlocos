@@ -1,0 +1,56 @@
+{
+  "id": "level-g7",
+  "order": 42,
+  "blockGroup": "G",
+  "missionCode": "G.7",
+  "storyChapter": "Ato 3 — Autonomia em Campo Aberto",
+  "title": "Radar Felino",
+  "subtitle": "Use o sensor de obstáculo com passo lateral para desviar dos pilares sem perder o rumo!",
+  "hint": "Dentro de 'repita até chegar na caminha', use 'se obstáculo à frente?': faça 'passo à direita 2', senão 'andar 1 passo'.",
+  "progressiveHints": [
+    "Com 'passo à direita', o gatinho desvia dos pilares sem precisar girar a câmera nem mudar o ângulo de 0°!",
+    "Coloque um bloco 'se / senão' dentro de 'repita até chegar na caminha', testando '🚧 obstáculo à frente?'.",
+    "Solução 3★: repita até chegar na caminha { se obstáculo à frente? faça passo à direita 2 senão andar 1 passo }."
+  ],
+  "movementMode": "free360",
+  "cameraMode": "third_person",
+  "theme": "park",
+  "pedagogy": {
+    "concept": "sensor_obstaculo_strafing_autonomo",
+    "allowedBlocks": [
+      "andar_passos",
+      "passo_lateral_esq",
+      "passo_lateral_dir",
+      "enquanto_nao_meta",
+      "se_senao",
+      "sensor_obstaculo_frente"
+    ],
+    "idealBlockCount": 5,
+    "requireAllCollectibles": true,
+    "requiredBlocks": ["enquanto_nao_meta", "sensor_obstaculo_frente", "passo_lateral_dir"]
+  },
+  "world": {
+    "bounds": { "width": 14, "depth": 12 },
+    "start": { "x": -4, "y": 0, "z": 4, "yawDeg": 0 },
+    "goal": { "x": 2, "z": -4, "radius": 1.0 },
+    "drawTrail": true,
+    "trailColor": "#51cf66",
+    "autoCollect": true,
+    "obstacles": [
+      { "id": "pillar-1", "x": -4, "z": 0.5, "radius": 0.65, "visual": "rock" },
+      { "id": "pillar-2", "x": -2, "z": -1.5, "radius": 0.65, "visual": "tree" },
+      { "id": "pillar-3", "x": 0, "z": -3.5, "radius": 0.65, "visual": "rock" },
+      { "id": "decor-1", "x": 4.8, "z": 2.0, "radius": 0.7, "visual": "tree" },
+      { "id": "decor-2", "x": -5.2, "z": -3.5, "radius": 0.65, "visual": "bush" }
+    ],
+    "collectibles": [
+      { "id": "star-1", "x": -2, "z": 1, "radius": 0.65, "visual": "star" },
+      { "id": "star-2", "x": 0, "z": -1, "radius": 0.65, "visual": "star" },
+      { "id": "star-3", "x": 2, "z": -3, "radius": 0.65, "visual": "star" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8, 8],
+    "lookAtOffset": [0, 0.5, 0]
+  }
+}

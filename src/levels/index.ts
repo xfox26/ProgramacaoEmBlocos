@@ -44,6 +44,13 @@ import levelG3 from './level-g3.json';
 import levelG4 from './level-g4.json';
 import levelG5 from './level-g5.json';
 import levelG6 from './level-g6.json';
+import levelG7 from './level-g7.json';
+import levelG8 from './level-g8.json';
+import levelG9 from './level-g9.json';
+import levelG10 from './level-g10.json';
+import levelG11 from './level-g11.json';
+import levelG12 from './level-g12.json';
+import levelGSandbox from './level-g-sandbox.json';
 
 /**
  * Valida invariantes estruturais de uma fase em grade (para evitar mapas quebrados).
@@ -254,6 +261,13 @@ const rawFree360Levels: Free360LevelDefinition[] = [
   levelG4 as unknown as Free360LevelDefinition,
   levelG5 as unknown as Free360LevelDefinition,
   levelG6 as unknown as Free360LevelDefinition,
+  levelG7 as unknown as Free360LevelDefinition,
+  levelG8 as unknown as Free360LevelDefinition,
+  levelG9 as unknown as Free360LevelDefinition,
+  levelG10 as unknown as Free360LevelDefinition,
+  levelG11 as unknown as Free360LevelDefinition,
+  levelG12 as unknown as Free360LevelDefinition,
+  levelGSandbox as unknown as Free360LevelDefinition,
 ];
 
 rawLevels.forEach(validateGridLevel);

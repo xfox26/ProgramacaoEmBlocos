@@ -1,0 +1,68 @@
+{
+  "id": "level-g-sandbox",
+  "order": 48,
+  "blockGroup": "G",
+  "missionCode": "G.★",
+  "storyChapter": "Bônus — Modo Livre",
+  "title": "Caixa de Areia 360°",
+  "subtitle": "Campo aberto sem limites! Crie hexágonos (60°), espirais com variáveis, flores e estrelas!",
+  "hint": "Experimente desenhar um hexágono com 'repita 6 vezes { andar 3 passos; virar à direita 60° }' ou uma espiral aumentando uma variável 'passos'!",
+  "progressiveHints": [
+    "Ideia 1 (Hexágono): repita 6 vezes { andar 3 passos → virar à direita 60° }.",
+    "Ideia 2 (Flor de quadrados): repita 6 vezes { repita 4 vezes { andar 3 → virar 90° }; virar à direita 60° }!",
+    "Ideia 3 (Espiral): defina passos = 1 e, dentro de 'repita 8 vezes', use andar [passos], virar à direita 90° e somar 1 em passos!"
+  ],
+  "movementMode": "free360",
+  "cameraMode": "third_person",
+  "theme": "meadow",
+  "pedagogy": {
+    "concept": "criacao_livre_geometria_360",
+    "allowedBlocks": [
+      "andar_passos",
+      "recuar_passos",
+      "passo_lateral_esq",
+      "passo_lateral_dir",
+      "virar_esquerda_graus",
+      "virar_direita_graus",
+      "andar_passos_expr",
+      "virar_esquerda_expr",
+      "virar_direita_expr",
+      "pular",
+      "miar",
+      "repita",
+      "repita_expr",
+      "se_faca",
+      "se_senao",
+      "sensor_obstaculo_frente",
+      "nao_logico",
+      "definir_variavel",
+      "mudar_variavel",
+      "ler_variavel",
+      "valor_numero",
+      "soma_num",
+      "definir_rotina",
+      "chamar_rotina",
+      "definir_funcao_1",
+      "definir_funcao_2",
+      "chamar_funcao_1",
+      "chamar_funcao_2"
+    ],
+    "idealBlockCount": 99,
+    "requireAllCollectibles": false
+  },
+  "world": {
+    "bounds": { "width": 22, "depth": 22 },
+    "start": { "x": 0, "y": 0, "z": 0, "yawDeg": 0 },
+    "goal": { "x": 0, "z": 0, "radius": 1.0 },
+    "drawTrail": true,
+    "trailColor": "#ff6b9d",
+    "autoCollect": true,
+    "sandbox": true,
+    "obstacles": [],
+    "collectibles": []
+  },
+  "camera": {
+    "offset": [0, 10, 10],
+    "lookAtOffset": [0, 0.5, 0]
+  }
+}

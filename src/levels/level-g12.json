@@ -1,0 +1,62 @@
+{
+  "id": "level-g12",
+  "order": 47,
+  "blockGroup": "G",
+  "missionCode": "G.12",
+  "storyChapter": "Ato 4 — Geometria Programável e Grande Final",
+  "title": "A Travessia 360°",
+  "subtitle": "Grande Final! Combine salto, passo lateral, atalho de 45° e o triângulo sagrado de 120°!",
+  "hint": "1) Ande 1, pule o tronco e dê 2 passos à direita; 2) Vire 45° à direita, ande 4 passos e volte 45° à esquerda; 3) Feche o triângulo com 'repita 3 vezes { andar 4; virar à direita 120° }'.",
+  "progressiveHints": [
+    "Divida a travessia em 3 partes olhando pela 'Vista de Cima': primeiro o tronco + pedra, depois a diagonal de 45° e por último o triângulo no santuário!",
+    "Na primeira parte: andar 1 passo → pular → passo à direita 2. Na diagonal: virar à direita 45° → andar 4 passos → virar à esquerda 45°.",
+    "Feche o santuário com: repita 3 vezes { andar 4 passos → virar à direita 120° } (9 blocos no total para 3★!)."
+  ],
+  "movementMode": "free360",
+  "cameraMode": "third_person",
+  "theme": "park",
+  "pedagogy": {
+    "concept": "sintese_grande_final_360",
+    "allowedBlocks": [
+      "andar_passos",
+      "recuar_passos",
+      "passo_lateral_esq",
+      "passo_lateral_dir",
+      "virar_esquerda_graus",
+      "virar_direita_graus",
+      "pular",
+      "repita",
+      "definir_rotina",
+      "chamar_rotina"
+    ],
+    "idealBlockCount": 9,
+    "requireAllCollectibles": true,
+    "requiredBlocks": ["pular", "passo_lateral_dir", "repita"]
+  },
+  "world": {
+    "bounds": { "width": 16, "depth": 16 },
+    "start": { "x": -5, "y": 0, "z": 5, "yawDeg": 0 },
+    "goal": { "x": -0.17, "z": -0.83, "radius": 1.0 },
+    "drawTrail": true,
+    "trailColor": "#ff922b",
+    "autoCollect": true,
+    "obstacles": [
+      { "id": "log-1", "x": -5, "z": 3, "radius": 0.5, "visual": "log", "jumpable": true },
+      { "id": "rock-1", "x": -5, "z": 0.5, "radius": 0.6, "visual": "rock" },
+      { "id": "tree-sanctuary", "x": 0.98, "z": -2.83, "radius": 0.55, "visual": "tree" },
+      { "id": "decor-1", "x": -3.2, "z": -3.8, "radius": 0.7, "visual": "tree" },
+      { "id": "decor-2", "x": 3.0, "z": 3.0, "radius": 0.65, "visual": "bush" }
+    ],
+    "collectibles": [
+      { "id": "star-1", "x": -5, "z": 2, "radius": 0.65, "visual": "star" },
+      { "id": "star-2", "x": -1.59, "z": 0.59, "radius": 0.65, "visual": "star" },
+      { "id": "star-3", "x": -0.17, "z": -0.83, "radius": 0.65, "visual": "star" },
+      { "id": "star-4", "x": -0.17, "z": -4.83, "radius": 0.65, "visual": "star" },
+      { "id": "star-5", "x": 3.29, "z": -2.83, "radius": 0.65, "visual": "star" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8, 8],
+    "lookAtOffset": [0, 0.5, 0]
+  }
+}

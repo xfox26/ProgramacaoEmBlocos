@@ -1,0 +1,60 @@
+{
+  "id": "level-g11",
+  "order": 46,
+  "blockGroup": "G",
+  "missionCode": "G.11",
+  "storyChapter": "Ato 4 — Geometria Programável e Grande Final",
+  "title": "Fábrica de Polígonos",
+  "subtitle": "Crie a função poligono(lados, angulo) para desenhar um quadrado (4, 90) e um triângulo (3, 120)!",
+  "hint": "Defina 'função poligono(lados, angulo)' com 'repita [lados] vezes { andar 4 passos; virar à direita [angulo]° }'. Chame poligono(4, 90), dê 7 passos à direita e chame poligono(3, 120)!",
+  "progressiveHints": [
+    "Na categoria '📘 Funções', pegue 'função poligono(lados, angulo)' — escolha os nomes 'poligono', 'lados' e 'angulo' nos menus.",
+    "Dentro da função: repita [lados] vezes { andar 4 passos → virar à direita [angulo]° }.",
+    "No programa principal: chamar poligono(4, 90) → passo à direita 7 → chamar poligono(3, 120)."
+  ],
+  "movementMode": "free360",
+  "cameraMode": "third_person",
+  "theme": "night",
+  "pedagogy": {
+    "concept": "funcao_parametrizada_poligono",
+    "allowedBlocks": [
+      "andar_passos",
+      "andar_passos_expr",
+      "passo_lateral_dir",
+      "passo_lateral_esq",
+      "virar_direita_expr",
+      "virar_esquerda_expr",
+      "repita_expr",
+      "definir_funcao_2",
+      "chamar_funcao_2",
+      "ler_variavel",
+      "valor_numero"
+    ],
+    "idealBlockCount": 13,
+    "requireAllCollectibles": true,
+    "requiredBlocks": ["definir_funcao_2", "chamar_funcao_2", "virar_direita_expr"]
+  },
+  "world": {
+    "bounds": { "width": 16, "depth": 12 },
+    "start": { "x": -5.5, "y": 0, "z": 2, "yawDeg": 0 },
+    "goal": { "x": 1.5, "z": 2, "radius": 1.0 },
+    "drawTrail": true,
+    "trailColor": "#a78bfa",
+    "autoCollect": true,
+    "obstacles": [
+      { "id": "decor-1", "x": -6.5, "z": -4.4, "radius": 0.65, "visual": "tree" },
+      { "id": "decor-2", "x": 6.4, "z": -4.2, "radius": 0.65, "visual": "tree" }
+    ],
+    "collectibles": [
+      { "id": "star-1", "x": -5.5, "z": -2, "radius": 0.7, "visual": "star" },
+      { "id": "star-2", "x": -1.5, "z": -2, "radius": 0.7, "visual": "star" },
+      { "id": "star-3", "x": -1.5, "z": 2, "radius": 0.7, "visual": "star" },
+      { "id": "star-4", "x": 1.5, "z": -2, "radius": 0.7, "visual": "star" },
+      { "id": "star-5", "x": 4.96, "z": 0, "radius": 0.7, "visual": "star" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8, 8],
+    "lookAtOffset": [0, 0.5, 0]
+  }
+}

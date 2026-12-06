@@ -1,0 +1,63 @@
+{
+  "id": "level-g8",
+  "order": 43,
+  "blockGroup": "G",
+  "missionCode": "G.8",
+  "storyChapter": "Ato 3 — Autonomia em Campo Aberto",
+  "title": "Trilha das Curvas Livres",
+  "subtitle": "Percorra a curva de 45° em 45° detectando rochas e usando o bloco 'pegar' quando encontrar peixinhos!",
+  "hint": "Nesta missão os peixinhos precisam ser pegos com 'pegar'! Use dois 'se' dentro do laço: um para 'tem item aqui?' e outro para 'obstáculo à frente?' virando 45° à direita.",
+  "progressiveHints": [
+    "Olhe pela 'Vista de Cima': a trilha dobra duas vezes em ângulos suaves de 45° (0° → 45° → 90°).",
+    "Dentro de 'repita até chegar na caminha', cheque primeiro 'se tem item aqui? faça pegar'.",
+    "Solução 3★: repita até chegar na caminha { se tem item aqui? faça pegar; se obstáculo à frente? faça virar à direita 45° senão andar 1 passo }."
+  ],
+  "movementMode": "free360",
+  "cameraMode": "third_person",
+  "theme": "beach",
+  "pedagogy": {
+    "concept": "condicional_sensor_coleta_explicita",
+    "allowedBlocks": [
+      "andar_passos",
+      "virar_esquerda_graus",
+      "virar_direita_graus",
+      "pegar",
+      "enquanto_nao_meta",
+      "se_faca",
+      "se_senao",
+      "sensor_obstaculo_frente",
+      "sensor_tem_item"
+    ],
+    "idealBlockCount": 8,
+    "requireAllCollectibles": true,
+    "requiredBlocks": [
+      "enquanto_nao_meta",
+      "sensor_tem_item",
+      "pegar",
+      "sensor_obstaculo_frente"
+    ]
+  },
+  "world": {
+    "bounds": { "width": 14, "depth": 12 },
+    "start": { "x": -3, "y": 0, "z": 4, "yawDeg": 0 },
+    "goal": { "x": 3.12, "z": -1.12, "radius": 1.0 },
+    "drawTrail": true,
+    "trailColor": "#20c997",
+    "autoCollect": false,
+    "obstacles": [
+      { "id": "rock-turn-1", "x": -3, "z": -0.4, "radius": 0.55, "visual": "rock" },
+      { "id": "rock-turn-2", "x": 0.11, "z": -2.11, "radius": 0.55, "visual": "rock" },
+      { "id": "decor-palm-1", "x": 1.5, "z": 3.2, "radius": 0.7, "visual": "tree" },
+      { "id": "decor-bush-1", "x": -5.0, "z": -2.5, "radius": 0.65, "visual": "bush" }
+    ],
+    "collectibles": [
+      { "id": "fish-1", "x": -3, "z": 2, "radius": 0.65, "visual": "fish" },
+      { "id": "fish-2", "x": -1.59, "z": -0.41, "radius": 0.65, "visual": "fish" },
+      { "id": "fish-3", "x": 1.12, "z": -1.12, "radius": 0.65, "visual": "fish" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8, 8],
+    "lookAtOffset": [0, 0.5, 0]
+  }
+}

@@ -121,17 +121,17 @@ Este documento define a trilha completa de missões do jogo, organizada em **3 g
 ### Ato 3 — Autonomia em Campo Aberto *(Vale dos Pilares)*
 | Código | Título | Status | Conceito Principal | Resumo da Missão |
 | :--- | :--- | :---: | :--- | :--- |
-| **G.7** | Radar Felino | 🔜 Etapa 11.4 | Sensor contínuo + *strafing* autônomo (`obstacle_ahead()`) | Percorrer o vale com pilares usando `while not at_goal()`: se obstáculo à frente → `strafe_right(2)` sem perder o rumo da meta! |
-| **G.8** | Trilha das Curvas Livres | 🔜 Etapa 11.4 | Condicional + rotação + coleta explícita (`pegar`) | Seguir um corredor poligonal virando `45°`/`90°` diante de obstáculos e coletando peixinhos com `if has_item_here(): pick_item()`. |
-| **G.9** | Manobra Reutilizável | 🔜 Etapa 11.4 | Rotina 3D encapsulada (`def desviar_e_pular():`) | 3 barreiras idênticas (pedra + poça) na praia: encapsular a manobra com *strafe* + salto numa rotina e chamá-la 3×. |
+| **G.7** | Radar Felino | ✅ (`level-g7`) | Sensor contínuo + *strafing* autônomo (`obstacle_ahead()`) | Percorrer o vale com pilares usando `while not at_goal()`: se obstáculo à frente → `strafe_right(2)` sem perder o rumo da meta! |
+| **G.8** | Trilha das Curvas Livres | ✅ (`level-g8`) | Condicional + rotação + coleta explícita (`pegar`) | Seguir um corredor poligonal virando `45°` diante de obstáculos e coletando peixinhos com `if has_item_here(): pick_item()`. |
+| **G.9** | Manobra Reutilizável | ✅ (`level-g9`) | Rotina 3D encapsulada (`def desviar_e_pular():`) | 3 barreiras idênticas (pedra + poça) na praia: encapsular a manobra com *strafe* + salto numa rotina e chamá-la 3×. |
 
 ### Ato 4 — Geometria Programável e Grande Final *(Pico das Estrelas)*
 | Código | Título | Status | Conceito Principal | Resumo da Missão |
 | :--- | :--- | :---: | :--- | :--- |
-| **G.10** | Estrela Cadente (144°) | 🔜 Etapa 11.4 | Ângulo avançado (`144°`) + simetria | Desenhar uma estrela dourada de 5 pontas no topo do observatório (`repita 5 { andar(5); virar_direita(144°) }`). |
-| **G.11** | Fábrica de Polígonos | 🔜 Etapa 11.4 | Função parametrizada (`def poligono(lados, angulo):`) | Usar função com 2 parâmetros numéricos livres para acender um quadrado (`90°`) e um triângulo (`120°`) gêmeos. |
-| **G.12** | A Travessia 360° | 🔜 Etapa 11.4 | Grande Final (síntese completa do Grupo 2) | Aventura final unindo distâncias, `45°`/`90°`, *strafing*, pulo, rotina/função e coleta de tesouros até o santuário! |
-| **G.★** | Caixa de Areia 360° *(Bônus)* | 🔜 Etapa 11.4 | Criação livre de arte geométrica | Campo aberto sem limite de blocos com todos os comandos 360° e rastro colorido livre. |
+| **G.10** | Estrela Cadente (144°) | ✅ (`level-g10`) | Ângulo avançado (`144°`) + simetria | Desenhar uma estrela dourada de 5 pontas no topo do observatório (`repita 5 { andar(6); virar_direita(144°) }`). |
+| **G.11** | Fábrica de Polígonos | ✅ (`level-g11`) | Função parametrizada (`def poligono(lados, angulo):`) | Usar função com 2 parâmetros numéricos livres para acender um quadrado (`90°`) e um triângulo (`120°`) gêmeos. |
+| **G.12** | A Travessia 360° | ✅ (`level-g12`) | Grande Final (síntese completa do Grupo 2) | Aventura final unindo distâncias, `45°`/`120°`, *strafing*, pulo, laço e coleta de estrelas até o santuário! |
+| **G.★** | Caixa de Areia 360° *(Bônus)* | ✅ (`level-g-sandbox`) | Criação livre de arte geométrica | Campo aberto (`22×22`) sem limite de blocos com todos os comandos 360° e rastro livre. |
 
 ---
 

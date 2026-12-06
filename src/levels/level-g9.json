@@ -1,0 +1,60 @@
+{
+  "id": "level-g9",
+  "order": 44,
+  "blockGroup": "G",
+  "missionCode": "G.9",
+  "storyChapter": "Ato 3 — Autonomia em Campo Aberto",
+  "title": "Manobra Reutilizável",
+  "subtitle": "Três barreiras idênticas na praia! Crie a rotina 'desviar_e_pular' e repita 3 vezes!",
+  "hint": "Defina a rotina 'desviar_e_pular': passo à direita 2, pular a poça, passo à esquerda 2 e andar 2 passos. Depois chame 3 vezes!",
+  "progressiveHints": [
+    "Observe que existem 3 conjuntos iguais de pedra + poça + estrela até o portal!",
+    "Dentro de 'definir rotina desviar_e_pular', encaixe: passo à direita 2 → pular → passo à esquerda 2 → andar 2 passos.",
+    "Solução 3★: defina 'desviar_e_pular' com os 4 movimentos e, no programa principal, use 'repita 3 vezes { chamar desviar_e_pular }'."
+  ],
+  "movementMode": "free360",
+  "cameraMode": "third_person",
+  "theme": "beach",
+  "pedagogy": {
+    "concept": "rotina_3d_reutilizavel",
+    "allowedBlocks": [
+      "andar_passos",
+      "passo_lateral_esq",
+      "passo_lateral_dir",
+      "pular",
+      "repita",
+      "definir_rotina",
+      "chamar_rotina"
+    ],
+    "idealBlockCount": 7,
+    "requireAllCollectibles": true,
+    "requiredBlocks": ["definir_rotina", "chamar_rotina"]
+  },
+  "world": {
+    "bounds": { "width": 12, "depth": 16 },
+    "start": { "x": -1, "y": 0, "z": 6, "yawDeg": 0 },
+    "goal": { "x": -1, "z": -6, "radius": 1.0 },
+    "drawTrail": true,
+    "trailColor": "#339af0",
+    "autoCollect": true,
+    "obstacles": [
+      { "id": "rock-1", "x": -1, "z": 5, "radius": 0.5, "visual": "rock" },
+      { "id": "puddle-1", "x": 1, "z": 5, "radius": 0.5, "visual": "puddle", "jumpable": true },
+      { "id": "rock-2", "x": -1, "z": 1, "radius": 0.5, "visual": "rock" },
+      { "id": "puddle-2", "x": 1, "z": 1, "radius": 0.5, "visual": "puddle", "jumpable": true },
+      { "id": "rock-3", "x": -1, "z": -3, "radius": 0.5, "visual": "rock" },
+      { "id": "puddle-3", "x": 1, "z": -3, "radius": 0.5, "visual": "puddle", "jumpable": true },
+      { "id": "decor-1", "x": -4.2, "z": 2.5, "radius": 0.7, "visual": "tree" },
+      { "id": "decor-2", "x": 4.2, "z": -1.5, "radius": 0.7, "visual": "tree" }
+    ],
+    "collectibles": [
+      { "id": "star-1", "x": 1, "z": 4, "radius": 0.65, "visual": "star" },
+      { "id": "star-2", "x": 1, "z": 0, "radius": 0.65, "visual": "star" },
+      { "id": "star-3", "x": 1, "z": -4, "radius": 0.65, "visual": "star" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8, 8],
+    "lookAtOffset": [0, 0.5, 0]
+  }
+}

@@ -286,6 +286,10 @@ export class Free360MovementStrategy implements MovementStrategy {
   }
 
   public isGoalReached(requireAllCollectibles: boolean): GoalCheckResult {
+    if (this.level.world.sandbox) {
+      return { reached: true };
+    }
+
     const { goal, collectibles } = this.level.world;
     const dist = Math.hypot(this.x - goal.x, this.z - goal.z);
 

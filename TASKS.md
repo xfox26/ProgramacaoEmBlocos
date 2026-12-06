@@ -1,7 +1,8 @@
 # Checklist de Tarefas — Gatinho Aventureiro 3D
 
-> **Status do Grupo 1 — Grid (Etapas 0 a 10.5):** **Concluído e Polido (35 missões A–F — Etapas 10.5.1 a 10.5.4 concluídas ✅)!**
-> **Próxima tarefa imediata (Etapa 11.4):** Criar missões `G.7` a `G.12` (Atos 3 e 4: sensor + *strafe*, coleta, rotina 3D, estrela `144°`, função parametrizada e Grande Final) + Modo Caixa de Areia 360° + verificação visual.
+> **Status do Grupo 1 — Grid (Etapas 0 a 10.5):** **Concluído e Polido (35 missões A–F ✅)!**
+> **Status do Grupo 2 — Mundo 360° em 3ª Pessoa (Etapa 11):** **Concluído e Validado (12 missões G.1–G.12 em 4 Atos + Caixa de Areia 360° ✅)!**
+> **Próxima tarefa imediata (Etapa 12.1):** Grupo 3 — Modo Hardcore (Somente Código Python): interpretador/transpilador AST de subconjunto Python em TS puro + execução passo a passo no `ExecutionEngine`.
 > **Catálogo completo de missões:** [docs/MISSIONS.md](docs/MISSIONS.md).
 
 ---
@@ -86,7 +87,7 @@
 - [x] **11.1** Implementar `Free360MovementStrategy` (colisão/coleta varrida, *strafing*, graus, `OBSTACLE_AHEAD`), encaminhamento de parâmetros no `ExecutionEngine`, `Free360Builder3D` (régua no piso + anéis de raio), `TrailRenderer3D` (rastro luminoso) e câmera 3ª pessoa com alternância `Vista de Cima` + testes Vitest.
 - [x] **11.2** Implementar novos blocos 360° (`andar_passos`, `recuar_passos`, `virar_*_graus` com presets e expressão, `passo_lateral_*`, `sensor_obstaculo_frente`) + geradores JS/Python e testes Vitest.
 - [x] **11.3** Criar missões `G.1` a `G.6` (Atos 1 e 2: 3ª pessoa, `90°`, *strafing*, `45°`, quadrado e triângulo com rastro), indicador `🧭 Ângulo` no `StageHud` e botão de alternância de câmera + validação Vitest.
-- [ ] **11.4** Criar missões `G.7` a `G.12` (Atos 3 e 4: sensor + *strafe*, coleta, rotina 3D, estrela `144°`, função parametrizada e Grande Final) + Modo Caixa de Areia 360° + verificação visual.
+- [x] **11.4** Criar missões `G.7` a `G.12` (Atos 3 e 4: sensor + *strafe*, coleta, rotina 3D, estrela `144°`, função parametrizada e Grande Final) + Modo Caixa de Areia 360° + verificação visual.
 
 ## Etapa 12 — Grupo 3: Modo Hardcore (Somente Código Python)
 - [ ] **12.1** Implementar interpretador/transpilador AST de subconjunto Python em TS puro (erros didáticos em PT-BR + passo a passo por linha no `ExecutionEngine`).

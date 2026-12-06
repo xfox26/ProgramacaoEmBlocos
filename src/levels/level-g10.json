@@ -1,0 +1,53 @@
+{
+  "id": "level-g10",
+  "order": 45,
+  "blockGroup": "G",
+  "missionCode": "G.10",
+  "storyChapter": "Ato 4 — Geometria Programável e Grande Final",
+  "title": "Estrela Cadente (144°)",
+  "subtitle": "Desenhe uma estrela dourada de 5 pontas sob o céu noturno girando 144° em cada ponta!",
+  "hint": "Uma estrela de 5 pontas dá 2 voltas completas (720°): 720° ÷ 5 = 144°! Use 'repita 5 vezes' com 6 passos e giro de 144°.",
+  "progressiveHints": [
+    "Espie pela 'Vista de Cima' para enxergar as 5 pontas da estrela formadas pelas estrelas brilhantes e pelo portal!",
+    "Use 'repita 5 vezes', colocando 'andar 6 passos' e 'virar à direita 144°' dentro do laço.",
+    "Solução 3★: repita 5 vezes { andar 6 passos → virar à direita 144° }."
+  ],
+  "movementMode": "free360",
+  "cameraMode": "third_person",
+  "theme": "night",
+  "pedagogy": {
+    "concept": "angulo_avancado_estrela_144",
+    "allowedBlocks": [
+      "andar_passos",
+      "virar_esquerda_graus",
+      "virar_direita_graus",
+      "repita"
+    ],
+    "idealBlockCount": 3,
+    "requireAllCollectibles": true,
+    "requiredBlocks": ["repita"]
+  },
+  "world": {
+    "bounds": { "width": 14, "depth": 14 },
+    "start": { "x": -0.7, "y": 0, "z": 3, "yawDeg": 0 },
+    "goal": { "x": -0.7, "z": 3, "radius": 1.0 },
+    "drawTrail": true,
+    "trailColor": "#ffd43b",
+    "autoCollect": true,
+    "obstacles": [
+      { "id": "decor-1", "x": -5.4, "z": -4.8, "radius": 0.65, "visual": "tree" },
+      { "id": "decor-2", "x": 5.4, "z": -4.6, "radius": 0.65, "visual": "tree" },
+      { "id": "decor-3", "x": 5.2, "z": 4.8, "radius": 0.6, "visual": "rock" }
+    ],
+    "collectibles": [
+      { "id": "star-1", "x": -0.7, "z": -3, "radius": 0.7, "visual": "star" },
+      { "id": "star-2", "x": 2.83, "z": 1.85, "radius": 0.7, "visual": "star" },
+      { "id": "star-3", "x": -2.88, "z": 0, "radius": 0.7, "visual": "star" },
+      { "id": "star-4", "x": 2.83, "z": -1.85, "radius": 0.7, "visual": "star" }
+    ]
+  },
+  "camera": {
+    "offset": [0, 8, 8],
+    "lookAtOffset": [0, 0.5, 0]
+  }
+}

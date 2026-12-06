@@ -175,6 +175,8 @@ export interface Free360WorldDefinition {
   trailColor?: string;
   /** Coleta itens automaticamente ao passar pelo raio de proximidade (padrão true no 360°). */
   autoCollect?: boolean;
+  /** Modo criação livre (Caixa de Areia 360°): qualquer trajeto sem colisão conclui com celebração. */
+  sandbox?: boolean;
 }
 
 interface BaseLevelDefinition {
