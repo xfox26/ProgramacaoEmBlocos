@@ -18,6 +18,9 @@ const WIDE_OR_ADVANCED_BLOCKS = new Set<BlockTypeId>([
   'se_faca',
   'se_senao',
   'enquanto_nao_meta',
+  'andar_passos_expr',
+  'virar_esquerda_expr',
+  'virar_direita_expr',
 ]);
 
 interface ToolboxCategorySpec {
@@ -30,7 +33,20 @@ const TOOLBOX_CATEGORIES: readonly ToolboxCategorySpec[] = [
   {
     name: '🐾 Movimento',
     colour: '#4C97FF',
-    blocks: ['andar', 'virar_esquerda', 'virar_direita'],
+    blocks: [
+      'andar',
+      'virar_esquerda',
+      'virar_direita',
+      'andar_passos',
+      'recuar_passos',
+      'passo_lateral_esq',
+      'passo_lateral_dir',
+      'virar_esquerda_graus',
+      'virar_direita_graus',
+      'andar_passos_expr',
+      'virar_esquerda_expr',
+      'virar_direita_expr',
+    ],
   },
   {
     name: '✨ Ações',
@@ -50,7 +66,13 @@ const TOOLBOX_CATEGORIES: readonly ToolboxCategorySpec[] = [
   {
     name: '👀 Sensores',
     colour: '#5CB1D6',
-    blocks: ['sensor_caminho_livre', 'sensor_tem_item', 'sensor_cao_olhando', 'nao_logico'],
+    blocks: [
+      'sensor_caminho_livre',
+      'sensor_obstaculo_frente',
+      'sensor_tem_item',
+      'sensor_cao_olhando',
+      'nao_logico',
+    ],
   },
   {
     name: '📦 Variáveis',
@@ -103,6 +125,12 @@ function buildBlockItem(
       };
     case 'repita_expr':
       return { kind: 'block', type, inputs: { TIMES: createNumberShadow(3) } };
+    case 'andar_passos_expr':
+      return { kind: 'block', type, inputs: { STEPS: createNumberShadow(3) } };
+    case 'virar_esquerda_expr':
+      return { kind: 'block', type, inputs: { ANGLE: createNumberShadow(90) } };
+    case 'virar_direita_expr':
+      return { kind: 'block', type, inputs: { ANGLE: createNumberShadow(90) } };
     case 'chamar_funcao_1':
       return { kind: 'block', type, inputs: { ARG: createNumberShadow(2) } };
     case 'chamar_funcao_2':

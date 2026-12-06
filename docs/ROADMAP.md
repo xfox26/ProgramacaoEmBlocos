@@ -96,7 +96,7 @@ Este roteiro organiza o projeto em **3 grandes frentes**:
 - **11.1 Motor Contínuo (`Free360MovementStrategy`), Câmera 3ª Pessoa e Rastro 3D ✅:**
   - Movimentação contínua `(x, y, z, yawDeg)` com suporte a `MOVE_FORWARD(n)`, `MOVE_BACKWARD(n)`, `STRAFE_LEFT(n)`, `STRAFE_RIGHT(n)`, `TURN_LEFT/RIGHT(deg)`, `JUMP(n)` e sensor `OBSTACLE_AHEAD`.
   - Colisão e coleta varridas (segmento vs. círculo), `Free360Builder3D` com régua de 1 unidade no piso e anéis de raio visuais, `TrailRenderer3D` (rastro luminoso) e câmera em 3ª pessoa seguindo o gatinho com alternância `🎥 3ª Pessoa ↔ 🗺️ Vista de Cima`.
-- **11.2 Blocos 360° no Blockly e Geradores JS/Python:**
+- **11.2 Blocos 360° no Blockly e Geradores JS/Python ✅:**
   - Novos blocos parametrizados (`andar_passos`, `recuar_passos`, `virar_esquerda_graus`, `virar_direita_graus` com presets + versão expressão, `passo_lateral_esq`, `passo_lateral_dir`, `sensor_obstaculo_frente`) + categoria/shadow blocks e geradores JS/Python testados no Vitest.
 - **11.3 Atos 1 e 2 (`G.1`–`G.6`) + Bússola no HUD:**
   - Missões `G.1` a `G.6` (3ª pessoa, `90°`, *strafing*, `45°`/`135°`, quadrado `90°` e triângulo `120°` com rastro), indicador `🧭 Ângulo` no `StageHud`, botão de alternância de câmera na UI e testes de solubilidade 3★.

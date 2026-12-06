@@ -11,4 +11,8 @@ export {
   VAR_NAME_OPTIONS,
   variableFunctionBlockDefinitions,
 } from './variableFunctionBlocks';
+export {
+  ANGLE_PRESET_OPTIONS,
+  free360BlockDefinitions,
+} from './free360Blocks';
 export { ALL_BLOCK_DEFINITIONS, registerMvpBlocks } from './registerBlocks';

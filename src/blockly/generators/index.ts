@@ -1,8 +1,10 @@
 export {
   formatBlockMarker,
   parseInstrumentedPython,
+  sanitizeAngleDeg,
   sanitizeRepeatCount,
   sanitizeRoutineName,
+  sanitizeStepAmount,
 } from './pythonMapper';
 export {
   registerPythonGenerators,

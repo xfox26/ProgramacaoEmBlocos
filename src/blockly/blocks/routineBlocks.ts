@@ -6,6 +6,8 @@ export const ROUTINE_NAME_OPTIONS: Array<[string, string]> = [
   ['passar_escondido', 'passar_escondido'],
   ['minha_rotina', 'minha_rotina'],
   ['rotina_extra', 'rotina_extra'],
+  ['desviar_e_pular', 'desviar_e_pular'],
+  ['desenhar_forma', 'desenhar_forma'],
 ];
 
 /**

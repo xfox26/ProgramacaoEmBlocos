@@ -6,12 +6,15 @@ export const VAR_NAME_OPTIONS: Array<[string, string]> = [
   ['n', 'n'],
   ['total', 'total'],
   ['contador', 'contador'],
+  ['lados', 'lados'],
+  ['angulo', 'angulo'],
 ];
 
 export const FUNCTION_NAME_OPTIONS: Array<[string, string]> = [
   ['atravessar', 'atravessar'],
   ['entregar', 'entregar'],
   ['calcular', 'calcular'],
+  ['poligono', 'poligono'],
   ['minha_funcao', 'minha_funcao'],
 ];
 
@@ -21,12 +24,15 @@ export const PARAM_NAME_OPTIONS: Array<[string, string]> = [
   ['n', 'n'],
   ['ida', 'ida'],
   ['volta', 'volta'],
+  ['lados', 'lados'],
+  ['angulo', 'angulo'],
 ];
 
 export const FUNCTION2_NAME_OPTIONS: Array<[string, string]> = [
   ['entregar', 'entregar'],
   ['atravessar', 'atravessar'],
   ['calcular', 'calcular'],
+  ['poligono', 'poligono'],
   ['minha_funcao', 'minha_funcao'],
 ];
 
@@ -36,6 +42,8 @@ export const PARAM1_TWO_ARG_OPTIONS: Array<[string, string]> = [
   ['largura', 'largura'],
   ['passos', 'passos'],
   ['n', 'n'],
+  ['lados', 'lados'],
+  ['angulo', 'angulo'],
 ];
 
 export const PARAM2_TWO_ARG_OPTIONS: Array<[string, string]> = [
@@ -44,6 +52,8 @@ export const PARAM2_TWO_ARG_OPTIONS: Array<[string, string]> = [
   ['largura', 'largura'],
   ['passos', 'passos'],
   ['n', 'n'],
+  ['angulo', 'angulo'],
+  ['lados', 'lados'],
 ];
 
 /**
@@ -59,14 +69,14 @@ export const variableFunctionBlockDefinitions = [
         type: 'field_number',
         name: 'VALUE',
         value: 1,
-        min: -99,
-        max: 99,
+        min: -360,
+        max: 360,
         precision: 1,
       },
     ],
     output: 'Number',
     colour: '#59C059',
-    tooltip: 'Um número inteiro para usar em variáveis, laços ou funções.',
+    tooltip: 'Um número inteiro para usar em variáveis, ângulos, laços ou funções.',
     helpUrl: '',
   },
   {

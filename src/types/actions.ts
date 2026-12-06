@@ -35,7 +35,17 @@ export type BlockTypeId =
   | 'chamar_funcao_1'
   | 'chamar_funcao_2'
   | 'chamar_funcao_ret'
-  | 'retornar_valor';
+  | 'retornar_valor'
+  | 'andar_passos'
+  | 'recuar_passos'
+  | 'passo_lateral_esq'
+  | 'passo_lateral_dir'
+  | 'virar_esquerda_graus'
+  | 'virar_direita_graus'
+  | 'andar_passos_expr'
+  | 'virar_esquerda_expr'
+  | 'virar_direita_expr'
+  | 'sensor_obstaculo_frente';
 
 /**
  * Sensores booleanos de estado do mundo para condicionais e laços (Blocos E e G).

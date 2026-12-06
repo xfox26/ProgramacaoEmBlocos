@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   ALL_BLOCK_DEFINITIONS,
+  ANGLE_PRESET_OPTIONS,
   START_BLOCK_TYPE,
   actionBlockDefinitions,
   controlBlockDefinitions,
+  free360BlockDefinitions,
   logicBlockDefinitions,
   motionBlockDefinitions,
   routineBlockDefinitions,
@@ -57,6 +59,16 @@ describe('Definições dos blocos Blockly em PT-BR (Etapa 1.2)', () => {
       'chamar_funcao_2',
       'chamar_funcao_ret',
       'retornar_valor',
+      'andar_passos',
+      'recuar_passos',
+      'passo_lateral_esq',
+      'passo_lateral_dir',
+      'virar_esquerda_graus',
+      'virar_direita_graus',
+      'andar_passos_expr',
+      'virar_esquerda_expr',
+      'virar_direita_expr',
+      'sensor_obstaculo_frente',
     ]);
 
     const leftTurn = motionBlockDefinitions.find((b) => b.type === 'virar_esquerda');
@@ -118,5 +130,25 @@ describe('Definições dos blocos Blockly em PT-BR (Etapa 1.2)', () => {
     expect(numberField.value).toBe(3);
     expect(numberField.min).toBe(1);
     expect(numberField.max).toBe(20);
+  });
+
+  it('define os blocos 360° com presets geométricos amigáveis e faixa de ângulo em valor_numero (Etapa 11.2)', () => {
+    const presetValues = ANGLE_PRESET_OPTIONS.map(([, val]) => val);
+    expect(presetValues).toEqual(['90', '45', '60', '120', '135', '144', '180']);
+
+    const strafeLeft = free360BlockDefinitions.find((b) => b.type === 'passo_lateral_esq');
+    const strafeRight = free360BlockDefinitions.find((b) => b.type === 'passo_lateral_dir');
+    const turnRightExpr = free360BlockDefinitions.find((b) => b.type === 'virar_direita_expr');
+    const obstacleSensor = free360BlockDefinitions.find((b) => b.type === 'sensor_obstaculo_frente');
+
+    expect(strafeLeft?.message0).toContain('esquerda');
+    expect(strafeRight?.message0).toContain('direita');
+    expect(turnRightExpr?.message0).toContain('°');
+    expect(obstacleSensor?.output).toBe('Boolean');
+
+    const numBlock = variableFunctionBlockDefinitions.find((b) => b.type === 'valor_numero');
+    const numField = numBlock?.args0?.[0] as { min?: number; max?: number } | undefined;
+    expect(numField?.min).toBe(-360);
+    expect(numField?.max).toBe(360);
   });
 });

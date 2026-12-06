@@ -19,6 +19,24 @@ export function sanitizeRepeatCount(rawValue: unknown, max = 99): number {
   return Math.max(0, Math.min(max, Math.trunc(numeric)));
 }
 
+/**
+ * Sanitiza quantidade de passos (modo 360°) garantindo faixa positiva segura (1..max).
+ */
+export function sanitizeStepAmount(rawValue: unknown, max = 20): number {
+  const numeric = Number(rawValue);
+  if (!Number.isFinite(numeric)) return 1;
+  return Math.max(1, Math.min(max, Math.trunc(numeric)));
+}
+
+/**
+ * Sanitiza ângulos em graus (modo 360°) evitando injeção ou valores absurdos.
+ */
+export function sanitizeAngleDeg(rawValue: unknown): number {
+  const numeric = Number(rawValue);
+  if (!Number.isFinite(numeric)) return 90;
+  return Math.max(-720, Math.min(720, Math.trunc(numeric)));
+}
+
 const PYTHON_RESERVED_WORDS = new Set([
   'False',
   'None',

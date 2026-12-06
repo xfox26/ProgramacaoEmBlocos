@@ -1,7 +1,12 @@
 import type * as Blockly from 'blockly';
 import { Order as JavascriptOrder, javascriptGenerator } from 'blockly/javascript';
 import { START_BLOCK_TYPE } from '../blocks';
-import { sanitizeRepeatCount, sanitizeRoutineName } from './pythonMapper';
+import {
+  sanitizeAngleDeg,
+  sanitizeRepeatCount,
+  sanitizeRoutineName,
+  sanitizeStepAmount,
+} from './pythonMapper';
 
 let javascriptRegistered = false;
 
@@ -278,6 +283,58 @@ export function registerJavascriptGenerators(): void {
     const value = generator.valueToCode(block, 'VALUE', JavascriptOrder.NONE) || '0';
     return `return (Number(${value}) || 0);\n`;
   };
+
+  // --- Grupo 2: Blocos 360° Parametrizados (Etapa 11.2 / ADR-018) ---
+
+  javascriptGenerator.forBlock['andar_passos'] = (block: Blockly.Block) => {
+    const steps = sanitizeStepAmount(block.getFieldValue('STEPS'), 15);
+    return `await api.exec('MOVE_FORWARD', ${JSON.stringify(block.id)}, { amount: ${steps} });\n`;
+  };
+
+  javascriptGenerator.forBlock['recuar_passos'] = (block: Blockly.Block) => {
+    const steps = sanitizeStepAmount(block.getFieldValue('STEPS'), 15);
+    return `await api.exec('MOVE_BACKWARD', ${JSON.stringify(block.id)}, { amount: ${steps} });\n`;
+  };
+
+  javascriptGenerator.forBlock['passo_lateral_esq'] = (block: Blockly.Block) => {
+    const steps = sanitizeStepAmount(block.getFieldValue('STEPS'), 10);
+    return `await api.exec('STRAFE_LEFT', ${JSON.stringify(block.id)}, { amount: ${steps} });\n`;
+  };
+
+  javascriptGenerator.forBlock['passo_lateral_dir'] = (block: Blockly.Block) => {
+    const steps = sanitizeStepAmount(block.getFieldValue('STEPS'), 10);
+    return `await api.exec('STRAFE_RIGHT', ${JSON.stringify(block.id)}, { amount: ${steps} });\n`;
+  };
+
+  javascriptGenerator.forBlock['virar_esquerda_graus'] = (block: Blockly.Block) => {
+    const angle = sanitizeAngleDeg(block.getFieldValue('ANGLE'));
+    return `await api.exec('TURN_LEFT', ${JSON.stringify(block.id)}, { angleDeg: ${angle} });\n`;
+  };
+
+  javascriptGenerator.forBlock['virar_direita_graus'] = (block: Blockly.Block) => {
+    const angle = sanitizeAngleDeg(block.getFieldValue('ANGLE'));
+    return `await api.exec('TURN_RIGHT', ${JSON.stringify(block.id)}, { angleDeg: ${angle} });\n`;
+  };
+
+  javascriptGenerator.forBlock['andar_passos_expr'] = (block: Blockly.Block, generator) => {
+    const stepsExpr = generator.valueToCode(block, 'STEPS', JavascriptOrder.NONE) || '1';
+    return `await api.exec('MOVE_FORWARD', ${JSON.stringify(block.id)}, { amount: Number(${stepsExpr}) || 1 });\n`;
+  };
+
+  javascriptGenerator.forBlock['virar_esquerda_expr'] = (block: Blockly.Block, generator) => {
+    const angleExpr = generator.valueToCode(block, 'ANGLE', JavascriptOrder.NONE) || '90';
+    return `await api.exec('TURN_LEFT', ${JSON.stringify(block.id)}, { angleDeg: Number(${angleExpr}) || 0 });\n`;
+  };
+
+  javascriptGenerator.forBlock['virar_direita_expr'] = (block: Blockly.Block, generator) => {
+    const angleExpr = generator.valueToCode(block, 'ANGLE', JavascriptOrder.NONE) || '90';
+    return `await api.exec('TURN_RIGHT', ${JSON.stringify(block.id)}, { angleDeg: Number(${angleExpr}) || 0 });\n`;
+  };
+
+  javascriptGenerator.forBlock['sensor_obstaculo_frente'] = (block: Blockly.Block) => [
+    `await api.sensor('OBSTACLE_AHEAD', ${JSON.stringify(block.id)})`,
+    JavascriptOrder.AWAIT,
+  ];
 
   javascriptRegistered = true;
 }

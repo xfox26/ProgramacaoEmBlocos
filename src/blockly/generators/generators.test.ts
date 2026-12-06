@@ -1,12 +1,17 @@
 import * as Blockly from 'blockly';
 import { describe, expect, it } from 'vitest';
+import { ExecutionEngine } from '../../engine';
+import { WorldSimulation } from '../../simulation';
+import type { Free360LevelDefinition, IAnimationPlayer } from '../../types';
 import { START_BLOCK_TYPE, registerMvpBlocks } from '../blocks';
 import {
   generateExecutableJsFromWorkspace,
   generatePythonFromWorkspace,
   parseInstrumentedPython,
+  sanitizeAngleDeg,
   sanitizeRepeatCount,
   sanitizeRoutineName,
+  sanitizeStepAmount,
 } from './index';
 
 describe('pythonMapper e sanitização', () => {
@@ -446,6 +451,211 @@ describe('Geradores Python e JS a partir de workspace headless', () => {
       const js = generateExecutableJsFromWorkspace(workspace);
       expect(js).toContain(`if (!(await api.sensor('PATH_CLEAR',`);
       expect(js).toContain(`await api.exec('TURN_RIGHT',`);
+    } finally {
+      workspace.dispose();
+    }
+  });
+
+  it('sanitiza passos e ângulos em graus com limites seguros (Etapa 11.2)', () => {
+    expect(sanitizeStepAmount(4, 15)).toBe(4);
+    expect(sanitizeStepAmount(0, 15)).toBe(1);
+    expect(sanitizeStepAmount(99, 15)).toBe(15);
+    expect(sanitizeStepAmount('alert(1)', 15)).toBe(1);
+
+    expect(sanitizeAngleDeg('120')).toBe(120);
+    expect(sanitizeAngleDeg(-144)).toBe(-144);
+    expect(sanitizeAngleDeg(9999)).toBe(720);
+    expect(sanitizeAngleDeg('bad')).toBe(90);
+  });
+
+  it('gera Python e JS parametrizados para todos os blocos 360° de movimento, strafe, graus e sensor (Etapa 11.2)', () => {
+    registerMvpBlocks();
+    const workspace = new Blockly.Workspace();
+
+    try {
+      const start = workspace.newBlock(START_BLOCK_TYPE);
+      const fwd = workspace.newBlock('andar_passos');
+      fwd.setFieldValue(4, 'STEPS');
+      const back = workspace.newBlock('recuar_passos');
+      back.setFieldValue(2, 'STEPS');
+      const leftStrafe = workspace.newBlock('passo_lateral_esq');
+      leftStrafe.setFieldValue(3, 'STEPS');
+      const rightStrafe = workspace.newBlock('passo_lateral_dir');
+      rightStrafe.setFieldValue(2, 'STEPS');
+      const turnL = workspace.newBlock('virar_esquerda_graus');
+      turnL.setFieldValue('45', 'ANGLE');
+      const turnR = workspace.newBlock('virar_direita_graus');
+      turnR.setFieldValue('144', 'ANGLE');
+
+      const ifObs = workspace.newBlock('se_faca');
+      const obsSensor = workspace.newBlock('sensor_obstaculo_frente');
+      const dodge = workspace.newBlock('passo_lateral_dir');
+      dodge.setFieldValue(2, 'STEPS');
+
+      start.nextConnection!.connect(fwd.previousConnection!);
+      fwd.nextConnection!.connect(back.previousConnection!);
+      back.nextConnection!.connect(leftStrafe.previousConnection!);
+      leftStrafe.nextConnection!.connect(rightStrafe.previousConnection!);
+      rightStrafe.nextConnection!.connect(turnL.previousConnection!);
+      turnL.nextConnection!.connect(turnR.previousConnection!);
+      turnR.nextConnection!.connect(ifObs.previousConnection!);
+      ifObs.getInput('COND')!.connection!.connect(obsSensor.outputConnection!);
+      ifObs.getInput('DO')!.connection!.connect(dodge.previousConnection!);
+
+      const projection = generatePythonFromWorkspace(workspace);
+      expect(projection.lines.map((l) => l.code)).toEqual([
+        'move_forward(4)',
+        'move_backward(2)',
+        'strafe_left(3)',
+        'strafe_right(2)',
+        'turn_left(45)',
+        'turn_right(144)',
+        'if obstacle_ahead():',
+        '    strafe_right(2)',
+      ]);
+
+      const js = generateExecutableJsFromWorkspace(workspace);
+      expect(js).toContain(`await api.exec('MOVE_FORWARD', ${JSON.stringify(fwd.id)}, { amount: 4 });`);
+      expect(js).toContain(`await api.exec('MOVE_BACKWARD', ${JSON.stringify(back.id)}, { amount: 2 });`);
+      expect(js).toContain(`await api.exec('STRAFE_LEFT', ${JSON.stringify(leftStrafe.id)}, { amount: 3 });`);
+      expect(js).toContain(`await api.exec('STRAFE_RIGHT', ${JSON.stringify(rightStrafe.id)}, { amount: 2 });`);
+      expect(js).toContain(`await api.exec('TURN_LEFT', ${JSON.stringify(turnL.id)}, { angleDeg: 45 });`);
+      expect(js).toContain(`await api.exec('TURN_RIGHT', ${JSON.stringify(turnR.id)}, { angleDeg: 144 });`);
+      expect(js).toContain(`if (await api.sensor('OBSTACLE_AHEAD', ${JSON.stringify(obsSensor.id)}))`);
+    } finally {
+      workspace.dispose();
+    }
+  });
+
+  it('gera e executa ponta a ponta poligono(lados, angulo) com blocos 360° por expressão no Free360 (Etapa 11.2)', async () => {
+    registerMvpBlocks();
+    const workspace = new Blockly.Workspace();
+
+    try {
+      // def poligono(lados, angulo):
+      //     for i in range(lados):
+      //         move_forward(3)
+      //         turn_right(angulo)
+      const defPoly = workspace.newBlock('definir_funcao_2');
+      defPoly.setFieldValue('poligono', 'NAME');
+      defPoly.setFieldValue('lados', 'PARAM1');
+      defPoly.setFieldValue('angulo', 'PARAM2');
+
+      const rep = workspace.newBlock('repita_expr');
+      const readLados = workspace.newBlock('ler_variavel');
+      readLados.setFieldValue('lados', 'VAR');
+      rep.getInput('TIMES')!.connection!.connect(readLados.outputConnection!);
+
+      const moveExpr = workspace.newBlock('andar_passos_expr');
+      const numSide = workspace.newBlock('valor_numero');
+      numSide.setFieldValue(3, 'VALUE');
+      moveExpr.getInput('STEPS')!.connection!.connect(numSide.outputConnection!);
+
+      const turnExpr = workspace.newBlock('virar_direita_expr');
+      const readAngulo = workspace.newBlock('ler_variavel');
+      readAngulo.setFieldValue('angulo', 'VAR');
+      turnExpr.getInput('ANGLE')!.connection!.connect(readAngulo.outputConnection!);
+
+      moveExpr.nextConnection!.connect(turnExpr.previousConnection!);
+      rep.getInput('DO')!.connection!.connect(moveExpr.previousConnection!);
+      defPoly.getInput('BODY')!.connection!.connect(rep.previousConnection!);
+
+      // poligono(3, 120)
+      const start = workspace.newBlock(START_BLOCK_TYPE);
+      const callPoly = workspace.newBlock('chamar_funcao_2');
+      callPoly.setFieldValue('poligono', 'NAME');
+      const argLados = workspace.newBlock('valor_numero');
+      argLados.setFieldValue(3, 'VALUE');
+      const argAngulo = workspace.newBlock('valor_numero');
+      argAngulo.setFieldValue(120, 'VALUE');
+      callPoly.getInput('ARG1')!.connection!.connect(argLados.outputConnection!);
+      callPoly.getInput('ARG2')!.connection!.connect(argAngulo.outputConnection!);
+      start.nextConnection!.connect(callPoly.previousConnection!);
+
+      const projection = generatePythonFromWorkspace(workspace);
+      expect(projection.lines.map((l) => l.code)).toEqual([
+        'def poligono(lados, angulo):',
+        '    for i in range(lados):',
+        '        move_forward(3)',
+        '        turn_right(angulo)',
+        '',
+        'poligono(3, 120)',
+      ]);
+
+      const jsCode = generateExecutableJsFromWorkspace(workspace);
+      const level: Free360LevelDefinition = {
+        id: 'g-poly-test',
+        order: 111,
+        blockGroup: 'G',
+        missionCode: 'G.11',
+        title: 'Fábrica de Polígonos',
+        subtitle: 'Teste ponta a ponta.',
+        hint: 'Use poligono(3, 120).',
+        movementMode: 'free360',
+        theme: 'night',
+        cameraMode: 'third_person',
+        world: {
+          bounds: { width: 16, depth: 16 },
+          start: { x: 0, y: 0, z: 0, yawDeg: 0 },
+          goal: { x: 0, z: 0, radius: 0.8 },
+          obstacles: [],
+          collectibles: [
+            { id: 'v1', x: 0, z: -3, radius: 0.6, visual: 'star' },
+            { id: 'v2', x: 3 * Math.sin((120 * Math.PI) / 180), z: -3 - 3 * Math.cos((120 * Math.PI) / 180), radius: 0.6, visual: 'star' },
+          ],
+          drawTrail: true,
+          autoCollect: true,
+        },
+        pedagogy: {
+          concept: 'funcao_parametrizada_poligono',
+          allowedBlocks: [
+            'definir_funcao_2',
+            'chamar_funcao_2',
+            'repita_expr',
+            'andar_passos_expr',
+            'virar_direita_expr',
+            'ler_variavel',
+            'valor_numero',
+          ],
+          idealBlockCount: 9,
+          requireAllCollectibles: true,
+        },
+        camera: { offset: [0, 8, 8], lookAtOffset: [0, 0.5, 0] },
+      };
+
+      const sim = new WorldSimulation(level);
+      const noopPlayer: IAnimationPlayer = {
+        resetToPose: () => {},
+        playAction: async () => {},
+        playVictory: async () => {},
+      };
+      let passed = false;
+      const engine = new ExecutionEngine({
+        simulation: sim,
+        player: noopPlayer,
+        callbacks: {
+          onStatusChange: () => {},
+          onHighlight: () => {},
+          onOutcome: () => {},
+          onComplete: (res) => {
+            passed = res.passed;
+          },
+          onError: () => {},
+        },
+      });
+
+      await engine.run({
+        jsCode,
+        pythonProjection: projection,
+        blocksUsed: 9,
+        mode: 'RUN',
+      });
+
+      expect(passed).toBe(true);
+      expect(sim.getCollectedIds()).toEqual(['v1', 'v2']);
+      expect(sim.getCurrentPose().x).toBeCloseTo(0, 4);
+      expect(sim.getCurrentPose().z).toBeCloseTo(0, 4);
+      expect(sim.getCurrentPose().yawDeg).toBeCloseTo(0, 4);
     } finally {
       workspace.dispose();
     }

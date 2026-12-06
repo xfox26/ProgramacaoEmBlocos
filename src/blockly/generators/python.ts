@@ -9,8 +9,10 @@ import { START_BLOCK_TYPE } from '../blocks';
 import {
   formatBlockMarker,
   parseInstrumentedPython,
+  sanitizeAngleDeg,
   sanitizeRepeatCount,
   sanitizeRoutineName,
+  sanitizeStepAmount,
 } from './pythonMapper';
 
 let pythonRegistered = false;
@@ -236,6 +238,58 @@ export function registerPythonGenerators(): void {
     const value = generator.valueToCode(block, 'VALUE', PythonOrder.NONE) || '0';
     return `return ${value}${formatBlockMarker(block.id)}\n`;
   };
+
+  // --- Grupo 2: Blocos 360° Parametrizados (Etapa 11.2 / ADR-018) ---
+
+  pythonGenerator.forBlock['andar_passos'] = (block: Blockly.Block) => {
+    const steps = sanitizeStepAmount(block.getFieldValue('STEPS'), 15);
+    return `${PYTHON_FUNCTION_NAMES.MOVE_FORWARD}(${steps})${formatBlockMarker(block.id)}\n`;
+  };
+
+  pythonGenerator.forBlock['recuar_passos'] = (block: Blockly.Block) => {
+    const steps = sanitizeStepAmount(block.getFieldValue('STEPS'), 15);
+    return `${PYTHON_FUNCTION_NAMES.MOVE_BACKWARD}(${steps})${formatBlockMarker(block.id)}\n`;
+  };
+
+  pythonGenerator.forBlock['passo_lateral_esq'] = (block: Blockly.Block) => {
+    const steps = sanitizeStepAmount(block.getFieldValue('STEPS'), 10);
+    return `${PYTHON_FUNCTION_NAMES.STRAFE_LEFT}(${steps})${formatBlockMarker(block.id)}\n`;
+  };
+
+  pythonGenerator.forBlock['passo_lateral_dir'] = (block: Blockly.Block) => {
+    const steps = sanitizeStepAmount(block.getFieldValue('STEPS'), 10);
+    return `${PYTHON_FUNCTION_NAMES.STRAFE_RIGHT}(${steps})${formatBlockMarker(block.id)}\n`;
+  };
+
+  pythonGenerator.forBlock['virar_esquerda_graus'] = (block: Blockly.Block) => {
+    const angle = sanitizeAngleDeg(block.getFieldValue('ANGLE'));
+    return `${PYTHON_FUNCTION_NAMES.TURN_LEFT}(${angle})${formatBlockMarker(block.id)}\n`;
+  };
+
+  pythonGenerator.forBlock['virar_direita_graus'] = (block: Blockly.Block) => {
+    const angle = sanitizeAngleDeg(block.getFieldValue('ANGLE'));
+    return `${PYTHON_FUNCTION_NAMES.TURN_RIGHT}(${angle})${formatBlockMarker(block.id)}\n`;
+  };
+
+  pythonGenerator.forBlock['andar_passos_expr'] = (block: Blockly.Block, generator) => {
+    const stepsExpr = generator.valueToCode(block, 'STEPS', PythonOrder.NONE) || '1';
+    return `${PYTHON_FUNCTION_NAMES.MOVE_FORWARD}(${stepsExpr})${formatBlockMarker(block.id)}\n`;
+  };
+
+  pythonGenerator.forBlock['virar_esquerda_expr'] = (block: Blockly.Block, generator) => {
+    const angleExpr = generator.valueToCode(block, 'ANGLE', PythonOrder.NONE) || '90';
+    return `${PYTHON_FUNCTION_NAMES.TURN_LEFT}(${angleExpr})${formatBlockMarker(block.id)}\n`;
+  };
+
+  pythonGenerator.forBlock['virar_direita_expr'] = (block: Blockly.Block, generator) => {
+    const angleExpr = generator.valueToCode(block, 'ANGLE', PythonOrder.NONE) || '90';
+    return `${PYTHON_FUNCTION_NAMES.TURN_RIGHT}(${angleExpr})${formatBlockMarker(block.id)}\n`;
+  };
+
+  pythonGenerator.forBlock['sensor_obstaculo_frente'] = () => [
+    `${PYTHON_SENSOR_NAMES.OBSTACLE_AHEAD}()`,
+    PythonOrder.FUNCTION_CALL,
+  ];
 
   pythonRegistered = true;
 }
