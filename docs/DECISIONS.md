@@ -136,4 +136,14 @@ Este documento registra as decisões técnicas e pedagógicas aprovadas para o p
   - Garantir encaixe sem frestas entre tiles de solo/água, silhuetas inconfundíveis entre cestos de depósito e caminha objetivo, cone de visão dos cães legível acima da grama alta (com indicação de próximo turno) e ligação visual entre botões de pressão e portões/pontes.
   - Compartilhar geometrias e materiais por nível (`LevelBuilder3D`) e desativar sombras em detalhes minúsculos (tufos de grama rasa) para manter 60 FPS estáveis em Chromebooks escolares e dispositivos móveis.
 
+---
+
+## ADR-018 — Movimentação Contínua 360°, Strafing com Propósito e Precisão Tolerante (Etapa 11)
+- **Decisão:**
+  - Estruturar o Grupo 2 (Bloco G) como **1 aventura linear contínua de 12 missões em 4 Atos (`G.1`–`G.12`) + Caixa de Areia 360°**, onde cada missão é uma cena leve interligada narrativamente (evitando um mapa único gigante difícil de resetar/testar).
+  - Introduzir *strafing* (`strafe_left(n)` / `strafe_right(n)`) **após** consolidar `move_forward(n)`, `jump()` e `turn_*(90°)`, vinculando-o a cenários com propósito computacional claro (desvios laterais em corredores estreitos e desvio autônomo com `obstacle_ahead()` sem perder a direção do objetivo).
+  - Utilizar **colisão e coleta varridas (segmento vs. círculo)** em `Free360MovementStrategy`, raios generosos (`>= 0.70`) desenhados no chão, régua de unidades no piso, alternância `🎥 3ª Pessoa ↔ 🗺️ Vista de Cima`, presets de ângulos (`45°/90°/120°/135°/144°/180°`) nos Atos iniciais evoluindo para expressões livres no Ato 4, e `autoCollect: true` nas fases geométricas (reservando `pegar` explícito para fases de sensor de item).
+- **Justificativa:** Garante que crianças a partir de 8 anos explorem geometria e vetores 3D com precisão visual e zero frustração por erro de arredondamento ou travessia de obstáculos (*tunneling*).
+
+
 

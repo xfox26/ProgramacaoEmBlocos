@@ -8,6 +8,7 @@ import type {
   SimulationOutcome,
   StarRating,
 } from '../types';
+import { Free360MovementStrategy } from './Free360MovementStrategy';
 import { GridMovementStrategy } from './GridMovementStrategy';
 import type { GoalCheckResult, MovementStrategy } from './MovementStrategy';
 
@@ -15,9 +16,7 @@ function createStrategy(level: LevelDefinition): MovementStrategy {
   if (level.movementMode === 'grid') {
     return new GridMovementStrategy(level);
   }
-  throw new Error(
-    `Modo de movimentação "${level.movementMode}" será implementado na Etapa 11 (Grupo 2 — 360°).`,
-  );
+  return new Free360MovementStrategy(level);
 }
 
 /**

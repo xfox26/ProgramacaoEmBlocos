@@ -1,4 +1,4 @@
-import type { CameraConfig } from '../types';
+import type { CameraConfig, Pose3D } from '../types';
 
 export interface CameraOrbitState {
   target: [number, number, number];
@@ -80,5 +80,53 @@ export function createOrbitState(
     ],
     baseOffset: clampCameraOffset(rawOffset),
     quarterTurns: 0,
+  };
+}
+
+export interface CameraTransform {
+  position: [number, number, number];
+  lookAt: [number, number, number];
+}
+
+/**
+ * Calcula posição e foco da câmera em 3ª pessoa seguindo atrás e acima do gatinho
+ * alinhada à sua orientação `yawDeg` (ADR-013 / ADR-018).
+ */
+export function computeThirdPersonCamera(
+  pose: Pose3D,
+  aspect = 1.6,
+): CameraTransform {
+  const aspectScale = Math.min(1.45, Math.max(1, computeAspectDistanceScale(aspect) * 0.85));
+  const rad = (pose.yawDeg * Math.PI) / 180;
+  const fx = Math.sin(rad);
+  const fz = -Math.cos(rad);
+
+  const backDist = 4.6 * aspectScale;
+  const height = Math.max(MIN_SAFE_CAMERA_HEIGHT, 3.35 * aspectScale);
+  const lookAhead = 2.2;
+
+  return {
+    position: [pose.x - fx * backDist, pose.y + height, pose.z - fz * backDist],
+    lookAt: [pose.x + fx * lookAhead, pose.y + 0.52, pose.z + fz * lookAhead],
+  };
+}
+
+/**
+ * Calcula posição e foco da câmera "Espiar de Cima" (Top-Down Peek) para conferir
+ * distâncias e formas geométricas desenhadas no modo 360° (ADR-013 / ADR-018).
+ */
+export function computeTopDownPeekCamera(
+  center: readonly [number, number, number],
+  span: number,
+  aspect = 1.6,
+): CameraTransform {
+  const safeSpan = Math.max(6, span);
+  const scale = computeAspectDistanceScale(aspect);
+  const height = Math.max(10, safeSpan * 1.12 * scale);
+  const southTilt = safeSpan * 0.24 * scale;
+
+  return {
+    position: [center[0], center[1] + height, center[2] + southTilt],
+    lookAt: [center[0], center[1], center[2]],
   };
 }

@@ -32,6 +32,7 @@ interface ActiveTween {
 export interface AnimatorHooks {
   onCollectItem?: (itemId: string) => void;
   onDropItem?: (zoneId: string) => void;
+  onTrailSegment?: (from: Pose3D, to: Pose3D) => void;
   onDynamicWorldStep?: (
     snapshot: DynamicWorldSnapshot,
     progress: number,
@@ -219,17 +220,28 @@ export class Animator3D {
         if (!effectTriggered && rawT >= 0.88) {
           effectTriggered = true;
           particles.spawnDustPuff(new THREE.Vector3(to.x, to.y, to.z));
+          const collectedIds = outcome.collectedItemIds ?? (outcome.collectedItemId ? [outcome.collectedItemId] : []);
+          for (const itemId of collectedIds) {
+            hooks.onCollectItem?.(itemId);
+          }
+          if (collectedIds.length > 0) {
+            particles.spawnCollectBurst(new THREE.Vector3(to.x, to.y, to.z));
+          }
+          hooks.onTrailSegment?.(from, to);
         }
         return;
       }
 
       if (outcome.action === 'PICK_ITEM') {
-        if (outcome.status === 'COLLECTED' && outcome.collectedItemId) {
+        if (outcome.status === 'COLLECTED' && (outcome.collectedItemId || outcome.collectedItemIds?.length)) {
           rig.bodyGroup.position.y = Math.sin(rawT * Math.PI) * 0.18;
           rig.headGroup.rotation.x = Math.sin(rawT * Math.PI) * 0.25;
           if (!effectTriggered && rawT >= 0.45) {
             effectTriggered = true;
-            hooks.onCollectItem?.(outcome.collectedItemId);
+            const collectedIds = outcome.collectedItemIds ?? (outcome.collectedItemId ? [outcome.collectedItemId] : []);
+            for (const itemId of collectedIds) {
+              hooks.onCollectItem?.(itemId);
+            }
             if (outcome.carriedItem !== undefined) {
               rig.setCarriedItem(outcome.carriedItem);
             }
@@ -259,16 +271,30 @@ export class Animator3D {
         return;
       }
 
-      // MOVE_FORWARD, PUSH, PULL, TURN_LEFT, TURN_RIGHT
+      // MOVE_FORWARD, MOVE_BACKWARD, STRAFE_LEFT, STRAFE_RIGHT, PUSH, PULL, TURN_LEFT, TURN_RIGHT
       const isPushOrPull = outcome.action === 'PUSH' || outcome.action === 'PULL';
+      const isStrafe = outcome.action === 'STRAFE_LEFT' || outcome.action === 'STRAFE_RIGHT';
+      const isLinearWalk =
+        outcome.action === 'MOVE_FORWARD' ||
+        outcome.action === 'MOVE_BACKWARD' ||
+        isStrafe;
+      const travelDist = Math.hypot(to.x - from.x, to.z - from.z);
+      const stepCycles = Math.max(1, Math.round(travelDist));
       const hopY =
-        Math.sin(rawT * Math.PI) * (outcome.action === 'MOVE_FORWARD' ? 0.08 : isPushOrPull ? 0.03 : 0.06);
+        Math.abs(Math.sin(rawT * Math.PI * stepCycles)) *
+        (isLinearWalk ? 0.075 : isPushOrPull ? 0.03 : 0.06);
+
       rig.setPose({
         x: from.x + (to.x - from.x) * t,
         y: from.y + (to.y - from.y) * t + hopY,
         z: from.z + (to.z - from.z) * t,
         yawDeg: from.yawDeg + yawDelta * t,
       });
+
+      if (isStrafe) {
+        const leanSign = outcome.action === 'STRAFE_RIGHT' ? -1 : 1;
+        rig.bodyGroup.rotation.z = leanSign * Math.sin(rawT * Math.PI) * 0.14;
+      }
 
       if (isPushOrPull) {
         rig.headGroup.rotation.x = outcome.action === 'PUSH' ? 0.18 : -0.08;
@@ -282,8 +308,20 @@ export class Animator3D {
         }
       }
 
-      if (outcome.action === 'MOVE_FORWARD' || isPushOrPull) {
-        const stride = Math.sin(rawT * Math.PI * 2) * 0.045;
+      if (isLinearWalk && !effectTriggered && rawT >= 0.85) {
+        effectTriggered = true;
+        const collectedIds = outcome.collectedItemIds ?? (outcome.collectedItemId ? [outcome.collectedItemId] : []);
+        for (const itemId of collectedIds) {
+          hooks.onCollectItem?.(itemId);
+        }
+        if (collectedIds.length > 0) {
+          particles.spawnCollectBurst(new THREE.Vector3(to.x, to.y, to.z));
+        }
+        hooks.onTrailSegment?.(from, to);
+      }
+
+      if (isLinearWalk || isPushOrPull) {
+        const stride = Math.sin(rawT * Math.PI * 2 * stepCycles) * 0.045;
         rig.paws.frontLeft.position.y = 0.06 + Math.max(0, stride);
         rig.paws.backRight.position.y = 0.06 + Math.max(0, stride);
         rig.paws.frontRight.position.y = 0.06 + Math.max(0, -stride);
@@ -326,6 +364,13 @@ export class Animator3D {
       return 0.36;
     }
     if (outcome.action === 'TURN_LEFT' || outcome.action === 'TURN_RIGHT') return 0.32;
+    const dist = Math.hypot(
+      outcome.toPose.x - outcome.fromPose.x,
+      outcome.toPose.z - outcome.fromPose.z,
+    );
+    if (dist > 1.2) {
+      return Math.min(1.4, 0.26 + dist * 0.14);
+    }
     return 0.38;
   }
 

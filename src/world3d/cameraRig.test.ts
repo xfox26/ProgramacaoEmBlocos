@@ -3,6 +3,8 @@ import {
   clampCameraOffset,
   computeAspectDistanceScale,
   computeOrbitCameraPosition,
+  computeThirdPersonCamera,
+  computeTopDownPeekCamera,
   createOrbitState,
   quarterTurnsToRadians,
 } from './cameraRig';
@@ -53,5 +55,32 @@ describe('cameraRig (Etapa 2.1)', () => {
     expect(scaled[0]).toBeCloseTo(0);
     expect(scaled[1]).toBeCloseTo(12);
     expect(scaled[2]).toBeCloseTo(12);
+  });
+
+  it('posiciona a câmera em 3ª pessoa atrás do gatinho e olhando à frente conforme yawDeg (Etapa 11.1)', () => {
+    // Olhando para Norte (0° -> dz = -1): câmera fica ao Sul (+z) e lookAt ao Norte (-z)
+    const camNorth = computeThirdPersonCamera({ x: 0, y: 0, z: 0, yawDeg: 0 }, 1.6);
+    expect(camNorth.position[0]).toBeCloseTo(0, 5);
+    expect(camNorth.position[1]).toBeGreaterThanOrEqual(3);
+    expect(camNorth.position[2]).toBeGreaterThan(0);
+    expect(camNorth.lookAt[2]).toBeLessThan(0);
+
+    // Olhando para Leste (90° -> dx = +1): câmera fica a Oeste (-x) e lookAt a Leste (+x)
+    const camEast = computeThirdPersonCamera({ x: 2, y: 0, z: 1, yawDeg: 90 }, 1.6);
+    expect(camEast.position[0]).toBeLessThan(2);
+    expect(camEast.position[2]).toBeCloseTo(1, 5);
+    expect(camEast.lookAt[0]).toBeGreaterThan(2);
+
+    // Olhando para Sul (180° -> dz = +1): câmera fica ao Norte (-z) e lookAt ao Sul (+z)
+    const camSouth = computeThirdPersonCamera({ x: 0, y: 0, z: 0, yawDeg: 180 }, 1.6);
+    expect(camSouth.position[2]).toBeLessThan(0);
+    expect(camSouth.lookAt[2]).toBeGreaterThan(0);
+  });
+
+  it('posiciona a câmera Top-Down Peek acima do centro cobrindo o span do campo (Etapa 11.1)', () => {
+    const topDown = computeTopDownPeekCamera([0, 0, 0], 14, 1.6);
+    expect(topDown.lookAt).toEqual([0, 0, 0]);
+    expect(topDown.position[1]).toBeGreaterThan(14);
+    expect(topDown.position[2]).toBeGreaterThan(0);
   });
 });

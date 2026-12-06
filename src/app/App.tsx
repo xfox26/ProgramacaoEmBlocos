@@ -64,6 +64,11 @@ export function App() {
     turnCount: 0,
     hasGuardDogs:
       initialLevel.movementMode === 'grid' ? (initialLevel.world.guardDogs?.length ?? 0) > 0 : false,
+    cameraViewMode:
+      initialLevel.movementMode === 'free360'
+        ? (initialLevel.cameraMode ?? 'third_person')
+        : 'isometric',
+    catYawDeg: ((initialLevel.world.start.yawDeg % 360) + 360) % 360,
   });
 
   const blocklyContainerRef = useRef<HTMLDivElement | null>(null);

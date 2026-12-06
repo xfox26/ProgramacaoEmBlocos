@@ -127,12 +127,16 @@ export interface GridWorldDefinition {
   gates?: GateDefinition[];
 }
 
+export type CameraViewMode = 'isometric' | 'third_person' | 'top_down';
+
 export interface Free360ObstacleDefinition {
   id: string;
   x: number;
   z: number;
   radius: number;
   visual: TileVisual;
+  jumpable?: boolean;
+  height?: number;
 }
 
 export interface Free360CollectibleDefinition {
@@ -142,6 +146,7 @@ export interface Free360CollectibleDefinition {
   z: number;
   radius: number;
   visual: CollectibleVisual;
+  color?: ItemColor;
 }
 
 export interface Free360GoalDefinition {
@@ -165,6 +170,11 @@ export interface Free360WorldDefinition {
   goal: Free360GoalDefinition;
   obstacles: Free360ObstacleDefinition[];
   collectibles: Free360CollectibleDefinition[];
+  /** Desenha rastro luminoso contínuo no piso conforme o gatinho se desloca (ADR-018). */
+  drawTrail?: boolean;
+  trailColor?: string;
+  /** Coleta itens automaticamente ao passar pelo raio de proximidade (padrão true no 360°). */
+  autoCollect?: boolean;
 }
 
 interface BaseLevelDefinition {
@@ -172,6 +182,7 @@ interface BaseLevelDefinition {
   order: number;
   blockGroup?: BlockGroupId;
   missionCode?: string;
+  storyChapter?: string;
   title: string;
   subtitle: string;
   hint: string;
@@ -188,6 +199,7 @@ export interface GridLevelDefinition extends BaseLevelDefinition {
 
 export interface Free360LevelDefinition extends BaseLevelDefinition {
   movementMode: 'free360';
+  cameraMode?: 'isometric' | 'third_person';
   world: Free360WorldDefinition;
 }
 

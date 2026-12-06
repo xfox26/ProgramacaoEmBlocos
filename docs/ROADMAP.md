@@ -29,7 +29,7 @@ Este roteiro organiza o projeto em **3 grandes frentes**:
 | **Grupo 1 (Grid)** | **Bloco D** | 5 | Rotinas / Funções simplificadas | `definir rotina [nome]` + `chamar [nome]` (`def rotina():`) |
 | **Grupo 1 (Grid)** | **Bloco E** | 6 | Sensores, condicionais e `não` | `se`, `se/senão` (`if/else`), `enquanto` (`while`), `não` (`not`), `path_clear()`, `has_item_here()`, `dog_watching()` |
 | **Grupo 1 (Grid)** | **Bloco F** | 5 | Variáveis e funções completas | Variáveis numéricas, incremento, `def fn(arg):`, `return` |
-| **Grupo 2 (360°)** | **Bloco G** | 6 | Movimentação em graus + 3ª pessoa | `move_forward(n)`, `turn_left(deg)`, `turn_right(deg)`, câmera 3ª pessoa, rastro luminoso |
+| **Grupo 2 (360°)** | **Bloco G** | 12 + Sandbox | Aventura 3ª pessoa, graus, *strafing* e geometria | `move_forward(n)`, `move_backward(n)`, `turn_left/right(deg)`, `strafe_left/right(n)`, `obstacle_ahead()`, câmera 3ª pessoa e rastro luminoso |
 | **Grupo 3 (Hardcore)** | **Hardcore** | Todas | Python puro sem blocos | Editor de código Python + interpretador AST leve com erros em PT-BR |
 
 ---
@@ -92,9 +92,16 @@ Este roteiro organiza o projeto em **3 grandes frentes**:
 
 ---
 
-## Etapa 11 — Grupo 2: Missões 360° em Graus + Câmera em 3ª Pessoa
-- **11.1 `Free360MovementStrategy` e `ThirdPersonFollowCamera`:** Movimentação contínua `(x, y, z, yawDeg)`, colisão círculo/AABB, câmera em 3ª pessoa seguindo atrás do gatinho (com botão de espiar de cima) e rastro luminoso no chão (`drawTrail`).
-- **11.2 Blocos Parametrizados e Bloco G (6 missões):** `andar [N] passos`, `virar à esquerda [G]°`, `virar à direita [G]°`, missões `G.1` a `G.6` (ângulos, polígonos e estrela) + Modo Caixa de Areia criativo.
+## Etapa 11 — Grupo 2: Missões 360° em Graus + Câmera em 3ª Pessoa *(A Grande Jornada 360° — ADR-018)*
+- **11.1 Motor Contínuo (`Free360MovementStrategy`), Câmera 3ª Pessoa e Rastro 3D ✅:**
+  - Movimentação contínua `(x, y, z, yawDeg)` com suporte a `MOVE_FORWARD(n)`, `MOVE_BACKWARD(n)`, `STRAFE_LEFT(n)`, `STRAFE_RIGHT(n)`, `TURN_LEFT/RIGHT(deg)`, `JUMP(n)` e sensor `OBSTACLE_AHEAD`.
+  - Colisão e coleta varridas (segmento vs. círculo), `Free360Builder3D` com régua de 1 unidade no piso e anéis de raio visuais, `TrailRenderer3D` (rastro luminoso) e câmera em 3ª pessoa seguindo o gatinho com alternância `🎥 3ª Pessoa ↔ 🗺️ Vista de Cima`.
+- **11.2 Blocos 360° no Blockly e Geradores JS/Python:**
+  - Novos blocos parametrizados (`andar_passos`, `recuar_passos`, `virar_esquerda_graus`, `virar_direita_graus` com presets + versão expressão, `passo_lateral_esq`, `passo_lateral_dir`, `sensor_obstaculo_frente`) + categoria/shadow blocks e geradores JS/Python testados no Vitest.
+- **11.3 Atos 1 e 2 (`G.1`–`G.6`) + Bússola no HUD:**
+  - Missões `G.1` a `G.6` (3ª pessoa, `90°`, *strafing*, `45°`/`135°`, quadrado `90°` e triângulo `120°` com rastro), indicador `🧭 Ângulo` no `StageHud`, botão de alternância de câmera na UI e testes de solubilidade 3★.
+- **11.4 Atos 3 e 4 (`G.7`–`G.12`) + Caixa de Areia 360°:**
+  - Missões `G.7` a `G.12` (sensor + *strafe*, curvas livres com `pegar`, rotina 3D, estrela `144°`, função parametrizada de polígonos e Grande Final) + Modo Caixa de Areia 360° e verificação visual ponta a ponta.
 
 ## Etapa 12 — Grupo 3: Modo Hardcore (Somente Código Python)
 - **12.1 Interpretador AST de Subconjunto Python (`src/pythonRuntime/`):**

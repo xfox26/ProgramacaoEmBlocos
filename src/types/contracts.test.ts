@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import * as BlocklyCore from 'blockly/core';
 import {
   PYTHON_FUNCTION_NAMES,
+  PYTHON_SENSOR_NAMES,
   SPEED_MULTIPLIERS,
   type LevelDefinition,
   type Pose3D,
@@ -20,6 +21,9 @@ describe('Contratos base e carregamento de dependências (Etapa 0)', () => {
   it('mapeia ações para funções Python em inglês conforme ADR-005', () => {
     expect(PYTHON_FUNCTION_NAMES).toEqual({
       MOVE_FORWARD: 'move_forward',
+      MOVE_BACKWARD: 'move_backward',
+      STRAFE_LEFT: 'strafe_left',
+      STRAFE_RIGHT: 'strafe_right',
       TURN_LEFT: 'turn_left',
       TURN_RIGHT: 'turn_right',
       JUMP: 'jump',
@@ -30,6 +34,14 @@ describe('Contratos base e carregamento de dependências (Etapa 0)', () => {
       MEOW: 'meow',
       PUSH: 'push',
       PULL: 'pull',
+    });
+
+    expect(PYTHON_SENSOR_NAMES).toEqual({
+      PATH_CLEAR: 'path_clear',
+      HAS_ITEM_HERE: 'has_item_here',
+      DOG_WATCHING: 'dog_watching',
+      AT_GOAL: 'at_goal',
+      OBSTACLE_AHEAD: 'obstacle_ahead',
     });
   });
 

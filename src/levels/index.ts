@@ -1,4 +1,8 @@
-import type { GridLevelDefinition, LevelDefinition } from '../types';
+import type {
+  Free360LevelDefinition,
+  GridLevelDefinition,
+  LevelDefinition,
+} from '../types';
 import level01 from './level-01.json';
 import level02 from './level-02.json';
 import levelA3 from './level-a3.json';
@@ -120,6 +124,65 @@ export function validateGridLevel(level: GridLevelDefinition): void {
       throw new Error(
         `Fase "${level.id}": botão de pressão "${plate.id}" deve estar em um tile "ground".`,
       );
+    }
+  }
+
+  if (level.pedagogy.idealBlockCount <= 0) {
+    throw new Error(`Fase "${level.id}": idealBlockCount deve ser maior que zero.`);
+  }
+
+  for (const required of level.pedagogy.requiredBlocks ?? []) {
+    if (!level.pedagogy.allowedBlocks.includes(required)) {
+      throw new Error(
+        `Fase "${level.id}": bloco obrigatório "${required}" precisa estar em pedagogy.allowedBlocks.`,
+      );
+    }
+  }
+
+  if (level.camera.offset.length !== 3 || level.camera.lookAtOffset.length !== 3) {
+    throw new Error(`Fase "${level.id}": camera.offset e lookAtOffset devem ter 3 números.`);
+  }
+}
+
+/**
+ * Valida invariantes estruturais de uma fase contínua 360° (Grupo 2 / Etapa 11.1).
+ */
+export function validateFree360Level(level: Free360LevelDefinition): void {
+  if (!level.id) {
+    throw new Error('Fase 360° sem id.');
+  }
+
+  const { bounds, start, goal, obstacles, collectibles } = level.world;
+  if (bounds.width <= 0 || bounds.depth <= 0) {
+    throw new Error(`Fase "${level.id}": world.bounds deve ter width e depth maiores que zero.`);
+  }
+
+  const halfW = bounds.width / 2;
+  const halfD = bounds.depth / 2;
+  if (
+    start.x < -halfW ||
+    start.x > halfW ||
+    start.z < -halfD ||
+    start.z > halfD
+  ) {
+    throw new Error(
+      `Fase "${level.id}": posição inicial (${start.x}, ${start.z}) está fora de bounds (${bounds.width}×${bounds.depth}).`,
+    );
+  }
+
+  if (goal.radius <= 0) {
+    throw new Error(`Fase "${level.id}": world.goal.radius deve ser maior que zero.`);
+  }
+
+  for (const obs of obstacles) {
+    if (obs.radius <= 0) {
+      throw new Error(`Fase "${level.id}": obstáculo "${obs.id}" deve ter radius > 0.`);
+    }
+  }
+
+  for (const item of collectibles) {
+    if (item.radius <= 0) {
+      throw new Error(`Fase "${level.id}": coletável "${item.id}" deve ter radius > 0.`);
     }
   }
 

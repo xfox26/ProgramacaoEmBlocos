@@ -83,6 +83,7 @@ export interface SimulationOutcome {
   status: ActionOutcomeStatus;
   fatal: boolean;
   collectedItemId?: string;
+  collectedItemIds?: string[];
   droppedItemId?: string;
   dropZoneId?: string;
   carriedItem?: CarriedItemInfo | null;

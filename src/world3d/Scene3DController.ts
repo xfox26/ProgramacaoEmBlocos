@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import type {
   CameraConfig,
+  CameraViewMode,
   DynamicWorldSnapshot,
+  Free360LevelDefinition,
   GridLevelDefinition,
   IAnimationPlayer,
   LevelTheme,
@@ -10,12 +12,16 @@ import type {
 } from '../types';
 import { Animator3D, shortestAngleDeltaDeg } from './Animator3D';
 import { CharacterRig } from './CharacterRig';
+import { type BuiltFree360Level, buildFree360Level3D } from './Free360Builder3D';
 import { type BuiltGridLevel, buildGridLevel3D } from './LevelBuilder3D';
 import { ParticleEffects } from './ParticleEffects';
+import { TrailRenderer3D } from './TrailRenderer3D';
 import {
   type CameraOrbitState,
   computeAspectDistanceScale,
   computeOrbitCameraPosition,
+  computeThirdPersonCamera,
+  computeTopDownPeekCamera,
   createOrbitState,
   quarterTurnsToRadians,
 } from './cameraRig';
@@ -50,7 +56,7 @@ function disposeObjectTree(root: THREE.Object3D): void {
 
 /**
  * Controlador puro Three.js (zero dependência de React).
- * Implementa IAnimationPlayer para ser conduzido pelo ExecutionEngine (Etapa 3).
+ * Implementa IAnimationPlayer para ser conduzido pelo ExecutionEngine (Etapas 3 e 11).
  */
 export class Scene3DController implements IAnimationPlayer {
   private readonly container: HTMLElement;
@@ -61,11 +67,14 @@ export class Scene3DController implements IAnimationPlayer {
   private readonly resizeObserver: ResizeObserver;
   private readonly animator: Animator3D;
   private readonly particles: ParticleEffects;
+  private readonly trail: TrailRenderer3D;
   private hemiLight!: THREE.HemisphereLight;
   private sunLight!: THREE.DirectionalLight;
   private nightStars!: THREE.Points;
 
   private orbitState: CameraOrbitState;
+  private cameraViewMode: CameraViewMode = 'isometric';
+  private readonly followLookAt = new THREE.Vector3();
   private currentOrbitRad = 0;
   private targetOrbitRad = 0;
   private rafId: number | null = null;
@@ -73,7 +82,9 @@ export class Scene3DController implements IAnimationPlayer {
   private elapsedSeconds = 0;
   private isDisposed = false;
   private builtLevel: BuiltGridLevel | null = null;
+  private builtFree360Level: BuiltFree360Level | null = null;
   private currentGridLevel: GridLevelDefinition | null = null;
+  private currentFree360Level: Free360LevelDefinition | null = null;
   private characterRig: CharacterRig | null = null;
 
   constructor(container: HTMLElement) {
@@ -109,6 +120,7 @@ export class Scene3DController implements IAnimationPlayer {
 
     this.animator = new Animator3D();
     this.particles = new ParticleEffects(this.scene);
+    this.trail = new TrailRenderer3D(this.scene);
 
     this.orbitState = createOrbitState([0, 0, 0]);
     this.applyCameraTransform();
@@ -145,6 +157,7 @@ export class Scene3DController implements IAnimationPlayer {
     this.clearLevelRoot();
 
     this.currentGridLevel = level;
+    this.cameraViewMode = 'isometric';
     const built = buildGridLevel3D(level);
     this.builtLevel = built;
     this.levelRoot.add(built.root);
@@ -159,21 +172,80 @@ export class Scene3DController implements IAnimationPlayer {
     }
 
     this.applyThemeAtmosphere(level.theme, built.center);
-    this.updateSunShadowBounds(built.center, level);
+    const rows = level.world.map.length;
+    const cols = level.world.map.reduce((max, row) => Math.max(max, row.length), 0);
+    this.updateSunShadowBounds(built.center, Math.max(rows, cols) * level.world.tileSize);
     this.setCameraFocus(built.center, level.camera);
   }
 
+  /**
+   * Constrói e carrega uma fase contínua 360° em 3ª pessoa (Grupo 2 / Etapa 11.1).
+   */
+  public loadFree360Level(level: Free360LevelDefinition): void {
+    if (this.isDisposed) return;
+    this.clearLevelRoot();
+
+    this.currentFree360Level = level;
+    this.cameraViewMode = level.cameraMode ?? 'third_person';
+    const built = buildFree360Level3D(level);
+    this.builtFree360Level = built;
+    this.levelRoot.add(built.root);
+
+    const rig = new CharacterRig();
+    const start = level.world.start;
+    rig.setPose({ x: start.x, y: start.y, z: start.z, yawDeg: start.yawDeg });
+    this.characterRig = rig;
+    this.levelRoot.add(rig.root);
+
+    this.applyThemeAtmosphere(level.theme, built.center);
+    this.updateSunShadowBounds(built.center, built.span);
+    this.orbitState = createOrbitState(built.center, level.camera);
+    this.currentOrbitRad = 0;
+    this.targetOrbitRad = 0;
+    this.snapThirdPersonCamera();
+    this.applyCameraTransform();
+  }
+
+  public getCameraViewMode(): CameraViewMode {
+    return this.cameraViewMode;
+  }
+
+  public setCameraViewMode(mode: CameraViewMode): void {
+    if (this.isDisposed || this.cameraViewMode === mode) return;
+    this.cameraViewMode = mode;
+    if (mode === 'third_person') {
+      this.snapThirdPersonCamera();
+    } else {
+      this.applyCameraTransform();
+    }
+  }
+
+  /**
+   * Alterna entre câmera em 3ª pessoa e Vista de Cima nas fases 360° (ADR-013).
+   */
+  public toggleCameraViewMode(): CameraViewMode {
+    if (this.currentFree360Level) {
+      const next: CameraViewMode =
+        this.cameraViewMode === 'third_person' ? 'top_down' : 'third_person';
+      this.setCameraViewMode(next);
+      return next;
+    }
+    return this.cameraViewMode;
+  }
+
   public setCollectibleVisible(id: string, visible: boolean): void {
-    const mesh = this.builtLevel?.collectibles.get(id);
+    const mesh =
+      this.builtLevel?.collectibles.get(id) ?? this.builtFree360Level?.collectibles.get(id);
     if (mesh) {
       mesh.visible = visible;
     }
   }
 
   public resetCollectibles(visibleIds: string[]): void {
-    if (!this.builtLevel) return;
+    const map = this.builtLevel?.collectibles ?? this.builtFree360Level?.collectibles;
+    if (!map) return;
     const allowed = new Set(visibleIds);
-    for (const [id, mesh] of this.builtLevel.collectibles.entries()) {
+    for (const [id, mesh] of map.entries()) {
       mesh.visible = allowed.has(id);
     }
   }
@@ -218,12 +290,15 @@ export class Scene3DController implements IAnimationPlayer {
   }
 
   /**
-   * Restaura suavemente a câmera para o ângulo isométrico inicial da fase.
+   * Restaura suavemente a câmera para o ângulo inicial da fase.
    */
   public resetCameraOrbit(): void {
     if (this.isDisposed) return;
     this.orbitState.quarterTurns = 0;
     this.targetOrbitRad = 0;
+    if (this.currentFree360Level) {
+      this.setCameraViewMode(this.currentFree360Level.cameraMode ?? 'third_person');
+    }
   }
 
   /**
@@ -273,6 +348,11 @@ export class Scene3DController implements IAnimationPlayer {
         onDropItem: (zoneId) => {
           this.setDropZoneFilled(zoneId, true);
         },
+        onTrailSegment: (from, to) => {
+          if (this.currentFree360Level?.world.drawTrail) {
+            this.trail.addSegment(from, to, this.currentFree360Level.world.trailColor ?? '#ffd43b');
+          }
+        },
         onDynamicWorldStep: (snapshot, progress, spottedDogIds, isEnd) => {
           this.applyDynamicWorldStep(
             snapshot,
@@ -299,7 +379,7 @@ export class Scene3DController implements IAnimationPlayer {
   }
 
   /**
-   * Restaura instantaneamente o personagem, partículas e coletáveis ao estado inicial (IAnimationPlayer).
+   * Restaura instantaneamente o personagem, partículas, rastro e coletáveis ao estado inicial (IAnimationPlayer).
    */
   public resetToPose(
     pose: Pose3D,
@@ -309,6 +389,7 @@ export class Scene3DController implements IAnimationPlayer {
     if (this.isDisposed) return;
     this.animator.cancelActive();
     this.particles.clear();
+    this.trail.clear();
     if (this.characterRig) {
       this.characterRig.setCarriedItem(null);
       this.characterRig.setHiding(Boolean(snapshot?.isHiding));
@@ -320,14 +401,20 @@ export class Scene3DController implements IAnimationPlayer {
     if (snapshot) {
       this.applyDynamicSnapshot(snapshot);
     }
+    if (this.cameraViewMode === 'third_person') {
+      this.snapThirdPersonCamera();
+    }
     this.renderer.render(this.scene, this.camera);
   }
 
   public clearLevelRoot(): void {
     this.animator.cancelActive();
     this.particles.clear();
+    this.trail.clear();
     this.builtLevel = null;
+    this.builtFree360Level = null;
     this.currentGridLevel = null;
+    this.currentFree360Level = null;
     this.characterRig = null;
     while (this.levelRoot.children.length > 0) {
       const child = this.levelRoot.children[0];
@@ -515,8 +602,10 @@ export class Scene3DController implements IAnimationPlayer {
 
     this.animator.cancelActive();
     this.particles.dispose();
+    this.trail.dispose();
     this.resizeObserver.disconnect();
     this.builtLevel = null;
+    this.builtFree360Level = null;
     this.characterRig = null;
     disposeObjectTree(this.scene);
     this.renderer.dispose();
@@ -594,11 +683,8 @@ export class Scene3DController implements IAnimationPlayer {
 
   private updateSunShadowBounds(
     center: readonly [number, number, number],
-    level: GridLevelDefinition,
+    span: number,
   ): void {
-    const rows = level.world.map.length;
-    const cols = level.world.map.reduce((max, row) => Math.max(max, row.length), 0);
-    const span = Math.max(rows, cols) * level.world.tileSize;
     const frustum = Math.max(8, span * 0.78);
 
     this.sunLight.target.position.set(center[0], center[1], center[2]);
@@ -611,7 +697,55 @@ export class Scene3DController implements IAnimationPlayer {
     this.sunLight.target.updateMatrixWorld();
   }
 
+  private getCurrentRigPose(): Pose3D {
+    if (!this.characterRig) {
+      return { x: 0, y: 0, z: 0, yawDeg: 0 };
+    }
+    const { position, rotation } = this.characterRig.root;
+    const yawDeg = (((-rotation.y * 180) / Math.PI) % 360 + 360) % 360;
+    return { x: position.x, y: position.y, z: position.z, yawDeg };
+  }
+
+  private snapThirdPersonCamera(): void {
+    if (!this.characterRig) return;
+    const tf = computeThirdPersonCamera(this.getCurrentRigPose(), this.camera.aspect);
+    this.camera.position.set(tf.position[0], tf.position[1], tf.position[2]);
+    this.followLookAt.set(tf.lookAt[0], tf.lookAt[1], tf.lookAt[2]);
+    this.camera.lookAt(this.followLookAt);
+  }
+
+  private updateThirdPersonFollow(dt: number): void {
+    if (!this.characterRig) return;
+    const tf = computeThirdPersonCamera(this.getCurrentRigPose(), this.camera.aspect);
+    const lerpFactor = 1 - Math.exp(-8 * dt);
+    this.camera.position.lerp(
+      new THREE.Vector3(tf.position[0], tf.position[1], tf.position[2]),
+      lerpFactor,
+    );
+    this.followLookAt.lerp(
+      new THREE.Vector3(tf.lookAt[0], tf.lookAt[1], tf.lookAt[2]),
+      lerpFactor,
+    );
+    this.camera.lookAt(this.followLookAt);
+  }
+
   private applyCameraTransform(): void {
+    if (this.cameraViewMode === 'third_person' && this.characterRig) {
+      this.snapThirdPersonCamera();
+      return;
+    }
+
+    if (this.cameraViewMode === 'top_down' && this.builtFree360Level) {
+      const tf = computeTopDownPeekCamera(
+        this.builtFree360Level.center,
+        this.builtFree360Level.span,
+        this.camera.aspect,
+      );
+      this.camera.position.set(tf.position[0], tf.position[1], tf.position[2]);
+      this.camera.lookAt(tf.lookAt[0], tf.lookAt[1], tf.lookAt[2]);
+      return;
+    }
+
     const distanceScale = computeAspectDistanceScale(this.camera.aspect);
     const [cx, cy, cz] = computeOrbitCameraPosition(
       this.orbitState.target,
@@ -634,14 +768,18 @@ export class Scene3DController implements IAnimationPlayer {
       this.lastFrameTime = now;
       this.elapsedSeconds += dt;
 
-      const diff = this.targetOrbitRad - this.currentOrbitRad;
-      if (Math.abs(diff) > 0.001) {
-        const lerpFactor = 1 - Math.exp(-10 * dt);
-        this.currentOrbitRad += diff * lerpFactor;
-        this.applyCameraTransform();
-      } else if (this.currentOrbitRad !== this.targetOrbitRad) {
-        this.currentOrbitRad = this.targetOrbitRad;
-        this.applyCameraTransform();
+      if (this.cameraViewMode === 'third_person') {
+        this.updateThirdPersonFollow(dt);
+      } else if (this.cameraViewMode === 'isometric') {
+        const diff = this.targetOrbitRad - this.currentOrbitRad;
+        if (Math.abs(diff) > 0.001) {
+          const lerpFactor = 1 - Math.exp(-10 * dt);
+          this.currentOrbitRad += diff * lerpFactor;
+          this.applyCameraTransform();
+        } else if (this.currentOrbitRad !== this.targetOrbitRad) {
+          this.currentOrbitRad = this.targetOrbitRad;
+          this.applyCameraTransform();
+        }
       }
 
       this.animator.update(dt);
@@ -655,9 +793,23 @@ export class Scene3DController implements IAnimationPlayer {
         this.nightStars.rotation.y = this.elapsedSeconds * 0.015;
       }
 
-      if (this.builtLevel) {
-        const t = this.elapsedSeconds;
+      const t = this.elapsedSeconds;
 
+      if (this.builtFree360Level) {
+        for (const item of this.builtFree360Level.collectibles.values()) {
+          if (!item.visible) continue;
+          const baseY = typeof item.userData.baseY === 'number' ? item.userData.baseY : 0.34;
+          item.position.y = baseY + Math.sin(t * 2.6) * 0.06;
+          item.rotation.y += dt * 1.6;
+        }
+        const beacon = this.builtFree360Level.goalBeacon;
+        const beaconBaseY =
+          typeof beacon.userData.baseY === 'number' ? beacon.userData.baseY : 0.65;
+        beacon.position.y = beaconBaseY + Math.sin(t * 3.1) * 0.07;
+        beacon.rotation.y += dt * 1.4;
+      }
+
+      if (this.builtLevel) {
         for (const item of this.builtLevel.collectibles.values()) {
           if (!item.visible) continue;
           const baseY = typeof item.userData.baseY === 'number' ? item.userData.baseY : 0.34;

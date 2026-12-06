@@ -38,15 +38,21 @@ export type BlockTypeId =
   | 'retornar_valor';
 
 /**
- * Sensores booleanos de estado do mundo para condicionais e laços (Etapa 9.1 / Bloco E).
+ * Sensores booleanos de estado do mundo para condicionais e laços (Blocos E e G).
  */
-export type SensorType = 'PATH_CLEAR' | 'HAS_ITEM_HERE' | 'DOG_WATCHING' | 'AT_GOAL';
+export type SensorType =
+  | 'PATH_CLEAR'
+  | 'HAS_ITEM_HERE'
+  | 'DOG_WATCHING'
+  | 'AT_GOAL'
+  | 'OBSTACLE_AHEAD';
 
 export const PYTHON_SENSOR_NAMES: Record<SensorType, string> = {
   PATH_CLEAR: 'path_clear',
   HAS_ITEM_HERE: 'has_item_here',
   DOG_WATCHING: 'dog_watching',
   AT_GOAL: 'at_goal',
+  OBSTACLE_AHEAD: 'obstacle_ahead',
 };
 
 /**
@@ -54,6 +60,9 @@ export const PYTHON_SENSOR_NAMES: Record<SensorType, string> = {
  */
 export type ActionType =
   | 'MOVE_FORWARD'
+  | 'MOVE_BACKWARD'
+  | 'STRAFE_LEFT'
+  | 'STRAFE_RIGHT'
   | 'TURN_LEFT'
   | 'TURN_RIGHT'
   | 'JUMP'
@@ -84,6 +93,9 @@ export const SPEED_MULTIPLIERS: Record<ExecutionSpeed, number> = {
  */
 export const PYTHON_FUNCTION_NAMES: Record<ActionType, string> = {
   MOVE_FORWARD: 'move_forward',
+  MOVE_BACKWARD: 'move_backward',
+  STRAFE_LEFT: 'strafe_left',
+  STRAFE_RIGHT: 'strafe_right',
   TURN_LEFT: 'turn_left',
   TURN_RIGHT: 'turn_right',
   JUMP: 'jump',

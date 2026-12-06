@@ -25,7 +25,11 @@ import { StepGate } from './StepGate';
 const DEFAULT_MAX_STEPS = 500;
 
 interface RuntimeApi {
-  exec(action: ActionType, blockId: string): Promise<void>;
+  exec(
+    action: ActionType,
+    blockId: string,
+    actionParams?: { amount?: number; angleDeg?: number },
+  ): Promise<void>;
   loopTick(blockId: string, current: number, total?: number): Promise<void>;
   callRoutine(blockId: string): Promise<void>;
   sensor(type: SensorType, blockId: string): Promise<boolean>;
@@ -184,7 +188,11 @@ export class ExecutionEngine {
         return this.simulation.checkSensor(type);
       },
 
-      exec: async (action: ActionType, blockId: string) => {
+      exec: async (
+        action: ActionType,
+        blockId: string,
+        actionParams?: { amount?: number; angleDeg?: number },
+      ) => {
         assertActive();
         stepCount += 1;
         if (stepCount > this.maxSteps) {
@@ -211,7 +219,12 @@ export class ExecutionEngine {
           loopInfo: currentLoopInfo,
         });
 
-        const outcome = this.simulation.applyAction({ type: action, blockId });
+        const outcome = this.simulation.applyAction({
+          type: action,
+          blockId,
+          ...(actionParams?.amount !== undefined ? { amount: actionParams.amount } : {}),
+          ...(actionParams?.angleDeg !== undefined ? { angleDeg: actionParams.angleDeg } : {}),
+        });
         this.callbacks.onOutcome?.(outcome);
 
         await this.player.playAction(

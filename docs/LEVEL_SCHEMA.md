@@ -159,13 +159,16 @@ No modo grade, `world.map` é uma matriz de strings onde cada caractere represen
 - **`gates[].axis` *(opcional)*:** `'x' | 'z'` (com detecção automática pelos vizinhos caminháveis em `inferGateAxis`) para que pontes retráteis articulem sempre no eixo real de travessia.
 
 ### 6.4 Modo `free360` (Grupo 2 — Bloco G / Etapa 11)
-- `cameraMode`: `'isometric' | 'third_person'` (`'isometric'` padrão no Grid; `'third_person'` no 360°).
-- `drawTrail`: `boolean` *(opcional, para desenhar rastro luminoso no chão no Bloco G)*.
-Quando `movementMode === "free360"`, o campo `world` usará `Free360WorldDefinition`:
-- `bounds`: `{ width, depth }`
-- `start`: `{ x, y, z, yawDeg }`
-- `goal`: `{ x, y, z, radius }`
-- `obstacles`: lista de `{ id, x, z, radius, visual }`
-- `collectibles`: lista de `{ id, x, y?, z, radius, visual }`
+- `cameraMode`: `'isometric' | 'third_person'` (`'isometric'` padrão no Grid; `'third_person'` padrão no 360°, com alternância rápida para `Vista de Cima`).
+- `storyChapter`: `string` *(opcional — rótulo do Ato na aventura contínua, ex.: `'Ato 1 — Despertar em 3ª Pessoa'`)*.
+- Quando `movementMode === "free360"`, o campo `world` usa `Free360WorldDefinition`:
+  - `bounds`: `{ width, depth }` (campo centrado em `(0, 0)`, de `-width/2` a `+width/2` e `-depth/2` a `+depth/2`).
+  - `start`: `{ x, y, z, yawDeg }`.
+  - `goal`: `{ x, y, z, radius }` (raio generoso recomendado `>= 0.75`).
+  - `drawTrail`: `boolean` *(opcional — desenha rastro luminoso contínuo no piso ao andar/deslizar)*.
+  - `trailColor`: `string` *(opcional — cor hex do rastro luminoso)*.
+  - `autoCollect`: `boolean` *(opcional, padrão `true` no 360° — coleta itens automaticamente ao passar pelo raio do item durante o deslocamento; `false` exige `pegar()` explícito)*.
+  - `obstacles`: lista de `{ id, x, z, radius, visual, jumpable?, height? }` (`jumpable: true` permite saltar por cima com `pular()`).
+  - `collectibles`: lista de `{ id, x, y?, z, radius, visual, color? }`.
 
-Dessa forma, o mesmo carregador de fases e o mesmo `Scene3DController` suportam tanto a trilha completa em grade quanto as missões 360° em 3ª pessoa e o Modo Hardcore.
+Dessa forma, o mesmo carregador de fases (`validateGridLevel` / `validateFree360Level`), `WorldSimulation` (`GridMovementStrategy` / `Free360MovementStrategy`) e `Scene3DController` suportam tanto a trilha em grade quanto a aventura contínua 360° em 3ª pessoa e o futuro Modo Hardcore.

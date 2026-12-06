@@ -2,6 +2,7 @@ import { BlocklyController } from '../blockly';
 import { ExecutionEngine } from '../engine';
 import { WorldSimulation } from '../simulation';
 import type {
+  CameraViewMode,
   CarriedItemInfo,
   ExecutionSpeed,
   ExecutionStatus,
@@ -30,6 +31,8 @@ export interface GameSessionState {
   carriedItem: CarriedItemInfo | null;
   turnCount: number;
   hasGuardDogs: boolean;
+  cameraViewMode: CameraViewMode;
+  catYawDeg: number;
 }
 
 export interface GameSessionOptions {
@@ -48,6 +51,7 @@ export interface GameSessionOptions {
 }
 
 function getInitialHudCounts(level: LevelDefinition) {
+  const initialYawDeg = ((level.world.start.yawDeg % 360) + 360) % 360;
   if (level.movementMode === 'grid') {
     return {
       collectedCount: 0,
@@ -57,6 +61,8 @@ function getInitialHudCounts(level: LevelDefinition) {
       carriedItem: null as CarriedItemInfo | null,
       turnCount: 0,
       hasGuardDogs: (level.world.guardDogs?.length ?? 0) > 0,
+      cameraViewMode: 'isometric' as CameraViewMode,
+      catYawDeg: initialYawDeg,
     };
   }
   return {
@@ -67,6 +73,8 @@ function getInitialHudCounts(level: LevelDefinition) {
     carriedItem: null as CarriedItemInfo | null,
     turnCount: 0,
     hasGuardDogs: false,
+    cameraViewMode: (level.cameraMode ?? 'third_person') as CameraViewMode,
+    catYawDeg: initialYawDeg,
   };
 }
 
@@ -142,6 +150,8 @@ export class GameSession {
 
     if (level.movementMode === 'grid') {
       this.scene.loadGridLevel(level, this.simulation.getInitialWorldSnapshot());
+    } else {
+      this.scene.loadFree360Level(level);
     }
 
     this.isApplyingWorkspaceLoad = true;
@@ -168,6 +178,7 @@ export class GameSession {
       lastResult: null,
       errorMessage: null,
       ...getInitialHudCounts(level),
+      cameraViewMode: this.scene.getCameraViewMode(),
     });
   }
 
@@ -188,6 +199,7 @@ export class GameSession {
       lastResult: null,
       errorMessage: null,
       ...getInitialHudCounts(this.state.level),
+      cameraViewMode: this.scene.getCameraViewMode(),
     });
     await this.engine.run({
       jsCode: this.blockly.getExecutableJs(),
@@ -210,6 +222,7 @@ export class GameSession {
       lastResult: null,
       errorMessage: null,
       ...getInitialHudCounts(this.state.level),
+      cameraViewMode: this.scene.getCameraViewMode(),
     });
     await this.engine.run({
       jsCode: this.blockly.getExecutableJs(),
@@ -232,6 +245,7 @@ export class GameSession {
       lastResult: null,
       errorMessage: null,
       ...getInitialHudCounts(this.state.level),
+      cameraViewMode: this.scene.getCameraViewMode(),
     });
   }
 
@@ -261,6 +275,7 @@ export class GameSession {
       lastResult: null,
       errorMessage: null,
       ...getInitialHudCounts(this.state.level),
+      cameraViewMode: this.scene.getCameraViewMode(),
     });
   }
 
@@ -288,6 +303,12 @@ export class GameSession {
 
   public resetCameraOrbit(): void {
     this.scene.resetCameraOrbit();
+  }
+
+  public toggleCameraViewMode(): void {
+    if (this.isDisposed) return;
+    const nextMode = this.scene.toggleCameraViewMode();
+    this.updateState({ cameraViewMode: nextMode });
   }
 
   public getWorkspaceStateJson(): Record<string, unknown> {
@@ -330,11 +351,13 @@ export class GameSession {
             outcome.carriedItem !== undefined ? outcome.carriedItem : this.state.carriedItem;
           const nextDelivered =
             outcome.status === 'DROPPED' ? this.state.deliveredCount + 1 : this.state.deliveredCount;
+          const nextYawDeg = ((outcome.toPose.yawDeg % 360) + 360) % 360;
           this.updateState({
             collectedCount: simulation.getCollectedIds().length,
             deliveredCount: nextDelivered,
             carriedItem: nextCarried,
             turnCount: this.state.turnCount + 1,
+            catYawDeg: nextYawDeg,
           });
           this.onOutcomeCallback?.(outcome);
         },
@@ -368,7 +391,12 @@ export class GameSession {
       pythonProjection: this.blockly.getPythonProjection(),
       lastResult: null,
       errorMessage: null,
-      ...(shouldResetHud ? getInitialHudCounts(this.state.level) : {}),
+      ...(shouldResetHud
+        ? {
+            ...getInitialHudCounts(this.state.level),
+            cameraViewMode: this.scene.getCameraViewMode(),
+          }
+        : {}),
     });
   }
 

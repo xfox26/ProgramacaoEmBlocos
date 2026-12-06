@@ -21,6 +21,11 @@ export {
   type PuddleRippleEffect,
 } from './LevelBuilder3D';
 export {
+  buildFree360Level3D,
+  type BuiltFree360Level,
+} from './Free360Builder3D';
+export { TrailRenderer3D } from './TrailRenderer3D';
+export {
   SCENE_THEME_PRESETS,
   getSceneThemePreset,
   type SceneThemePreset,
@@ -39,9 +44,12 @@ export {
 } from './gridCoordinates';
 export {
   type CameraOrbitState,
+  type CameraTransform,
   clampCameraOffset,
   computeAspectDistanceScale,
   computeOrbitCameraPosition,
+  computeThirdPersonCamera,
+  computeTopDownPeekCamera,
   createOrbitState,
   quarterTurnsToRadians,
 } from './cameraRig';

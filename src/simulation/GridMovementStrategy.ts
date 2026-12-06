@@ -227,6 +227,19 @@ export class GridMovementStrategy implements MovementStrategy {
       case 'PULL':
         outcome = this.handlePull(command.blockId, fromPose);
         break;
+
+      case 'MOVE_BACKWARD':
+      case 'STRAFE_LEFT':
+      case 'STRAFE_RIGHT':
+        outcome = {
+          action: command.type,
+          blockId: command.blockId,
+          fromPose,
+          toPose: fromPose,
+          status: 'SUCCESS',
+          fatal: false,
+        };
+        break;
     }
 
     if (!this.hasDynamicElements()) {
@@ -290,6 +303,9 @@ export class GridMovementStrategy implements MovementStrategy {
         const nextHeight = this.getEffectiveHeight(nextTile, nextGate);
         return nextHeight <= this.height && nextHeight >= this.height - 1;
       }
+
+      case 'OBSTACLE_AHEAD':
+        return !this.checkSensor('PATH_CLEAR');
 
       case 'DOG_WATCHING': {
         const { dx, dz } = yawDegToGridDelta(this.yawDeg);

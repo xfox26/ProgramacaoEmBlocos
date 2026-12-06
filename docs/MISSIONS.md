@@ -98,19 +98,40 @@ Este documento define a trilha completa de missões do jogo, organizada em **3 g
 
 ---
 
-## Grupo 2 — Missões 360° em Graus e Visão em 3ª Pessoa (Bloco G)
+## Grupo 2 — Missões 360° em Graus e Visão em 3ª Pessoa (Bloco G — "A Grande Jornada 360°")
 
-*Modo `movementMode: "free360"` com `cameraMode: "third_person"`.*
-*Novos comandos parametrizados: `move_forward(steps)`, `turn_left(degrees)`, `turn_right(degrees)` + rastro luminoso opcional (`drawTrail`).*
+*Modo `movementMode: "free360"` com câmera padrão em 3ª pessoa (`cameraMode: "third_person"`) e botão de alternância para `Vista de Cima` (ADR-013 / ADR-018).*  
+*Estrutura narrativa: **1 aventura linear contínua em 4 Atos (12 missões)** + **Modo Caixa de Areia 360°**.*  
+*Novos comandos: `andar [N] passos` (`move_forward(n)`), `recuar [N] passos` (`move_backward(n)`), `virar à esquerda/direita [G]°` (`turn_left(deg)` / `turn_right(deg)` — com presets amigáveis nas fases iniciais e expressão livre no Ato 4), `passo lateral esq./dir. [N]` (`strafe_left(n)` / `strafe_right(n)`), `obstáculo à frente?` (`obstacle_ahead()`) + rastro luminoso no piso (`drawTrail`) e coleta automática por proximidade nas fases geométricas (`autoCollect: true`).*
 
-| Código | Título | Conceito Principal | Resumo da Missão |
-| :--- | :--- | :--- | :--- |
-| **G.1** | Primeira Volta em 3ª Pessoa | Câmera atrás do gatinho + graus `90°` | Caminhar em campo aberto até a caminha acompanhando a câmera em 3ª pessoa. |
-| **G.2** | Atalho em 45° | Ângulos diagonais (`45°`, `135°`) | Cortar caminho em diagonal por um jardim sem bater nas árvores. |
-| **G.3** | Desenhando um Quadrado | Rastro luminoso + `repita 4` (`90°`) | Modo Tartaruga 3D: desenhar um quadrado brilhante no piso para ativar o portal. |
-| **G.4** | Triângulo Mágico | Ângulo externo (`120°`) | Descobrir que virar `120°` três vezes fecha um triângulo luminoso! |
-| **G.5** | Estrela Cadente | Ângulos avançados (`144°`) + variável | Desenhar uma estrela dourada combinando laço e graus. |
-| **G.6** | Grande Jardim 360° | Funções com argumentos em campo aberto | Desenhar formas e coletar itens em ângulos livres usando `poligono(lados, tamanho)`. |
+### Ato 1 — Despertar em 3ª Pessoa *(Campo das Brisas)*
+| Código | Título | Status | Conceito Principal | Resumo da Missão |
+| :--- | :--- | :---: | :--- | :--- |
+| **G.1** | Primeiro Passo em 3ª Pessoa | 🔜 Etapa 11.3 | Distância parametrizada + salto (`move_forward(n)`, `jump()`) | A câmera acompanha atrás do gatinho! Avançar `N` passos de uma vez e pular um tronco caído até o primeiro portal. |
+| **G.2** | Curvas de 90 Graus | 🔜 Etapa 11.3 | Rotação explícita em graus (`90°`) | Contornar o bosquinho usando giros explícitos de `90°` com apoio da bússola `🧭` no HUD. |
+| **G.3** | Passo de Caranguejo! | 🔜 Etapa 11.3 | *Strafing* (`strafe_left(n)`, `strafe_right(n)`, `move_backward(n)`) | Desviar lateralmente de pedras mantendo o gatinho alinhado à ponte estreita à frente (3 blocos em vez de 5). |
+
+### Ato 2 — O Jardim dos Ângulos *(Trilha do Sol — com Rastro Luminoso)*
+| Código | Título | Status | Conceito Principal | Resumo da Missão |
+| :--- | :--- | :---: | :--- | :--- |
+| **G.4** | Atalho em 45° | 🔜 Etapa 11.3 | Ângulos diagonais (`45°`, `135°`) | Cortar caminho em diagonal coletando estrelas-guia ao longo da reta inclinada com rastro no chão. |
+| **G.5** | O Portal Quadrado | 🔜 Etapa 11.3 | Laço geométrico (`repita 4` + `90°`) | Traçar um quadrado luminoso visitando os 4 vértices (`4 × 90° = 360°`) para abrir o portal. |
+| **G.6** | O Segredo do Triângulo | 🔜 Etapa 11.3 | Ângulo externo (`120°`) | Descobrir na prática, pelo rastro no chão, por que virar `120°` três vezes fecha um triângulo perfeito (`3 × 120° = 360°`). |
+
+### Ato 3 — Autonomia em Campo Aberto *(Vale dos Pilares)*
+| Código | Título | Status | Conceito Principal | Resumo da Missão |
+| :--- | :--- | :---: | :--- | :--- |
+| **G.7** | Radar Felino | 🔜 Etapa 11.4 | Sensor contínuo + *strafing* autônomo (`obstacle_ahead()`) | Percorrer o vale com pilares usando `while not at_goal()`: se obstáculo à frente → `strafe_right(2)` sem perder o rumo da meta! |
+| **G.8** | Trilha das Curvas Livres | 🔜 Etapa 11.4 | Condicional + rotação + coleta explícita (`pegar`) | Seguir um corredor poligonal virando `45°`/`90°` diante de obstáculos e coletando peixinhos com `if has_item_here(): pick_item()`. |
+| **G.9** | Manobra Reutilizável | 🔜 Etapa 11.4 | Rotina 3D encapsulada (`def desviar_e_pular():`) | 3 barreiras idênticas (pedra + poça) na praia: encapsular a manobra com *strafe* + salto numa rotina e chamá-la 3×. |
+
+### Ato 4 — Geometria Programável e Grande Final *(Pico das Estrelas)*
+| Código | Título | Status | Conceito Principal | Resumo da Missão |
+| :--- | :--- | :---: | :--- | :--- |
+| **G.10** | Estrela Cadente (144°) | 🔜 Etapa 11.4 | Ângulo avançado (`144°`) + simetria | Desenhar uma estrela dourada de 5 pontas no topo do observatório (`repita 5 { andar(5); virar_direita(144°) }`). |
+| **G.11** | Fábrica de Polígonos | 🔜 Etapa 11.4 | Função parametrizada (`def poligono(lados, angulo):`) | Usar função com 2 parâmetros numéricos livres para acender um quadrado (`90°`) e um triângulo (`120°`) gêmeos. |
+| **G.12** | A Travessia 360° | 🔜 Etapa 11.4 | Grande Final (síntese completa do Grupo 2) | Aventura final unindo distâncias, `45°`/`90°`, *strafing*, pulo, rotina/função e coleta de tesouros até o santuário! |
+| **G.★** | Caixa de Areia 360° *(Bônus)* | 🔜 Etapa 11.4 | Criação livre de arte geométrica | Campo aberto sem limite de blocos com todos os comandos 360° e rastro colorido livre. |
 
 ---
 
