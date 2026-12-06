@@ -104,7 +104,7 @@ Este roteiro organiza o projeto em **3 grandes frentes**:
   - Missões `G.7` a `G.12` (sensor + *strafe*, curvas livres com `pegar`, rotina 3D, estrela `144°`, função parametrizada de polígonos e Grande Final) + Modo Caixa de Areia 360° (`sandbox: true`), 18 suítes / 138 testes Vitest e verificação visual em desktop (`1280×800`) e mobile (`390×844`) com 0 erros de console.
 
 ## Etapa 12 — Grupo 3: Modo Hardcore (Somente Código Python)
-- **12.1 Interpretador AST de Subconjunto Python (`src/pythonRuntime/`):**
+- **12.1 Interpretador AST de Subconjunto Python (`src/pythonRuntime/`) ✅:**
   - Parser + avaliador AST em TypeScript puro (0 KB externo) suportando `def`, `return`, `for i in range(...)`, `while`, `if/elif/else`, variáveis numéricas/booleanas e chamadas das ações/sensores do jogo.
   - Emite erros didáticos de sintaxe/indentação em PT-BR com número de linha e executa direto sobre `ExecutionEngine` (`StepGate`, `AbortController`, destaque da linha ativa).
 - **12.2 Editor de Código + Progressão Hardcore:** Alternar painel esquerdo entre *Blocos* e *Modo Hardcore (Python Puro)*, salvar estrelas separadas por modo no `ProgressStore` e validar todas as missões via suíte Vitest.

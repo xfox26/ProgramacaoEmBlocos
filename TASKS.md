@@ -90,5 +90,5 @@
 - [x] **11.4** Criar missões `G.7` a `G.12` (Atos 3 e 4: sensor + *strafe*, coleta, rotina 3D, estrela `144°`, função parametrizada e Grande Final) + Modo Caixa de Areia 360° + verificação visual.
 
 ## Etapa 12 — Grupo 3: Modo Hardcore (Somente Código Python)
-- [ ] **12.1** Implementar interpretador/transpilador AST de subconjunto Python em TS puro (erros didáticos em PT-BR + passo a passo por linha no `ExecutionEngine`).
+- [x] **12.1** Implementar interpretador/transpilador AST de subconjunto Python em TS puro (erros didáticos em PT-BR + passo a passo por linha no `ExecutionEngine`).
 - [ ] **12.2** Implementar editor Python interativo no painel esquerdo, toggle de Modo Hardcore e medalhas separadas no `ProgressStore`.
