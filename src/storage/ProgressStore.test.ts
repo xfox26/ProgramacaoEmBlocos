@@ -34,19 +34,23 @@ describe('ProgressStore (Etapa 4.3 / M6 / 12.2)', () => {
     expect(store.load().hardcoreStarsByLevel['level-01']).toBe(3);
   });
 
-  it('salva e recupera workspace Blockly, código Python Hardcore, modo, mudo e última fase', () => {
+  it('salva e recupera workspace Blockly, código Python Hardcore, agrupamento da toolbox, modo, mudo e última fase', () => {
     const store = new ProgressStore(createFakeStorage());
     const sampleState = { blocks: { blocks: [{ type: 'quando_executar' }] } };
+
+    expect(store.load().toolboxGrouped).toBe(false);
 
     store.saveWorkspace('level-02', sampleState);
     store.savePythonCode('level-02', 'move_forward()\nturn_right()');
     store.saveCodingMode('python_hardcore');
+    store.saveToolboxGrouped(true);
     store.saveMuted(true);
     store.saveLastLevelId('level-02');
 
     const loaded = store.load();
     expect(loaded.muted).toBe(true);
     expect(loaded.codingMode).toBe('python_hardcore');
+    expect(loaded.toolboxGrouped).toBe(true);
     expect(loaded.lastLevelId).toBe('level-02');
     expect(store.getWorkspace('level-02')).toEqual(sampleState);
     expect(store.getPythonCode('level-02')).toBe('move_forward()\nturn_right()');
@@ -63,6 +67,7 @@ describe('ProgressStore (Etapa 4.3 / M6 / 12.2)', () => {
       workspacesByLevel: {},
       pythonCodeByLevel: {},
       codingMode: 'blocks',
+      toolboxGrouped: false,
       muted: false,
     });
   });

@@ -118,9 +118,9 @@ Este documento registra as decisões técnicas e pedagógicas aprovadas para o p
 
 ---
 
-## ADR-015 — Toolbox Categorizada Recolhível e Shadow Blocks (Etapa 10.5.2)
-- **Decisão:** Manter `flyoutToolbox` simples apenas em fases iniciais com poucos blocos (`<= 6` blocos curtos). Em fases com mais blocos ou blocos parametrizados largos (ex.: Blocos D, E, F e futuro G), utilizar **`categoryToolbox` recolhível** agrupada por cor/domínio (*Movimento*, *Ações*, *Controle*, *Sensores*, *Variáveis e Funções*) e **shadow blocks** (`valor_numero` pré-encaixado nos slots numéricos).
-- **Justificativa:** Evita que blocos largos expandam o flyout até 500px (esmagando o workspace em desktop e inutilizando o editor em telas menores) e reduz o atrito de arrastar blocos numéricos avulsos para cada slot. Blocos *shadow* não devem inflar a contagem de `blocksUsed` além do esperado.
+## ADR-015 — Toolbox Categorizada Opcional e Shadow Blocks (Etapa 10.5.2 / refinada após Etapa 12)
+- **Decisão:** Manter **lista direta sem agrupamento (`flyoutToolbox`) como padrão** em todas as fases (preservando os **shadow blocks** `valor_numero` nos slots numéricos) e exibir um **seletor no topo da coluna de blocos (`☰ Sem agrupar` | `🗂️ Agrupar`)** que permite alternar para **`categoryToolbox` recolhível** a qualquer momento, salvando a preferência do usuário no `localStorage` (`ProgressStore.toolboxGrouped`).
+- **Justificativa:** Em muitas fases há poucos blocos disponíveis e o agrupamento automático criava cliques extras para encontrar comandos. Deixar a lista direta como padrão acelera a montagem para crianças, enquanto a opção agrupada continua a um clique para fases densas (como `F.4` ou `Caixa de Areia 360°`) e telas menores.
 
 ---
 

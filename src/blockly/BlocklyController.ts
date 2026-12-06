@@ -87,6 +87,7 @@ export interface WorkspaceChangeMeta {
 
 export interface BlocklyControllerOptions {
   allowedBlocks?: BlockTypeId[];
+  toolboxGrouped?: boolean;
   onWorkspaceChange?: (meta: WorkspaceChangeMeta) => void;
 }
 
@@ -96,6 +97,8 @@ export interface BlocklyControllerOptions {
 export class BlocklyController {
   private readonly container: HTMLElement;
   private workspace: Blockly.WorkspaceSvg;
+  private allowedBlocks: BlockTypeId[];
+  private toolboxGrouped: boolean;
   private toolboxKind: 'flyoutToolbox' | 'categoryToolbox';
   private readonly resizeObserver: ResizeObserver;
   private readonly changeListeners = new Set<(meta: WorkspaceChangeMeta) => void>();
@@ -105,13 +108,16 @@ export class BlocklyController {
   constructor(container: HTMLElement, options: BlocklyControllerOptions = {}) {
     this.container = container;
     ensureBlocklySetup();
-    const allowed = options.allowedBlocks ?? DEFAULT_ALLOWED_BLOCKS;
+    this.allowedBlocks = [...(options.allowedBlocks ?? DEFAULT_ALLOWED_BLOCKS)];
+    this.toolboxGrouped = Boolean(options.toolboxGrouped);
 
     if (options.onWorkspaceChange) {
       this.changeListeners.add(options.onWorkspaceChange);
     }
 
-    const initialToolbox = buildToolboxConfig(allowed);
+    const initialToolbox = buildToolboxConfig(this.allowedBlocks, {
+      grouped: this.toolboxGrouped,
+    });
     this.toolboxKind =
       initialToolbox.kind === 'categoryToolbox' ? 'categoryToolbox' : 'flyoutToolbox';
     this.workspace = this.createWorkspace(initialToolbox);
@@ -190,12 +196,27 @@ export class BlocklyController {
 
   /**
    * Atualiza a toolbox dinâmica conforme os blocos permitidos na fase.
-   * Quando o modo alterna entre `flyoutToolbox` e `categoryToolbox`, reinjeta o workspace
-   * com segurança (restrição interna do Blockly.updateToolbox).
    */
   public setAllowedBlocks(allowedBlocks: BlockTypeId[]): void {
     if (this.isDisposed) return;
-    const nextToolbox = buildToolboxConfig(allowedBlocks);
+    this.allowedBlocks = [...allowedBlocks];
+    this.applyToolbox();
+  }
+
+  /**
+   * Alterna entre lista direta (`flyoutToolbox`) e categorias agrupadas (`categoryToolbox`)
+   * preservando os blocos atuais no workspace.
+   */
+  public setToolboxGrouped(grouped: boolean): void {
+    if (this.isDisposed || this.toolboxGrouped === grouped) return;
+    this.toolboxGrouped = grouped;
+    this.applyToolbox();
+  }
+
+  private applyToolbox(): void {
+    const nextToolbox = buildToolboxConfig(this.allowedBlocks, {
+      grouped: this.toolboxGrouped,
+    });
     const nextKind =
       nextToolbox.kind === 'categoryToolbox' ? 'categoryToolbox' : 'flyoutToolbox';
 

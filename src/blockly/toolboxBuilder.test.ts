@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildToolboxConfig } from './toolboxBuilder';
 
 describe('buildToolboxConfig', () => {
-  it('gera flyoutToolbox apenas com os blocos permitidos na fase', () => {
+  it('gera flyoutToolbox sem agrupamento por padrão apenas com os blocos permitidos na fase', () => {
     const toolbox = buildToolboxConfig(['andar', 'virar_esquerda', 'virar_direita']);
 
     expect(toolbox.kind).toBe('flyoutToolbox');
@@ -23,7 +23,7 @@ describe('buildToolboxConfig', () => {
     ]);
   });
 
-  it('usa categoryToolbox recolhível com shadow blocks numéricos em fases avançadas (ADR-015)', () => {
+  it('mantém lista sem agrupamento por padrão mesmo com muitos blocos e preserva shadow blocks', () => {
     const toolbox = buildToolboxConfig([
       'andar',
       'virar_esquerda',
@@ -36,6 +36,32 @@ describe('buildToolboxConfig', () => {
       'valor_numero',
       'repita_expr',
     ]);
+
+    expect(toolbox.kind).toBe('flyoutToolbox');
+    const items = toolbox.contents as Array<{ type: string; inputs?: Record<string, unknown> }>;
+    const call2 = items.find((b) => b.type === 'chamar_funcao_2');
+    expect(call2?.inputs).toEqual({
+      ARG1: { shadow: { type: 'valor_numero', fields: { VALUE: 2 } } },
+      ARG2: { shadow: { type: 'valor_numero', fields: { VALUE: 2 } } },
+    });
+  });
+
+  it('agrupa em categoryToolbox recolhível com shadow blocks quando grouped=true', () => {
+    const toolbox = buildToolboxConfig(
+      [
+        'andar',
+        'virar_esquerda',
+        'virar_direita',
+        'pegar',
+        'soltar',
+        'definir_funcao_2',
+        'chamar_funcao_2',
+        'ler_variavel',
+        'valor_numero',
+        'repita_expr',
+      ],
+      { grouped: true },
+    );
 
     expect(toolbox.kind).toBe('categoryToolbox');
     const categories = toolbox.contents as Array<{
@@ -60,28 +86,33 @@ describe('buildToolboxConfig', () => {
     });
   });
 
-  it('mantém flyout direto em fases 360° iniciais e anexa shadow blocks em blocos 360° por expressão (Etapa 11.2)', () => {
-    const simple360 = buildToolboxConfig([
-      'andar_passos',
-      'virar_esquerda_graus',
-      'virar_direita_graus',
-      'pular',
-    ]);
-    expect(simple360.kind).toBe('flyoutToolbox');
-
-    const advanced360 = buildToolboxConfig([
+  it('suporta blocos 360° com shadow blocks tanto sem agrupamento quanto agrupados', () => {
+    const flat360 = buildToolboxConfig([
       'andar_passos_expr',
       'virar_esquerda_expr',
       'virar_direita_expr',
       'sensor_obstaculo_frente',
       'valor_numero',
       'ler_variavel',
-      'definir_funcao_2',
-      'chamar_funcao_2',
     ]);
-    expect(advanced360.kind).toBe('categoryToolbox');
+    expect(flat360.kind).toBe('flyoutToolbox');
 
-    const categories = advanced360.contents as Array<{
+    const grouped360 = buildToolboxConfig(
+      [
+        'andar_passos_expr',
+        'virar_esquerda_expr',
+        'virar_direita_expr',
+        'sensor_obstaculo_frente',
+        'valor_numero',
+        'ler_variavel',
+        'definir_funcao_2',
+        'chamar_funcao_2',
+      ],
+      { grouped: true },
+    );
+    expect(grouped360.kind).toBe('categoryToolbox');
+
+    const categories = grouped360.contents as Array<{
       name: string;
       contents: Array<{ type: string; inputs?: Record<string, unknown> }>;
     }>;

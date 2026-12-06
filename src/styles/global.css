@@ -17,6 +17,75 @@ body,
   -webkit-font-smoothing: antialiased;
 }
 
+.blockly-pane-shell {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: #fdf8f0;
+}
+
+.blockly-toolbox-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  background-color: var(--color-surface-soft);
+  border-bottom: 1.5px solid var(--color-border-warm);
+}
+
+.blockly-toolbox-bar-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.blockly-group-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background-color: #ebe2d3;
+  border: 1px solid var(--color-border-warm);
+}
+
+.blockly-group-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.blockly-group-btn:hover:not(:disabled) {
+  color: var(--color-text-main);
+}
+
+.blockly-group-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.blockly-group-btn-active {
+  background-color: var(--color-surface);
+  color: var(--color-cat-orange-dark);
+  box-shadow: 0 1px 4px rgba(44, 42, 41, 0.12);
+}
+
 .blockly-host {
   flex: 1 1 auto;
   width: 100%;

@@ -24,6 +24,7 @@ import { Scene3DController } from '../world3d';
 export interface GameSessionState {
   level: LevelDefinition;
   codingMode: CodingMode;
+  toolboxGrouped: boolean;
   pythonSource: string;
   pythonErrorLine: number | null;
   status: ExecutionStatus;
@@ -50,6 +51,7 @@ export interface GameSessionOptions {
   sceneContainer: HTMLElement;
   initialLevel: LevelDefinition;
   initialCodingMode?: CodingMode;
+  initialToolboxGrouped?: boolean;
   initialWorkspaceState?: Record<string, unknown>;
   initialPythonSource?: string;
   onStateChange: (state: GameSessionState) => void;
@@ -125,9 +127,12 @@ export class GameSession {
     this.onBlockEditCallback = options.onBlockEdit;
     this.onPythonEditCallback = options.onPythonEdit;
 
+    const initialToolboxGrouped = Boolean(options.initialToolboxGrouped);
+
     this.scene = new Scene3DController(options.sceneContainer);
     this.blockly = new BlocklyController(options.blocklyContainer, {
       allowedBlocks: options.initialLevel.pedagogy.allowedBlocks,
+      toolboxGrouped: initialToolboxGrouped,
       onWorkspaceChange: (meta) => {
         this.handleWorkspaceChanged(meta.playSnap);
       },
@@ -142,6 +147,7 @@ export class GameSession {
     this.state = {
       level: options.initialLevel,
       codingMode: initialCodingMode,
+      toolboxGrouped: initialToolboxGrouped,
       pythonSource: initialPythonSource,
       pythonErrorLine: null,
       status: 'IDLE',
@@ -256,6 +262,22 @@ export class GameSession {
       ...getInitialHudCounts(this.state.level),
       cameraViewMode: this.scene.getCameraViewMode(),
     });
+  }
+
+  public setToolboxGrouped(grouped: boolean): void {
+    if (this.isDisposed || this.state.toolboxGrouped === grouped) return;
+    if (this.state.status === 'RUNNING' || this.state.status === 'STEP_PAUSED') {
+      return;
+    }
+
+    this.isApplyingWorkspaceLoad = true;
+    try {
+      this.blockly.setToolboxGrouped(grouped);
+    } finally {
+      this.isApplyingWorkspaceLoad = false;
+    }
+
+    this.updateState({ toolboxGrouped: grouped });
   }
 
   public setPythonSource(code: string): void {

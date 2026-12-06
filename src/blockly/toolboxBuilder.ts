@@ -1,28 +1,6 @@
 import type * as Blockly from 'blockly';
 import type { BlockTypeId } from '../types';
 
-const WIDE_OR_ADVANCED_BLOCKS = new Set<BlockTypeId>([
-  'definir_rotina',
-  'chamar_rotina',
-  'definir_funcao_1',
-  'definir_funcao_2',
-  'chamar_funcao_1',
-  'chamar_funcao_2',
-  'chamar_funcao_ret',
-  'retornar_valor',
-  'definir_variavel',
-  'mudar_variavel',
-  'ler_variavel',
-  'soma_num',
-  'repita_expr',
-  'se_faca',
-  'se_senao',
-  'enquanto_nao_meta',
-  'andar_passos_expr',
-  'virar_esquerda_expr',
-  'virar_direita_expr',
-]);
-
 interface ToolboxCategorySpec {
   name: string;
   colour: string;
@@ -148,14 +126,19 @@ function buildBlockItem(
   }
 }
 
+export interface BuildToolboxOptions {
+  /** Quando true, agrupa blocos por categoria (`categoryToolbox`); padrão `false` (lista direta). */
+  grouped?: boolean;
+}
+
 /**
  * Monta a toolbox dinâmica do Blockly exibindo apenas os blocos liberados na fase atual.
- * ADR-015: fases simples (<= 6 blocos curtos) usam `flyoutToolbox` direto;
- * fases com muitos blocos ou blocos largos/parametrizados usam `categoryToolbox` recolhível
- * com shadow blocks numéricos para manter o workspace livre no desktop e no mobile.
+ * Padrão sem agrupamento (`flyoutToolbox` direto com shadow blocks numéricos);
+ * o usuário pode alternar para `categoryToolbox` agrupado por categoria a qualquer momento.
  */
 export function buildToolboxConfig(
   allowedBlocks: readonly BlockTypeId[],
+  options: BuildToolboxOptions = {},
 ): Blockly.utils.toolbox.ToolboxInfo {
   const uniqueBlocks: BlockTypeId[] = [];
   const seen = new Set<BlockTypeId>();
@@ -168,8 +151,7 @@ export function buildToolboxConfig(
   }
 
   const hasNumberBlock = seen.has('valor_numero');
-  const shouldUseCategories =
-    uniqueBlocks.length > 6 || uniqueBlocks.some((b) => WIDE_OR_ADVANCED_BLOCKS.has(b));
+  const shouldUseCategories = Boolean(options.grouped);
 
   if (!shouldUseCategories) {
     return {

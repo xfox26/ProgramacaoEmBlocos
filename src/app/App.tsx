@@ -52,6 +52,7 @@ export function App() {
   const [sessionState, setSessionState] = useState<GameSessionState>({
     level: initialLevel,
     codingMode: initialProgress.codingMode,
+    toolboxGrouped: initialProgress.toolboxGrouped,
     pythonSource: initialProgress.pythonCodeByLevel[initialLevel.id] ?? '',
     pythonErrorLine: null,
     status: 'IDLE',
@@ -119,6 +120,7 @@ export function App() {
       sceneContainer: sceneEl,
       initialLevel,
       initialCodingMode: initialProgress.codingMode,
+      initialToolboxGrouped: initialProgress.toolboxGrouped,
       initialWorkspaceState: savedWorkspace,
       initialPythonSource: savedPython,
       onOutcome: handleOutcomeSound,
@@ -162,7 +164,13 @@ export function App() {
       session.dispose();
       sessionRef.current = null;
     };
-  }, [initialLevel, initialProgress.codingMode, progressStore, soundManager]);
+  }, [
+    initialLevel,
+    initialProgress.codingMode,
+    initialProgress.toolboxGrouped,
+    progressStore,
+    soundManager,
+  ]);
 
   // Se ocorrer erro de sintaxe Python no mobile, mantém foco no editor para corrigir a linha
   useEffect(() => {
@@ -234,6 +242,11 @@ export function App() {
     sessionRef.current?.setCodingMode(nextMode, savedPython);
   };
 
+  const handleSetToolboxGrouped = (grouped: boolean) => {
+    progressStore.saveToolboxGrouped(grouped);
+    sessionRef.current?.setToolboxGrouped(grouped);
+  };
+
   const handleRequestHint = () => {
     const level = sessionState.level;
     const step = hintStepByLevel[level.id] ?? 0;
@@ -258,6 +271,8 @@ export function App() {
       : null;
   const isFree360 = sessionState.level.movementMode === 'free360';
   const isHardcore = sessionState.codingMode === 'python_hardcore';
+  const isExecutionBusy =
+    sessionState.status === 'RUNNING' || sessionState.status === 'STEP_PAUSED';
 
   return (
     <>
@@ -306,10 +321,48 @@ export function App() {
         leftPane={
           <>
             <div
-              ref={blocklyContainerRef}
-              className="blockly-host"
+              className="blockly-pane-shell"
               style={isHardcore ? { display: 'none' } : undefined}
-            />
+            >
+              <div
+                className="blockly-toolbox-bar"
+                role="group"
+                aria-label="Modo de exibição dos blocos"
+              >
+                <span className="blockly-toolbox-bar-label">Blocos:</span>
+                <div className="blockly-group-toggle">
+                  <button
+                    id="btn-toolbox-ungrouped"
+                    type="button"
+                    className={`blockly-group-btn ${
+                      !sessionState.toolboxGrouped ? 'blockly-group-btn-active' : ''
+                    }`}
+                    aria-pressed={!sessionState.toolboxGrouped}
+                    disabled={isExecutionBusy}
+                    onClick={() => handleSetToolboxGrouped(false)}
+                    title="Mostrar todos os blocos liberados em uma lista direta"
+                  >
+                    <span aria-hidden="true">☰</span>
+                    <span>Sem agrupar</span>
+                  </button>
+                  <button
+                    id="btn-toolbox-grouped"
+                    type="button"
+                    className={`blockly-group-btn ${
+                      sessionState.toolboxGrouped ? 'blockly-group-btn-active' : ''
+                    }`}
+                    aria-pressed={sessionState.toolboxGrouped}
+                    disabled={isExecutionBusy}
+                    onClick={() => handleSetToolboxGrouped(true)}
+                    title="Agrupar blocos por categoria (Movimento, Ações, Controle...)"
+                  >
+                    <span aria-hidden="true">🗂️</span>
+                    <span>Agrupar</span>
+                  </button>
+                </div>
+              </div>
+              <div ref={blocklyContainerRef} className="blockly-host" />
+            </div>
             {isHardcore ? (
               <PythonEditorPane
                 level={sessionState.level}

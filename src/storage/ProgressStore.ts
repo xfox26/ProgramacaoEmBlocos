@@ -14,6 +14,7 @@ export interface StoredProgress {
   workspacesByLevel: Record<string, Record<string, unknown>>;
   pythonCodeByLevel: Record<string, string>;
   codingMode: CodingMode;
+  toolboxGrouped: boolean;
   muted: boolean;
   lastLevelId?: string;
 }
@@ -45,6 +46,7 @@ function createEmptyProgress(): StoredProgress {
     workspacesByLevel: {},
     pythonCodeByLevel: {},
     codingMode: 'blocks',
+    toolboxGrouped: false,
     muted: false,
   };
 }
@@ -73,6 +75,7 @@ export class ProgressStore {
         workspacesByLevel: parsed.workspacesByLevel ?? {},
         pythonCodeByLevel: parsed.pythonCodeByLevel ?? {},
         codingMode: parsed.codingMode === 'python_hardcore' ? 'python_hardcore' : 'blocks',
+        toolboxGrouped: Boolean(parsed.toolboxGrouped),
         muted: Boolean(parsed.muted),
         lastLevelId: typeof parsed.lastLevelId === 'string' ? parsed.lastLevelId : undefined,
       };
@@ -120,6 +123,12 @@ export class ProgressStore {
   public saveCodingMode(mode: CodingMode): void {
     const current = this.load();
     current.codingMode = mode;
+    this.persist(current);
+  }
+
+  public saveToolboxGrouped(grouped: boolean): void {
+    const current = this.load();
+    current.toolboxGrouped = grouped;
     this.persist(current);
   }
 
