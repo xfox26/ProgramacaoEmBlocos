@@ -1,5 +1,8 @@
+import { useEffect, useRef } from 'react';
 import type { BlockTypeId, CodingMode, LevelResult } from '../types';
 import styles from './FeedbackOverlay.module.css';
+
+const STAR_REVEAL_DELAYS_MS = [0, 220, 440] as const;
 
 const REQUIRED_BLOCK_LABELS: Partial<Record<BlockTypeId, string>> = {
   nao_logico: '🚫 não',
@@ -42,6 +45,8 @@ export interface FeedbackOverlayProps {
   onRetry: () => void;
   onNextLevel: () => void;
   onDismissHint: () => void;
+  onStarReveal?: (starIndex: number) => void;
+  onRequestHint?: () => void;
 }
 
 export function FeedbackOverlay({
@@ -53,36 +58,144 @@ export function FeedbackOverlay({
   onRetry,
   onNextLevel,
   onDismissHint,
+  onStarReveal,
+  onRequestHint,
 }: FeedbackOverlayProps) {
+  const onStarRevealRef = useRef(onStarReveal);
+  onStarRevealRef.current = onStarReveal;
+
+  useEffect(() => {
+    if (!result?.passed || result.stars <= 0) return;
+
+    const timers: number[] = [];
+    for (let starIndex = 1; starIndex <= result.stars; starIndex += 1) {
+      const delayMs = STAR_REVEAL_DELAYS_MS[starIndex - 1] ?? 0;
+      const timerId = window.setTimeout(() => {
+        onStarRevealRef.current?.(starIndex);
+      }, delayMs);
+      timers.push(timerId);
+    }
+
+    return () => {
+      for (const timerId of timers) {
+        window.clearTimeout(timerId);
+      }
+    };
+  }, [result]);
+
   if (result?.passed) {
     const isHardcore = codingMode === 'python_hardcore';
     const unitLabel = isHardcore ? 'linhas' : 'blocos';
     const isThreeStars = result.stars === 3;
     const missingRequired = result.missingRequiredBlocks ?? [];
+
+    const sealIcon = !hasNextLevel
+      ? '🏆'
+      : isThreeStars
+        ? isHardcore
+          ? '🔥'
+          : '🏆'
+        : isHardcore
+          ? '🔥'
+          : '🐾';
+
+    const sealLabel = !hasNextLevel
+      ? isHardcore
+        ? 'Mestre Hardcore'
+        : 'Jornada Completa!'
+      : isThreeStars
+        ? isHardcore
+          ? 'Selo 🔥 Hardcore 3★'
+          : 'Troféu 3★ Perfeito!'
+        : isHardcore
+          ? 'Selo 🔥 Python'
+          : 'Missão Cumprida!';
+
     const victoryMessage = !hasNextLevel
       ? isHardcore
-        ? 'Incrível! Você dominou a jornada em Python puro! Explore o Mapa de Missões para conquistar 3 medalhas 🔥 em todas.'
+        ? 'Incrível! Você dominou a jornada em Python puro! Explore o Mapa de Aventura para conquistar 3 medalhas 🔥 em todas.'
         : 'Você concluiu toda a jornada (Grade A–F e Mundo 360°)! Experimente também o 🔥 Modo Hardcore em Python puro.'
       : isThreeStars
         ? isHardcore
           ? 'Medalha 🔥 Hardcore conquistada! Seu código Python guiou o gatinho com maestria!'
           : 'Você guiou o gatinho usando o número ideal de blocos!'
-        : missingRequired.length > 0
-          ? `O gatinho chegou na caminha! Para conquistar 3 estrelas, use o conceito principal desta fase (${formatRequiredBlocks(missingRequired)}) em até ${result.idealBlockCount} ${unitLabel}.`
-          : `O gatinho chegou na caminha! Tente usar até ${result.idealBlockCount} ${unitLabel} para conquistar 3 estrelas.`;
+        : 'O gatinho chegou na caminha com segurança! Que tal tentar melhorar ainda mais?';
+
+    const lightningChallengeText = !isThreeStars
+      ? missingRequired.length > 0
+        ? `Desafio relâmpago: use ${formatRequiredBlocks(missingRequired)} em até ${result.idealBlockCount} ${unitLabel} para 3★!`
+        : `Desafio relâmpago: tente com ${result.idealBlockCount} ${unitLabel} para 3★!`
+      : null;
 
     return (
       <div className={styles.backdrop} role="dialog" aria-modal="true" aria-label="Fase concluída">
-        <div className={styles.victoryCard}>
-          <div className={styles.starsRow} aria-label={`${result.stars} de 3 estrelas`}>
-            {[1, 2, 3].map((index) => (
-              <span
-                key={index}
-                className={index <= result.stars ? styles.starFilled : styles.starEmpty}
+        <div
+          className={[
+            styles.victoryCard,
+            isThreeStars ? styles.victoryCardPerfect : '',
+            isHardcore ? styles.victoryCardHardcore : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
+          {/* Celebratory Hero Stage with rotating golden rays for 3★ */}
+          <div className={styles.heroStage}>
+            {isThreeStars ? (
+              <div className={styles.sunburstWrap} aria-hidden="true">
+                <div className={styles.sunburstRays} />
+                <div className={styles.sunburstHalo} />
+              </div>
+            ) : null}
+
+            <div className={styles.sealWrap}>
+              <div
+                className={[
+                  styles.celebrationSeal,
+                  isThreeStars ? styles.sealPerfect : styles.sealStandard,
+                  isHardcore ? styles.sealHardcore : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                aria-hidden="true"
               >
-                ★
+                <span className={styles.sealEmoji}>{sealIcon}</span>
+                {isThreeStars && isHardcore ? (
+                  <span className={styles.sealSubBadge}>🏆</span>
+                ) : null}
+              </div>
+              <span
+                className={[
+                  styles.sealRibbon,
+                  isThreeStars ? styles.sealRibbonGold : '',
+                  isHardcore ? styles.sealRibbonHardcore : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              >
+                {sealLabel}
               </span>
-            ))}
+            </div>
+
+            <div className={styles.starsRow} aria-label={`${result.stars} de 3 estrelas`}>
+              {[1, 2, 3].map((index) => {
+                const earned = index <= result.stars;
+                const delayMs = STAR_REVEAL_DELAYS_MS[index - 1] ?? 0;
+                return (
+                  <span
+                    key={`${result.levelId}-${result.stars}-${index}`}
+                    className={[
+                      earned ? styles.starFilled : styles.starEmpty,
+                      index === 2 ? styles.starCenter : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    style={{ animationDelay: `${delayMs}ms` }}
+                  >
+                    ★
+                  </span>
+                );
+              })}
+            </div>
           </div>
 
           <h2 className={styles.victoryTitle}>
@@ -98,6 +211,15 @@ export function FeedbackOverlay({
           </h2>
 
           <p className={styles.victoryText}>{victoryMessage}</p>
+
+          {lightningChallengeText ? (
+            <div className={styles.challengeCallout}>
+              <span className={styles.challengeIcon} aria-hidden="true">
+                ⚡
+              </span>
+              <span>{lightningChallengeText}</span>
+            </div>
+          ) : null}
 
           <div className={styles.statsPill}>
             {isHardcore ? 'Linhas usadas' : 'Blocos usados'}: {result.blocksUsed} / Meta:{' '}
@@ -120,7 +242,7 @@ export function FeedbackOverlay({
                 className={styles.btnPrimary}
                 onClick={onNextLevel}
               >
-                Próxima Fase ▶
+                <span className={styles.btnPrimaryLabel}>Próxima Fase ▶</span>
               </button>
             ) : null}
           </div>
@@ -141,14 +263,26 @@ export function FeedbackOverlay({
           </span>
           <p className={styles.toastText}>{failureText}</p>
         </div>
-        <button
-          id="btn-toast-retry"
-          type="button"
-          className={styles.toastBtn}
-          onClick={onRetry}
-        >
-          Tentar de Novo
-        </button>
+        <div className={styles.toastActions}>
+          {onRequestHint ? (
+            <button
+              id="btn-toast-hint"
+              type="button"
+              className={styles.toastHintBtn}
+              onClick={onRequestHint}
+            >
+              💡 Pedir dica
+            </button>
+          ) : null}
+          <button
+            id="btn-toast-retry"
+            type="button"
+            className={styles.toastBtn}
+            onClick={onRetry}
+          >
+            Tentar de Novo
+          </button>
+        </div>
       </div>
     );
   }

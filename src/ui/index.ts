@@ -6,6 +6,7 @@ export { PythonEditorPane, type PythonEditorPaneProps } from './PythonEditorPane
 export { FeedbackOverlay, type FeedbackOverlayProps } from './FeedbackOverlay';
 export { LevelSelectModal, type LevelSelectModalProps } from './LevelSelectModal';
 export { StageHud, type StageHudProps } from './StageHud';
+export { CatMascotWidget, type CatMascotWidgetProps } from './CatMascotWidget';
 export {
   tokenizePythonLine,
   type PythonToken,

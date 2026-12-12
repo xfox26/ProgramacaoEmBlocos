@@ -49,11 +49,22 @@ describe('ProgressStore (Etapa 4.3 / M6 / 12.2)', () => {
 
     const loaded = store.load();
     expect(loaded.muted).toBe(true);
+    expect(loaded.sfxEnabled).toBe(false);
+    expect(loaded.musicEnabled).toBe(false);
     expect(loaded.codingMode).toBe('python_hardcore');
     expect(loaded.toolboxGrouped).toBe(true);
     expect(loaded.lastLevelId).toBe('level-02');
     expect(store.getWorkspace('level-02')).toEqual(sampleState);
     expect(store.getPythonCode('level-02')).toBe('move_forward()\nturn_right()');
+
+    store.saveSfxEnabled(true);
+    store.saveMusicEnabled(false);
+    store.saveGraphicsQuality('low');
+    const updated = store.load();
+    expect(updated.sfxEnabled).toBe(true);
+    expect(updated.musicEnabled).toBe(false);
+    expect(updated.muted).toBe(false);
+    expect(updated.graphicsQuality).toBe('low');
   });
 
   it('recupera graciosamente caso o JSON salvo esteja corrompido', () => {
@@ -69,6 +80,9 @@ describe('ProgressStore (Etapa 4.3 / M6 / 12.2)', () => {
       codingMode: 'blocks',
       toolboxGrouped: false,
       muted: false,
+      sfxEnabled: true,
+      musicEnabled: true,
+      graphicsQuality: 'high',
     });
   });
 });

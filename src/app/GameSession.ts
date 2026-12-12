@@ -8,18 +8,20 @@ import {
 } from '../pythonRuntime';
 import { WorldSimulation } from '../simulation';
 import type {
+  CameraElevationPreset,
   CameraViewMode,
   CarriedItemInfo,
   CodingMode,
   ExecutionSpeed,
   ExecutionStatus,
+  GraphicsQuality,
   LevelDefinition,
   LevelResult,
   LoopIterationInfo,
   PythonProjection,
   SimulationOutcome,
 } from '../types';
-import { Scene3DController } from '../world3d';
+import { Scene3DController, type SceneAudioEvent } from '../world3d';
 
 export interface GameSessionState {
   level: LevelDefinition;
@@ -43,7 +45,10 @@ export interface GameSessionState {
   turnCount: number;
   hasGuardDogs: boolean;
   cameraViewMode: CameraViewMode;
+  cameraElevation: CameraElevationPreset;
+  graphicsQuality: GraphicsQuality;
   catYawDeg: number;
+  hoveredBlockId: string | null;
 }
 
 export interface GameSessionOptions {
@@ -52,11 +57,13 @@ export interface GameSessionOptions {
   initialLevel: LevelDefinition;
   initialCodingMode?: CodingMode;
   initialToolboxGrouped?: boolean;
+  initialGraphicsQuality?: GraphicsQuality;
   initialWorkspaceState?: Record<string, unknown>;
   initialPythonSource?: string;
   onStateChange: (state: GameSessionState) => void;
   onComplete?: (result: LevelResult, level: LevelDefinition, codingMode: CodingMode) => void;
   onOutcome?: (outcome: SimulationOutcome) => void;
+  onSceneAudioEvent?: (event: SceneAudioEvent) => void;
   onBlockEdit?: (
     levelId: string,
     workspaceJson: Record<string, unknown>,
@@ -128,13 +135,28 @@ export class GameSession {
     this.onPythonEditCallback = options.onPythonEdit;
 
     const initialToolboxGrouped = Boolean(options.initialToolboxGrouped);
+    const initialGraphicsQuality: GraphicsQuality = options.initialGraphicsQuality ?? 'high';
 
-    this.scene = new Scene3DController(options.sceneContainer);
+    this.scene = new Scene3DController(options.sceneContainer, {
+      initialQuality: initialGraphicsQuality,
+      onAudioEvent: options.onSceneAudioEvent,
+      onCameraElevationChange: (preset) => {
+        if (!this.isDisposed && this.state) {
+          this.updateState({ cameraElevation: preset });
+        }
+      },
+    });
     this.blockly = new BlocklyController(options.blocklyContainer, {
       allowedBlocks: options.initialLevel.pedagogy.allowedBlocks,
       toolboxGrouped: initialToolboxGrouped,
+      initialTheme: options.initialLevel.theme,
       onWorkspaceChange: (meta) => {
         this.handleWorkspaceChanged(meta.playSnap);
+      },
+      onBlockHover: (blockId) => {
+        if (!this.isDisposed && this.state && this.state.hoveredBlockId !== blockId) {
+          this.updateState({ hoveredBlockId: blockId });
+        }
       },
     });
 
@@ -164,6 +186,9 @@ export class GameSession {
       loopInfo: undefined,
       lastResult: null,
       errorMessage: null,
+      cameraElevation: 'normal',
+      graphicsQuality: initialGraphicsQuality,
+      hoveredBlockId: null,
       ...getInitialHudCounts(options.initialLevel),
     };
 
@@ -198,6 +223,7 @@ export class GameSession {
 
     this.isApplyingWorkspaceLoad = true;
     try {
+      this.blockly.setThemeMode(level.theme);
       this.blockly.setAllowedBlocks(level.pedagogy.allowedBlocks);
       if (savedWorkspaceState) {
         this.blockly.loadStateJson(savedWorkspaceState);
@@ -492,6 +518,19 @@ export class GameSession {
     this.updateState({ cameraViewMode: nextMode });
   }
 
+  public cycleCameraElevation(): CameraElevationPreset {
+    if (this.isDisposed) return this.state.cameraElevation;
+    const next = this.scene.cycleCameraElevation();
+    this.updateState({ cameraElevation: next });
+    return next;
+  }
+
+  public setGraphicsQuality(quality: GraphicsQuality): void {
+    if (this.isDisposed) return;
+    this.scene.setQuality(quality);
+    this.updateState({ graphicsQuality: quality });
+  }
+
   public getWorkspaceStateJson(): Record<string, unknown> {
     return this.blockly.getStateJson();
   }
@@ -545,6 +584,9 @@ export class GameSession {
           this.onOutcomeCallback?.(outcome);
         },
         onComplete: (result) => {
+          if (!result.passed && !this.state.errorMessage) {
+            this.scene.playDisappointed();
+          }
           this.updateState({
             lastResult: result,
             loopInfo: undefined,
@@ -564,6 +606,10 @@ export class GameSession {
     const shouldResetHud = this.state.status === 'COMPLETED' || this.state.status === 'FAILED';
     if (shouldResetHud) {
       this.engine.reset();
+    }
+
+    if (playSnap) {
+      this.scene.nudgeCatHappy();
     }
 
     this.onBlockEditCallback?.(this.state.level.id, this.blockly.getStateJson(), playSnap);

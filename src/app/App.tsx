@@ -2,8 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SoundManager } from '../audio';
 import { ALL_LEVELS, getLevelById } from '../levels';
 import { ProgressStore } from '../storage';
-import type { CodingMode, LevelDefinition, SimulationOutcome, StarRating } from '../types';
+import type {
+  CameraElevationPreset,
+  CatMood,
+  CodingMode,
+  GraphicsQuality,
+  LevelDefinition,
+  SimulationOutcome,
+  StarRating,
+} from '../types';
 import {
+  CatMascotWidget,
   FeedbackOverlay,
   LevelHeader,
   LevelSelectModal,
@@ -14,12 +23,19 @@ import {
   Toolbar,
   type MobilePaneTab,
 } from '../ui';
+import type { SceneAudioEvent } from '../world3d';
 import { GameSession, type GameSessionState } from './GameSession';
 
 function getProgressiveHint(level: LevelDefinition, attemptIndex: number): string {
   const pool = [level.hint, ...(level.progressiveHints ?? [])];
   return pool[attemptIndex % pool.length] ?? level.hint;
 }
+
+const ELEVATION_LABELS: Record<CameraElevationPreset, string> = {
+  normal: '📐 Normal',
+  high: '🦅 Alto',
+  top: '🗺️ Topo',
+};
 
 export function App() {
   const progressStore = useMemo(() => new ProgressStore(), []);
@@ -32,11 +48,26 @@ export function App() {
   );
 
   const soundManager = useMemo(
-    () => new SoundManager(initialProgress.muted),
-    [initialProgress.muted],
+    () =>
+      new SoundManager({
+        sfxEnabled: initialProgress.sfxEnabled,
+        musicEnabled: initialProgress.musicEnabled,
+        autoUnlock: true,
+      }),
+    [initialProgress.sfxEnabled, initialProgress.musicEnabled],
   );
 
-  const [isMuted, setIsMuted] = useState(initialProgress.muted);
+  useEffect(() => {
+    return () => {
+      soundManager.dispose();
+    };
+  }, [soundManager]);
+
+  const [sfxEnabled, setSfxEnabled] = useState(initialProgress.sfxEnabled);
+  const [musicEnabled, setMusicEnabled] = useState(initialProgress.musicEnabled);
+  const [graphicsQuality, setGraphicsQuality] = useState<GraphicsQuality>(
+    initialProgress.graphicsQuality,
+  );
   const [isPythonOpen, setIsPythonOpen] = useState(true);
   const [mobileTab, setMobileTab] = useState<MobilePaneTab>('blocks');
   const [isLevelSelectOpen, setIsLevelSelectOpen] = useState(false);
@@ -76,39 +107,100 @@ export function App() {
       initialLevel.movementMode === 'free360'
         ? (initialLevel.cameraMode ?? 'third_person')
         : 'isometric',
+    cameraElevation: 'normal',
+    graphicsQuality: initialProgress.graphicsQuality,
     catYawDeg: ((initialLevel.world.start.yawDeg % 360) + 360) % 360,
+    hoveredBlockId: null,
   });
 
   const blocklyContainerRef = useRef<HTMLDivElement | null>(null);
   const sceneContainerRef = useRef<HTMLDivElement | null>(null);
   const sessionRef = useRef<GameSession | null>(null);
 
+  // Sincroniza bioma e estado de execução com o motor de música/áudio adaptativo
+  useEffect(() => {
+    soundManager.setTheme(sessionState.level.theme);
+  }, [soundManager, sessionState.level.theme]);
+
+  useEffect(() => {
+    soundManager.setExecutionState(sessionState.status, sessionState.speed);
+  }, [soundManager, sessionState.status, sessionState.speed]);
+
   useEffect(() => {
     const blocklyEl = blocklyContainerRef.current;
     const sceneEl = sceneContainerRef.current;
     if (!blocklyEl || !sceneEl) return;
 
+    const handleSceneAudioEvent = (event: SceneAudioEvent) => {
+      switch (event.type) {
+        case 'footstep':
+          soundManager.playStep(event.surface);
+          break;
+        case 'jump_takeoff':
+          soundManager.playJump();
+          break;
+        case 'jump_land':
+          soundManager.playLand(event.surface);
+          break;
+        case 'bump':
+          soundManager.playBump();
+          break;
+        case 'splash':
+          soundManager.playSplash();
+          soundManager.playMeow('oops');
+          break;
+        case 'void_fall':
+          soundManager.playVoidFall();
+          break;
+        case 'spotted':
+          soundManager.playAlert('bark');
+          break;
+        case 'meow':
+          soundManager.playMeow('call');
+          break;
+        case 'push':
+          soundManager.playPushPull();
+          break;
+        case 'gate_open':
+          soundManager.playGateOpen();
+          break;
+        case 'collect':
+          if (event.count > 1) {
+            soundManager.playCollectBurst(event.count, event.visual);
+          } else {
+            soundManager.playCollect(event.visual);
+          }
+          break;
+        case 'drop':
+          soundManager.playCollect('drop');
+          break;
+        case 'victory_start':
+          soundManager.playVictory(3, sessionRef.current?.getState().codingMode === 'python_hardcore');
+          break;
+      }
+    };
+
     const handleOutcomeSound = (outcome: SimulationOutcome) => {
-      if (outcome.status === 'SPOTTED_BY_DOG') {
-        soundManager.playAlert();
+      // Ações com impacto sincronizado por frame são disparadas em handleSceneAudioEvent;
+      // aqui tratamos ações imediatas e feedback de ações sem impacto dedicado.
+      if (outcome.action === 'TURN_LEFT') {
+        soundManager.playTurn('left');
+      } else if (outcome.action === 'TURN_RIGHT') {
+        soundManager.playTurn('right');
+      } else if (outcome.action === 'HIDE' && outcome.status === 'HIDING') {
+        soundManager.playHide();
+      } else if (outcome.action === 'WAIT') {
+        soundManager.playWait();
       } else if (
-        outcome.status === 'BUMP_OBSTACLE' ||
         outcome.status === 'NOTHING_TO_PICK' ||
         outcome.status === 'BAG_FULL' ||
         outcome.status === 'NOTHING_TO_DROP' ||
         outcome.status === 'WRONG_DROP_TARGET'
       ) {
-        soundManager.playBump();
-      } else if (outcome.status === 'FALL_WATER' || outcome.status === 'FALL_VOID') {
-        soundManager.playSplash();
-      } else if (outcome.status === 'COLLECTED' || outcome.status === 'DROPPED') {
-        soundManager.playCollect();
-      } else if (outcome.status === 'MEOWED') {
-        soundManager.playMeow();
-      } else if (outcome.action === 'JUMP') {
-        soundManager.playJump();
-      } else {
-        soundManager.playStep();
+        soundManager.playMeow('curious');
+      } else if (outcome.status === 'MEOWED' && outcome.worldSnapshot?.guardDogs.some((d) => d.distracted)) {
+        // Resposta curiosa do cãozinho distraído após o miado
+        setTimeout(() => soundManager.playAlert('distracted'), 220);
       }
     };
 
@@ -121,12 +213,14 @@ export function App() {
       initialLevel,
       initialCodingMode: initialProgress.codingMode,
       initialToolboxGrouped: initialProgress.toolboxGrouped,
+      initialGraphicsQuality: initialProgress.graphicsQuality,
       initialWorkspaceState: savedWorkspace,
       initialPythonSource: savedPython,
       onOutcome: handleOutcomeSound,
+      onSceneAudioEvent: handleSceneAudioEvent,
       onBlockEdit: (levelId, workspaceJson, playSnap) => {
         if (playSnap) {
-          soundManager.playSnap();
+          soundManager.playBlockEvent('snap');
         }
         progressStore.saveWorkspace(levelId, workspaceJson);
       },
@@ -135,7 +229,6 @@ export function App() {
       },
       onComplete: (result, completedLevel, completedMode) => {
         if (result.passed) {
-          soundManager.playVictory();
           if (completedMode === 'python_hardcore') {
             const updated = progressStore.saveHardcoreStars(result.levelId, result.stars);
             setHardcoreStarsByLevel(updated.hardcoreStarsByLevel);
@@ -146,6 +239,7 @@ export function App() {
           failedCountRef.current[result.levelId] = 0;
           setActiveHint(null);
         } else {
+          soundManager.playSoftFail();
           const nextCount = (failedCountRef.current[result.levelId] ?? 0) + 1;
           failedCountRef.current[result.levelId] = nextCount;
           if (nextCount >= 2) {
@@ -168,6 +262,7 @@ export function App() {
     initialLevel,
     initialProgress.codingMode,
     initialProgress.toolboxGrouped,
+    initialProgress.graphicsQuality,
     progressStore,
     soundManager,
   ]);
@@ -175,9 +270,10 @@ export function App() {
   // Se ocorrer erro de sintaxe Python no mobile, mantém foco no editor para corrigir a linha
   useEffect(() => {
     if (sessionState.codingMode === 'python_hardcore' && sessionState.pythonErrorLine !== null) {
+      soundManager.playSoftFail();
       setMobileTab('blocks');
     }
-  }, [sessionState.codingMode, sessionState.pythonErrorLine]);
+  }, [sessionState.codingMode, sessionState.pythonErrorLine, soundManager]);
 
   // Redimensiona Blockly ao voltar do Modo Hardcore para o Modo Blocos
   useEffect(() => {
@@ -191,21 +287,29 @@ export function App() {
   }, []);
 
   const handleRun = useCallback(() => {
+    soundManager.playUiClick('run');
+    soundManager.resetCombo();
     setActiveHint(null);
     setMobileTab('stage');
     void sessionRef.current?.run();
-  }, []);
+  }, [soundManager]);
 
   const handleStep = useCallback(() => {
+    soundManager.playUiClick('default');
+    if (sessionRef.current?.getState().status !== 'STEP_PAUSED') {
+      soundManager.resetCombo();
+    }
     setActiveHint(null);
     setMobileTab('stage');
     void sessionRef.current?.step();
-  }, []);
+  }, [soundManager]);
 
   const handleReset = useCallback(() => {
+    soundManager.playUiClick('reset');
+    soundManager.resetCombo();
     setActiveHint(null);
     sessionRef.current?.reset();
-  }, []);
+  }, [soundManager]);
 
   // Atalhos de teclado globais: Ctrl/Cmd+Enter executa, Esc reseta (L-07)
   useEffect(() => {
@@ -224,6 +328,8 @@ export function App() {
   }, [isLevelSelectOpen, sessionState.status, handleRun, handleReset]);
 
   const handleSelectLevel = (level: LevelDefinition) => {
+    soundManager.playUiClick('tab');
+    soundManager.resetCombo();
     setActiveHint(null);
     setMobileTab('blocks');
     progressStore.saveLastLevelId(level.id);
@@ -233,6 +339,7 @@ export function App() {
   };
 
   const handleToggleCodingMode = () => {
+    soundManager.playUiClick('hardcore');
     const nextMode: CodingMode =
       sessionState.codingMode === 'python_hardcore' ? 'blocks' : 'python_hardcore';
     setActiveHint(null);
@@ -243,11 +350,13 @@ export function App() {
   };
 
   const handleSetToolboxGrouped = (grouped: boolean) => {
+    soundManager.playUiClick('tab');
     progressStore.saveToolboxGrouped(grouped);
     sessionRef.current?.setToolboxGrouped(grouped);
   };
 
   const handleRequestHint = () => {
+    soundManager.playUiClick('hint');
     const level = sessionState.level;
     const step = hintStepByLevel[level.id] ?? 0;
     setActiveHint(getProgressiveHint(level, step));
@@ -255,11 +364,32 @@ export function App() {
     setHintStepByLevel((prev) => ({ ...prev, [level.id]: step + 1 }));
   };
 
-  const handleToggleMute = () => {
-    setIsMuted((prev) => {
+  const handleToggleSfx = () => {
+    setSfxEnabled((prev) => {
       const next = !prev;
-      soundManager.setMuted(next);
-      progressStore.saveMuted(next);
+      soundManager.setSfxEnabled(next);
+      progressStore.saveSfxEnabled(next);
+      if (next) soundManager.playUiClick('default');
+      return next;
+    });
+  };
+
+  const handleToggleMusic = () => {
+    setMusicEnabled((prev) => {
+      const next = !prev;
+      soundManager.setMusicEnabled(next);
+      progressStore.saveMusicEnabled(next);
+      soundManager.playUiClick('default');
+      return next;
+    });
+  };
+
+  const handleToggleQuality = () => {
+    soundManager.playUiClick('default');
+    setGraphicsQuality((prev) => {
+      const next: GraphicsQuality = prev === 'high' ? 'low' : 'high';
+      progressStore.saveGraphicsQuality(next);
+      sessionRef.current?.setGraphicsQuality(next);
       return next;
     });
   };
@@ -273,14 +403,21 @@ export function App() {
   const isHardcore = sessionState.codingMode === 'python_hardcore';
   const isExecutionBusy =
     sessionState.status === 'RUNNING' || sessionState.status === 'STEP_PAUSED';
+  const isMuted = !sfxEnabled && !musicEnabled;
 
   return (
     <>
       <SplitLayout
+        theme={sessionState.level.theme}
+        codingMode={sessionState.codingMode}
+        executionStatus={sessionState.status}
         onPaneResize={handlePaneResize}
         isPythonOpen={isPythonOpen}
         mobileTab={mobileTab}
-        onMobileTabChange={setMobileTab}
+        onMobileTabChange={(tab) => {
+          soundManager.playUiClick('tab');
+          setMobileTab(tab);
+        }}
         leftTabLabel={isHardcore ? 'Código' : 'Blocos'}
         leftTabIcon={isHardcore ? '🔥' : '🧩'}
         header={
@@ -292,8 +429,12 @@ export function App() {
             levelSubtitle={sessionState.level.subtitle}
             blocksUsed={sessionState.blocksUsed}
             idealBlockCount={sessionState.level.pedagogy.idealBlockCount}
-            onOpenLevelSelect={() => setIsLevelSelectOpen(true)}
+            onOpenLevelSelect={() => {
+              soundManager.playUiClick('tab');
+              setIsLevelSelectOpen(true);
+            }}
             onRequestHint={handleRequestHint}
+            onUiClick={() => soundManager.playUiClick('default')}
           />
         }
         toolbar={
@@ -303,19 +444,33 @@ export function App() {
             speed={sessionState.speed}
             blocksUsed={sessionState.blocksUsed}
             isMuted={isMuted}
+            sfxEnabled={sfxEnabled}
+            musicEnabled={musicEnabled}
+            graphicsQuality={graphicsQuality}
             isPythonOpen={isPythonOpen}
             loopInfo={sessionState.loopInfo}
             onRun={handleRun}
             onStep={handleStep}
             onReset={handleReset}
             onClearBlocks={() => {
+              soundManager.playBlockEvent('delete');
               setActiveHint(null);
               sessionRef.current?.clearWorkspace();
             }}
-            onSpeedChange={(nextSpeed) => sessionRef.current?.setSpeed(nextSpeed)}
-            onToggleMute={handleToggleMute}
-            onTogglePython={() => setIsPythonOpen((prev) => !prev)}
+            onSpeedChange={(nextSpeed) => {
+              soundManager.playUiClick('default');
+              sessionRef.current?.setSpeed(nextSpeed);
+            }}
+            onToggleMute={handleToggleSfx}
+            onToggleSfx={handleToggleSfx}
+            onToggleMusic={handleToggleMusic}
+            onToggleQuality={handleToggleQuality}
+            onTogglePython={() => {
+              soundManager.playUiClick('default');
+              setIsPythonOpen((prev) => !prev);
+            }}
             onToggleCodingMode={handleToggleCodingMode}
+            onUiClick={() => soundManager.playUiClick('default')}
           />
         }
         leftPane={
@@ -399,7 +554,10 @@ export function App() {
                   className={`scene3d-cam-btn ${
                     sessionState.cameraViewMode === 'top_down' ? 'scene3d-cam-btn-active' : ''
                   }`}
-                  onClick={() => sessionRef.current?.toggleCameraViewMode()}
+                  onClick={() => {
+                    soundManager.playUiClick('camera');
+                    sessionRef.current?.toggleCameraViewMode();
+                  }}
                   title={
                     sessionState.cameraViewMode === 'top_down'
                       ? 'Voltar para câmera em 3ª pessoa atrás do gatinho'
@@ -416,17 +574,37 @@ export function App() {
                     id="btn-cam-left"
                     type="button"
                     className="scene3d-cam-btn"
-                    onClick={() => sessionRef.current?.rotateCameraLeft()}
+                    onClick={() => {
+                      soundManager.playUiClick('camera');
+                      sessionRef.current?.rotateCameraLeft();
+                    }}
                     title="Girar câmera 90° para a esquerda"
                   >
                     ↺ 90°
                   </button>
                   <button
+                    id="btn-cam-elevation"
+                    type="button"
+                    className={`scene3d-cam-btn ${
+                      sessionState.cameraElevation !== 'normal' ? 'scene3d-cam-btn-active' : ''
+                    }`}
+                    onClick={() => {
+                      soundManager.playUiClick('camera');
+                      sessionRef.current?.cycleCameraElevation();
+                    }}
+                    title="Mudar altura da câmera (Normal / Alto / Topo) para ver por cima das árvores"
+                  >
+                    {ELEVATION_LABELS[sessionState.cameraElevation]}
+                  </button>
+                  <button
                     id="btn-cam-reset"
                     type="button"
                     className="scene3d-cam-btn"
-                    onClick={() => sessionRef.current?.resetCameraOrbit()}
-                    title="Voltar câmera para o ângulo inicial"
+                    onClick={() => {
+                      soundManager.playUiClick('camera');
+                      sessionRef.current?.resetCameraOrbit();
+                    }}
+                    title="Voltar câmera para o ângulo e altura iniciais (ou arraste no 3D para girar livremente!)"
                     aria-label="Resetar câmera"
                   >
                     ⟳
@@ -435,7 +613,10 @@ export function App() {
                     id="btn-cam-right"
                     type="button"
                     className="scene3d-cam-btn"
-                    onClick={() => sessionRef.current?.rotateCameraRight()}
+                    onClick={() => {
+                      soundManager.playUiClick('camera');
+                      sessionRef.current?.rotateCameraRight();
+                    }}
                     title="Girar câmera 90° para a direita"
                   >
                     ↻ 90°
@@ -443,13 +624,65 @@ export function App() {
                 </>
               )}
             </div>
+            <CatMascotWidget
+              mood={(() => {
+                if (sessionState.lastResult?.passed) return 'happy';
+                if (activeHint) return 'hint';
+                if (sessionState.errorMessage) {
+                  const msg = sessionState.errorMessage.toLowerCase();
+                  if (msg.includes('poça') || msg.includes('água') || msg.includes('cão')) {
+                    return 'scared';
+                  }
+                  return 'dizzy';
+                }
+                if (sessionState.status === 'RUNNING') return 'determined';
+                if (sessionState.status === 'STEP_PAUSED' || sessionState.status === 'FAILED') {
+                  return 'curious';
+                }
+                return 'neutral';
+              })() as CatMood}
+              isHardcore={isHardcore}
+              speechText={
+                activeHint ??
+                (sessionState.lastResult?.passed
+                  ? sessionState.lastResult.stars === 3
+                    ? 'Miau!! 3 estrelas! Você mandou super bem! ✨'
+                    : 'Conseguimos chegar na caminha! Que tal tentar 3★?'
+                  : null)
+              }
+              speechTone={
+                sessionState.lastResult?.passed
+                  ? 'cheer'
+                  : activeHint
+                    ? 'hint'
+                    : 'cheer'
+              }
+              onClickMascot={() => {
+                soundManager.playMeow('call');
+                if (!activeHint) {
+                  handleRequestHint();
+                } else {
+                  setActiveHint(null);
+                }
+              }}
+              onDismissSpeech={() => setActiveHint(null)}
+            />
             <FeedbackOverlay
               result={sessionState.lastResult}
               codingMode={sessionState.codingMode}
               errorMessage={sessionState.errorMessage}
-              activeHint={activeHint}
+              activeHint={null}
               hasNextLevel={nextLevel !== null}
-              onRetry={() => sessionRef.current?.reset()}
+              onStarReveal={(starIndex) => {
+                if (starIndex === 1 || starIndex === 2 || starIndex === 3) {
+                  soundManager.playStarReveal(starIndex);
+                }
+              }}
+              onRequestHint={handleRequestHint}
+              onRetry={() => {
+                soundManager.playUiClick('reset');
+                sessionRef.current?.reset();
+              }}
               onNextLevel={() => {
                 if (nextLevel) handleSelectLevel(nextLevel);
               }}
@@ -462,6 +695,7 @@ export function App() {
             <PythonPanel
               lines={sessionState.pythonProjection.lines}
               activeLines={sessionState.activeLines}
+              hoveredBlockId={sessionState.hoveredBlockId}
               isOpen={isPythonOpen || mobileTab === 'python'}
               onToggle={() => setIsPythonOpen((prev) => !prev)}
               onHoverBlock={(blockId) => {
@@ -477,10 +711,12 @@ export function App() {
         levels={ALL_LEVELS}
         currentLevelId={sessionState.level.id}
         codingMode={sessionState.codingMode}
+        theme={sessionState.level.theme}
         starsByLevel={starsByLevel}
         hardcoreStarsByLevel={hardcoreStarsByLevel}
         onSelectLevel={handleSelectLevel}
         onToggleCodingMode={handleToggleCodingMode}
+        onUiClick={() => soundManager.playUiClick('tab')}
         onClose={() => setIsLevelSelectOpen(false)}
       />
     </>

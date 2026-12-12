@@ -7,6 +7,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react';
+import type { CodingMode, ExecutionStatus, LevelTheme } from '../types';
 import styles from './SplitLayout.module.css';
 
 export type MobilePaneTab = 'blocks' | 'stage' | 'python';
@@ -25,6 +26,9 @@ export interface SplitLayoutProps {
   initialLeftPercent?: number;
   initialPythonHeight?: number;
   onPaneResize?: () => void;
+  theme?: LevelTheme;
+  codingMode?: CodingMode;
+  executionStatus?: ExecutionStatus;
 }
 
 const MIN_LEFT_PERCENT = 32;
@@ -54,6 +58,9 @@ export function SplitLayout({
   initialLeftPercent = 48,
   initialPythonHeight = 185,
   onPaneResize,
+  theme = 'meadow',
+  codingMode = 'blocks',
+  executionStatus = 'IDLE',
 }: SplitLayoutProps) {
   const [leftPercent, setLeftPercent] = useState<number>(() => clampPercent(initialLeftPercent));
   const [pythonHeight, setPythonHeight] = useState<number>(() =>
@@ -149,7 +156,12 @@ export function SplitLayout({
   };
 
   return (
-    <div className={styles.shell}>
+    <div
+      className={styles.shell}
+      data-theme={theme}
+      data-coding-mode={codingMode}
+      data-exec-status={executionStatus}
+    >
       <header className={styles.topBar}>
         {header}
         {toolbar}

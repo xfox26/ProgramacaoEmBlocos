@@ -1,4 +1,10 @@
-import type { CodingMode, ExecutionSpeed, ExecutionStatus, LoopIterationInfo } from '../types';
+import type {
+  CodingMode,
+  ExecutionSpeed,
+  ExecutionStatus,
+  GraphicsQuality,
+  LoopIterationInfo,
+} from '../types';
 import styles from './Toolbar.module.css';
 
 export interface ToolbarProps {
@@ -7,6 +13,9 @@ export interface ToolbarProps {
   speed: ExecutionSpeed;
   blocksUsed: number;
   isMuted: boolean;
+  sfxEnabled?: boolean;
+  musicEnabled?: boolean;
+  graphicsQuality?: GraphicsQuality;
   isPythonOpen: boolean;
   loopInfo?: LoopIterationInfo;
   onRun: () => void;
@@ -15,14 +24,23 @@ export interface ToolbarProps {
   onClearBlocks: () => void;
   onSpeedChange: (speed: ExecutionSpeed) => void;
   onToggleMute: () => void;
+  onToggleSfx?: () => void;
+  onToggleMusic?: () => void;
+  onToggleQuality?: () => void;
   onTogglePython: () => void;
   onToggleCodingMode: () => void;
+  onUiClick?: () => void;
 }
 
-const SPEED_OPTIONS: Array<{ value: ExecutionSpeed; label: string; shortLabel: string }> = [
-  { value: 'slow', label: 'Lento', shortLabel: '0.5×' },
-  { value: 'normal', label: 'Normal', shortLabel: '1×' },
-  { value: 'fast', label: 'Rápido', shortLabel: '2×' },
+const SPEED_OPTIONS: Array<{
+  value: ExecutionSpeed;
+  icon: string;
+  label: string;
+  title: string;
+}> = [
+  { value: 'slow', icon: '🐢', label: '0.5×', title: 'Velocidade Lenta (0.5×)' },
+  { value: 'normal', icon: '🐱', label: '1×', title: 'Velocidade Normal (1×)' },
+  { value: 'fast', icon: '⚡', label: '2×', title: 'Velocidade Turbo (2×)' },
 ];
 
 export function Toolbar({
@@ -31,6 +49,9 @@ export function Toolbar({
   speed,
   blocksUsed,
   isMuted,
+  sfxEnabled,
+  musicEnabled,
+  graphicsQuality = 'high',
   isPythonOpen,
   loopInfo,
   onRun,
@@ -39,13 +60,45 @@ export function Toolbar({
   onClearBlocks,
   onSpeedChange,
   onToggleMute,
+  onToggleSfx,
+  onToggleMusic,
+  onToggleQuality,
   onTogglePython,
   onToggleCodingMode,
+  onUiClick,
 }: ToolbarProps) {
   const isRunning = status === 'RUNNING';
   const isStepPaused = status === 'STEP_PAUSED';
   const isBusy = isRunning || isStepPaused;
   const isHardcore = codingMode === 'python_hardcore';
+  const isReadyToRun = status === 'IDLE' && blocksUsed > 0;
+
+  const effectiveSfxEnabled = sfxEnabled ?? !isMuted;
+  const effectiveMusicEnabled = musicEnabled ?? !isMuted;
+  const isLowQuality = graphicsQuality === 'low';
+
+  const handleToggleSfx = () => {
+    onUiClick?.();
+    if (onToggleSfx) {
+      onToggleSfx();
+    } else {
+      onToggleMute();
+    }
+  };
+
+  const handleToggleMusic = () => {
+    onUiClick?.();
+    if (onToggleMusic) {
+      onToggleMusic();
+    } else {
+      onToggleMute();
+    }
+  };
+
+  const handleToggleQuality = () => {
+    onUiClick?.();
+    onToggleQuality?.();
+  };
 
   return (
     <div className={styles.toolbar} role="toolbar" aria-label="Controles de execução">
@@ -53,8 +106,11 @@ export function Toolbar({
         <button
           id="btn-run"
           type="button"
-          className={`${styles.btn} ${styles.btnRun}`}
-          onClick={onRun}
+          className={`${styles.btn} ${styles.btnRun} ${isReadyToRun ? styles.btnRunReady : ''}`}
+          onClick={() => {
+            onUiClick?.();
+            onRun();
+          }}
           disabled={isRunning}
           title={isHardcore ? 'Executar código Python (Ctrl+Enter)' : 'Executar blocos (Ctrl+Enter)'}
         >
@@ -66,7 +122,10 @@ export function Toolbar({
           id="btn-step"
           type="button"
           className={`${styles.btn} ${styles.btnStep}`}
-          onClick={onStep}
+          onClick={() => {
+            onUiClick?.();
+            onStep();
+          }}
           disabled={isRunning}
           title="Executar um comando por vez"
         >
@@ -77,8 +136,11 @@ export function Toolbar({
         <button
           id="btn-reset"
           type="button"
-          className={`${styles.btn} ${styles.btnReset}`}
-          onClick={onReset}
+          className={`${styles.btn} ${isBusy ? styles.btnStop : styles.btnReset}`}
+          onClick={() => {
+            onUiClick?.();
+            onReset();
+          }}
           title="Parar e voltar o gatinho ao início (Esc)"
         >
           <span aria-hidden="true">⏹</span>
@@ -89,7 +151,10 @@ export function Toolbar({
           id="btn-clear-blocks"
           type="button"
           className={`${styles.btn} ${styles.btnSecondary}`}
-          onClick={onClearBlocks}
+          onClick={() => {
+            onUiClick?.();
+            onClearBlocks();
+          }}
           disabled={isBusy || blocksUsed === 0}
           title={isHardcore ? 'Limpar código Python desta fase' : 'Limpar todos os blocos desta fase'}
         >
@@ -118,7 +183,10 @@ export function Toolbar({
           }`}
           aria-pressed={isHardcore}
           disabled={isBusy}
-          onClick={onToggleCodingMode}
+          onClick={() => {
+            onUiClick?.();
+            onToggleCodingMode();
+          }}
           title={
             isHardcore
               ? 'Voltar para o modo de programação em Blocos'
@@ -130,7 +198,6 @@ export function Toolbar({
         </button>
 
         <div className={styles.speedGroup} role="group" aria-label="Velocidade da animação">
-          <span className={styles.speedLabel}>Velocidade:</span>
           {SPEED_OPTIONS.map((option) => (
             <button
               key={option.value}
@@ -140,26 +207,91 @@ export function Toolbar({
                 speed === option.value ? styles.speedBtnActive : ''
               }`}
               aria-pressed={speed === option.value}
-              onClick={() => onSpeedChange(option.value)}
-              title={`Velocidade: ${option.label}`}
+              onClick={() => {
+                onUiClick?.();
+                onSpeedChange(option.value);
+              }}
+              title={option.title}
             >
-              <span className={styles.labelDesktop}>{option.label}</span>
-              <span className={styles.labelCompact}>{option.shortLabel}</span>
+              <span aria-hidden="true">{option.icon}</span>
+              <span>{option.label}</span>
             </button>
           ))}
         </div>
 
-        <button
-          id="btn-toggle-mute"
-          type="button"
-          className={`${styles.btnSecondary} ${styles.btn}`}
-          aria-pressed={isMuted}
-          onClick={onToggleMute}
-          title={isMuted ? 'Ativar sons' : 'Silenciar sons'}
-        >
-          <span aria-hidden="true">{isMuted ? '🔇' : '🔊'}</span>
-          <span className={styles.hideSmall}>{isMuted ? 'Mudo' : 'Som'}</span>
-        </button>
+        <div className={styles.utilityGroup} role="group" aria-label="Áudio e desempenho">
+          <button
+            id="btn-toggle-mute"
+            type="button"
+            className={`${styles.btn} ${styles.btnCompact} ${
+              effectiveSfxEnabled ? styles.btnAudioOn : styles.btnToggleOff
+            }`}
+            aria-pressed={effectiveSfxEnabled}
+            aria-label={
+              effectiveSfxEnabled ? 'Desativar efeitos sonoros (SFX)' : 'Ativar efeitos sonoros (SFX)'
+            }
+            onClick={handleToggleSfx}
+            title={
+              effectiveSfxEnabled
+                ? 'Efeitos sonoros (SFX) ligados — clique para silenciar'
+                : 'Efeitos sonoros (SFX) desligados — clique para ativar'
+            }
+          >
+            <span aria-hidden="true">{effectiveSfxEnabled ? '🔊' : '🔇'}</span>
+            <span className={styles.hideSmall}>SFX</span>
+          </button>
+
+          <button
+            id="btn-toggle-music"
+            type="button"
+            className={`${styles.btn} ${styles.btnCompact} ${
+              effectiveMusicEnabled ? styles.btnMusicOn : styles.btnToggleOff
+            }`}
+            aria-pressed={effectiveMusicEnabled}
+            aria-label={
+              effectiveMusicEnabled ? 'Desativar música de fundo' : 'Ativar música de fundo'
+            }
+            onClick={handleToggleMusic}
+            title={
+              effectiveMusicEnabled
+                ? 'Música de fundo ligada — clique para pausar'
+                : 'Música de fundo desligada — clique para tocar'
+            }
+          >
+            <span
+              className={!effectiveMusicEnabled ? styles.iconMuted : undefined}
+              aria-hidden="true"
+            >
+              🎵
+            </span>
+            <span className={styles.hideSmall}>
+              {effectiveMusicEnabled ? 'Música' : 'Sem música'}
+            </span>
+          </button>
+
+          <button
+            id="btn-toggle-quality"
+            type="button"
+            className={`${styles.btn} ${styles.btnCompact} ${
+              isLowQuality ? styles.btnQualityLow : styles.btnQualityHigh
+            }`}
+            aria-pressed={isLowQuality}
+            aria-label={
+              isLowQuality
+                ? 'Qualidade gráfica: Leve. Clique para mudar para Alto'
+                : 'Qualidade gráfica: Alto. Clique para mudar para Leve'
+            }
+            onClick={handleToggleQuality}
+            title={
+              isLowQuality
+                ? 'Qualidade Gráfica: Leve (otimizado para notebooks e tablets). Clique para voltar ao modo Alto.'
+                : 'Qualidade Gráfica: Alto (sombras e efeitos completos). Clique para ativar modo Leve em notebooks e tablets.'
+            }
+          >
+            <span aria-hidden="true">{isLowQuality ? '🍃' : '⚡'}</span>
+            <span className={styles.hideSmall}>{isLowQuality ? 'Leve' : 'Alto'}</span>
+          </button>
+        </div>
 
         {!isHardcore ? (
           <button
@@ -169,7 +301,10 @@ export function Toolbar({
               isPythonOpen ? styles.btnActive : ''
             }`}
             aria-expanded={isPythonOpen}
-            onClick={onTogglePython}
+            onClick={() => {
+              onUiClick?.();
+              onTogglePython();
+            }}
             title={
               isPythonOpen ? 'Ocultar painel de código Python' : 'Mostrar painel de código Python'
             }

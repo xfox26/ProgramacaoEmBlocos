@@ -10,7 +10,7 @@ interface ToolboxCategorySpec {
 const TOOLBOX_CATEGORIES: readonly ToolboxCategorySpec[] = [
   {
     name: '🐾 Movimento',
-    colour: '#4C97FF',
+    colour: '#3B82F6',
     blocks: [
       'andar',
       'virar_esquerda',
@@ -28,22 +28,22 @@ const TOOLBOX_CATEGORIES: readonly ToolboxCategorySpec[] = [
   },
   {
     name: '✨ Ações',
-    colour: '#0FBD8C',
+    colour: '#10B981',
     blocks: ['pular', 'pegar', 'soltar'],
   },
   {
     name: '🕵️ Furtivo',
-    colour: '#7C65E3',
+    colour: '#6366F1',
     blocks: ['esconder', 'esperar', 'miar', 'empurrar', 'puxar'],
   },
   {
     name: '🔁 Controle',
-    colour: '#FFAB19',
+    colour: '#F59E0B',
     blocks: ['repita', 'repita_expr', 'enquanto_nao_meta', 'se_faca', 'se_senao'],
   },
   {
     name: '👀 Sensores',
-    colour: '#5CB1D6',
+    colour: '#06B6D4',
     blocks: [
       'sensor_caminho_livre',
       'sensor_obstaculo_frente',
@@ -54,12 +54,12 @@ const TOOLBOX_CATEGORIES: readonly ToolboxCategorySpec[] = [
   },
   {
     name: '📦 Variáveis',
-    colour: '#FF8C1A',
+    colour: '#F43F5E',
     blocks: ['definir_variavel', 'mudar_variavel', 'ler_variavel', 'valor_numero', 'soma_num'],
   },
   {
     name: '📘 Funções',
-    colour: '#9966FF',
+    colour: '#A855F7',
     blocks: [
       'definir_rotina',
       'chamar_rotina',
@@ -191,7 +191,7 @@ export function buildToolboxConfig(
     categories.push({
       kind: 'category',
       name: '🧩 Outros',
-      colour: '#7C65E3',
+      colour: '#6366F1',
       contents: remaining.map((b) => buildBlockItem(b, hasNumberBlock)),
     });
   }

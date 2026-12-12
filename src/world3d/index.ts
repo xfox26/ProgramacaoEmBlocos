@@ -1,6 +1,11 @@
-export { Scene3DController } from './Scene3DController';
+export {
+  Scene3DController,
+  type Scene3DControllerOptions,
+  type SceneAudioEvent,
+} from './Scene3DController';
 export {
   Animator3D,
+  type ActionImpactType,
   type AnimatorHooks,
   easeInOutQuad,
   normalizePoseYaw,
@@ -48,8 +53,12 @@ export {
   clampCameraOffset,
   computeAspectDistanceScale,
   computeOrbitCameraPosition,
+  computeSphericalOrbitCameraPosition,
   computeThirdPersonCamera,
   computeTopDownPeekCamera,
   createOrbitState,
   quarterTurnsToRadians,
+  snapOrbitToNearestQuarterTurn,
 } from './cameraRig';
+export { buildHorizonBackdrop, type HorizonBackdropHandle } from './HorizonBackdrop3D';
+export { AmbientVfx3D } from './AmbientVfx3D';

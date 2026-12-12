@@ -22,6 +22,12 @@ export type ExecutionMode = 'RUN' | 'STEP';
 
 export type CodingMode = 'blocks' | 'python_hardcore';
 
+export type GraphicsQuality = 'high' | 'low';
+
+export type CameraElevationPreset = 'normal' | 'high' | 'top';
+
+export type CatMood = 'neutral' | 'curious' | 'determined' | 'scared' | 'dizzy' | 'happy' | 'hint';
+
 export type ActionOutcomeStatus =
   | 'SUCCESS'
   | 'COLLECTED'

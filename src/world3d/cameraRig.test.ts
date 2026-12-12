@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ELEVATION_PRESET_RADIANS,
+  MAX_PITCH_RAD,
+  MAX_ZOOM,
+  MIN_PITCH_RAD,
+  MIN_ZOOM,
   clampCameraOffset,
   computeAspectDistanceScale,
   computeOrbitCameraPosition,
+  computeSphericalOrbitCameraPosition,
   computeThirdPersonCamera,
   computeTopDownPeekCamera,
   createOrbitState,
   quarterTurnsToRadians,
+  snapOrbitToNearestQuarterTurn,
 } from './cameraRig';
 
 describe('cameraRig (Etapa 2.1)', () => {
@@ -82,5 +89,90 @@ describe('cameraRig (Etapa 2.1)', () => {
     expect(topDown.lookAt).toEqual([0, 0, 0]);
     expect(topDown.position[1]).toBeGreaterThan(14);
     expect(topDown.position[2]).toBeGreaterThan(0);
+  });
+
+  it('calcula órbita esférica livre respeitando raio base, presets de elevação e clamping de pitch/zoom/altura mínima', () => {
+    const target: [number, number, number] = [2, 0, 2];
+    const baseOffset: [number, number, number] = [0, 7, 7];
+    const baseRadius = Math.hypot(7, 7);
+
+    // Sem override de pitch e com zoom=1, coincide com computeOrbitCameraPosition
+    const defaultSpherical = computeSphericalOrbitCameraPosition(target, baseOffset, 0);
+    const legacyOrbit = computeOrbitCameraPosition(target, baseOffset, 0);
+    expect(defaultSpherical[0]).toBeCloseTo(legacyOrbit[0], 5);
+    expect(defaultSpherical[1]).toBeCloseTo(legacyOrbit[1], 5);
+    expect(defaultSpherical[2]).toBeCloseTo(legacyOrbit[2], 5);
+
+    // Elevação pelos presets sobe Y e aproxima horizontalmente preservando raio esférico
+    const normalPos = computeSphericalOrbitCameraPosition(
+      target,
+      baseOffset,
+      0,
+      ELEVATION_PRESET_RADIANS.normal,
+    );
+    const highPos = computeSphericalOrbitCameraPosition(
+      target,
+      baseOffset,
+      0,
+      ELEVATION_PRESET_RADIANS.high,
+    );
+    const topPos = computeSphericalOrbitCameraPosition(
+      target,
+      baseOffset,
+      0,
+      ELEVATION_PRESET_RADIANS.top,
+    );
+    expect(highPos[1]).toBeGreaterThan(normalPos[1]);
+    expect(topPos[1]).toBeGreaterThan(highPos[1]);
+    expect(Math.hypot(topPos[0] - target[0], topPos[1] - target[1], topPos[2] - target[2])).toBeCloseTo(
+      baseRadius,
+      5,
+    );
+
+    // Clamping de pitch abaixo de MIN_PITCH_RAD e acima de MAX_PITCH_RAD
+    const pitchTooLow = computeSphericalOrbitCameraPosition(target, baseOffset, 0, 0.05);
+    const pitchAtMin = computeSphericalOrbitCameraPosition(target, baseOffset, 0, MIN_PITCH_RAD);
+    expect(pitchTooLow).toEqual(pitchAtMin);
+
+    const pitchTooHigh = computeSphericalOrbitCameraPosition(target, baseOffset, 0, 2.5);
+    const pitchAtMax = computeSphericalOrbitCameraPosition(target, baseOffset, 0, MAX_PITCH_RAD);
+    expect(pitchTooHigh).toEqual(pitchAtMax);
+
+    // Clamping de zoom em [MIN_ZOOM, MAX_ZOOM]
+    const zoomTooClose = computeSphericalOrbitCameraPosition(target, baseOffset, 0, 0.8, 1, 0.1);
+    const zoomAtMin = computeSphericalOrbitCameraPosition(target, baseOffset, 0, 0.8, 1, MIN_ZOOM);
+    expect(zoomTooClose).toEqual(zoomAtMin);
+
+    const zoomTooFar = computeSphericalOrbitCameraPosition(target, baseOffset, 0, 0.8, 1, 5);
+    const zoomAtMax = computeSphericalOrbitCameraPosition(target, baseOffset, 0, 0.8, 1, MAX_ZOOM);
+    expect(zoomTooFar).toEqual(zoomAtMax);
+
+    // Altura mínima segura >= 3 mesmo com baseOffset compacto, pitch mínimo e zoom mínimo
+    const compactLow = computeSphericalOrbitCameraPosition(
+      [0, 0, 0],
+      [0, 3, 3],
+      0.5,
+      MIN_PITCH_RAD,
+      1,
+      MIN_ZOOM,
+    );
+    expect(compactLow[1]).toBeGreaterThanOrEqual(3);
+  });
+
+  it('alinha ângulos livres para o múltiplo de 90° mais próximo com snapOrbitToNearestQuarterTurn', () => {
+    const q = Math.PI / 2;
+
+    expect(snapOrbitToNearestQuarterTurn(0.18, 0)).toBe(0);
+    expect(snapOrbitToNearestQuarterTurn(-0.12, 0)).toBe(0);
+    expect(snapOrbitToNearestQuarterTurn(0.18, 1)).toBeCloseTo(q, 6);
+    expect(snapOrbitToNearestQuarterTurn(0.18, -1)).toBeCloseTo(-q, 6);
+
+    // Ângulo próximo a 90° (~65°) alinha para 90° (step 0) ou avança para 180° (step +1) / 0° (step -1)
+    expect(snapOrbitToNearestQuarterTurn(1.13, 0)).toBeCloseTo(q, 6);
+    expect(snapOrbitToNearestQuarterTurn(1.13, 1)).toBeCloseTo(2 * q, 6);
+    expect(snapOrbitToNearestQuarterTurn(1.13, -1)).toBe(0);
+
+    // Preserva voltas acumuladas sem saltos bruscos de 360°
+    expect(snapOrbitToNearestQuarterTurn(4.1 * q, 1)).toBeCloseTo(5 * q, 6);
   });
 });

@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { Free360LevelDefinition } from '../types';
+import type { Free360LevelDefinition, LevelTheme } from '../types';
 import { buildFree360Level3D } from './Free360Builder3D';
 import { TrailRenderer3D } from './TrailRenderer3D';
 
-function createTestFree360Level(): Free360LevelDefinition {
+function createTestFree360Level(theme: LevelTheme = 'park'): Free360LevelDefinition {
   return {
-    id: 'g-builder-test',
+    id: `g-builder-test-${theme}`,
     order: 101,
     blockGroup: 'G',
     missionCode: 'G.1',
@@ -14,7 +14,7 @@ function createTestFree360Level(): Free360LevelDefinition {
     subtitle: 'Teste do construtor 3D 360°.',
     hint: 'Dica.',
     movementMode: 'free360',
-    theme: 'park',
+    theme,
     cameraMode: 'third_person',
     world: {
       bounds: { width: 14, depth: 12 },
@@ -55,6 +55,57 @@ describe('Free360Builder3D e TrailRenderer3D (Etapa 11.1)', () => {
     expect(built.collectibles.has('fish-b')).toBe(true);
     expect(built.goalBeacon).toBeDefined();
     expect(built.root.children.length).toBeGreaterThan(5);
+  });
+
+  it('constrói poças orgânicas, grama instanciada, bandeirinhas e vegetação por bioma (beach, park, night)', () => {
+    const parkBuilt = buildFree360Level3D(createTestFree360Level('park'));
+    const beachBuilt = buildFree360Level3D(createTestFree360Level('beach'));
+    const nightBuilt = buildFree360Level3D(createTestFree360Level('night'));
+
+    const inspect = (root: THREE.Object3D) => {
+      const variants = new Set<string>();
+      const decors = new Set<string>();
+      let organicPuddles = 0;
+      let instancedCount = 0;
+      root.traverse((obj) => {
+        if (typeof obj.userData.biomeVariant === 'string') variants.add(obj.userData.biomeVariant);
+        if (typeof obj.userData.biomeDecor === 'string') decors.add(obj.userData.biomeDecor);
+        if (obj.userData.isOrganicPuddle) organicPuddles += 1;
+        if (obj instanceof THREE.InstancedMesh && obj.userData.isWindFoliage) {
+          instancedCount += 1;
+          expect(obj.castShadow).toBe(false);
+        }
+      });
+      return { variants, decors, organicPuddles, instancedCount };
+    };
+
+    const parkInfo = inspect(parkBuilt.root);
+    const beachInfo = inspect(beachBuilt.root);
+    const nightInfo = inspect(nightBuilt.root);
+
+    expect(parkInfo.variants.has('flowering-tree')).toBe(true);
+    expect(beachInfo.variants.has('palm')).toBe(true);
+    expect(beachInfo.decors.has('seashell')).toBe(true);
+    expect(nightInfo.variants.has('night-pine')).toBe(true);
+    expect(nightInfo.decors.has('glow-mushroom')).toBe(true);
+    expect(nightInfo.decors.has('warm-lantern')).toBe(true);
+
+    for (const [built, info] of [
+      [parkBuilt, parkInfo],
+      [beachBuilt, beachInfo],
+      [nightBuilt, nightInfo],
+    ] as const) {
+      expect(info.organicPuddles).toBe(1);
+      expect(info.instancedCount).toBeGreaterThanOrEqual(1);
+      expect(built.puddleRipples.length).toBe(2);
+      expect(built.windCanopies.length).toBeGreaterThanOrEqual(2);
+      expect(built.windFlags.length).toBeGreaterThanOrEqual(2);
+      expect(built.shaderTimeUniforms.length).toBeGreaterThanOrEqual(1);
+      expect(built.occludables.length).toBe(3);
+      for (const occ of built.occludables) {
+        expect(occ.userData.occludable).toBe(true);
+      }
+    }
   });
 
   it('adiciona, limpa e descarta segmentos de rastro 3D no piso', () => {

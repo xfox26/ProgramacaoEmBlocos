@@ -24,7 +24,8 @@ body,
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background-color: #fdf8f0;
+  background-color: var(--color-workspace-bg, #fdf9f1);
+  transition: background-color 0.25s ease;
 }
 
 .blockly-toolbox-bar {
@@ -35,12 +36,15 @@ body,
   padding: 5px 10px;
   background-color: var(--color-surface-soft);
   border-bottom: 1.5px solid var(--color-border-warm);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .blockly-toolbox-bar-label {
   font-size: 0.76rem;
   font-weight: 800;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary, var(--color-text-muted));
   white-space: nowrap;
 }
 
@@ -50,8 +54,11 @@ body,
   gap: 2px;
   padding: 2px;
   border-radius: 10px;
-  background-color: #ebe2d3;
+  background-color: var(--color-toggle-track, #ebe2d3);
   border: 1px solid var(--color-border-warm);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .blockly-group-btn {
@@ -62,17 +69,20 @@ body,
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary, var(--color-text-muted));
   font-family: inherit;
   font-size: 0.76rem;
   font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease,
+    box-shadow 0.14s ease;
 }
 
 .blockly-group-btn:hover:not(:disabled) {
-  color: var(--color-text-main);
+  color: var(--color-text-primary, var(--color-text-main));
 }
 
 .blockly-group-btn:disabled {
@@ -86,12 +96,36 @@ body,
   box-shadow: 0 1px 4px rgba(44, 42, 41, 0.12);
 }
 
+[data-theme='night'] .blockly-group-btn-active {
+  background-color: var(--color-surface-soft);
+  color: #ffd43b;
+  box-shadow:
+    0 1px 6px rgba(5, 10, 22, 0.45),
+    inset 0 0 0 1px rgba(255, 212, 59, 0.35);
+}
+
 .blockly-host {
   flex: 1 1 auto;
   width: 100%;
   height: 100%;
   min-height: 0;
   position: relative;
+  background-color: var(--color-workspace-bg, #fdf9f1);
+  background-image: radial-gradient(
+    circle,
+    var(--color-workspace-dot, rgba(180, 160, 128, 0.34)) 1.35px,
+    transparent 1.35px
+  );
+  background-size: 22px 22px;
+  transition: background-color 0.25s ease;
+}
+
+.blockly-host .blocklySvg {
+  background-color: transparent !important;
+}
+
+.blockly-host .blocklyMainBackground {
+  stroke: none !important;
 }
 
 .blockly-locked .blocklyFlyout,
@@ -107,6 +141,9 @@ body,
 .blocklyToolbox {
   border-right: 1.5px solid var(--color-border-warm);
   padding: 6px 4px;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .blocklyTreeRow {
@@ -118,9 +155,64 @@ body,
 }
 
 .blocklyTreeLabel {
-  font-family: var(--font-ui) !important;
-  font-size: 0.82rem !important;
-  font-weight: 800 !important;
+  font-family: var(--font-display) !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+}
+
+[data-theme='night'] .blocklyTreeLabel {
+  color: #eef4ff !important;
+}
+
+[data-theme='night'] .blocklyTreeRow:hover {
+  background-color: rgba(92, 225, 230, 0.14) !important;
+}
+
+[data-theme='night'] .blocklyTreeSelected {
+  background-color: rgba(255, 212, 59, 0.22) !important;
+}
+
+[data-theme='night'] .blocklyFlyoutScrollbar .blocklyScrollbarHandle,
+[data-theme='night'] .blocklyScrollbarHandle {
+  fill: #4b6491;
+}
+
+/* Destaque de seleção e halo de execução de alto contraste (visível até sobre blocos amarelos/laranjas) */
+.blocklySelected > .blocklyPath {
+  stroke: #1e293b !important;
+  stroke-width: 3px !important;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.96))
+    drop-shadow(0 0 9px rgba(56, 189, 248, 0.9));
+}
+
+[data-theme='night'] .blocklySelected > .blocklyPath {
+  stroke: #ffd43b !important;
+  stroke-width: 3px !important;
+  filter: drop-shadow(0 0 5px rgba(255, 212, 59, 0.7))
+    drop-shadow(0 0 11px rgba(92, 225, 230, 0.85));
+}
+
+.blocklyHighlighted > .blocklyPath,
+.blockly-exec-highlight > .blocklyPath {
+  stroke: #ffffff !important;
+  stroke-width: 3.5px !important;
+  filter: drop-shadow(0 0 3px rgba(15, 23, 42, 0.92))
+    drop-shadow(0 0 10px rgba(14, 165, 233, 0.95))
+    drop-shadow(0 0 16px rgba(250, 204, 21, 0.72));
+  animation: blocklyExecGlow 0.95s ease-in-out infinite alternate;
+}
+
+@keyframes blocklyExecGlow {
+  from {
+    filter: drop-shadow(0 0 3px rgba(15, 23, 42, 0.92))
+      drop-shadow(0 0 9px rgba(14, 165, 233, 0.9))
+      drop-shadow(0 0 14px rgba(250, 204, 21, 0.6));
+  }
+  to {
+    filter: drop-shadow(0 0 4px rgba(15, 23, 42, 0.95))
+      drop-shadow(0 0 14px rgba(56, 189, 248, 1))
+      drop-shadow(0 0 20px rgba(250, 204, 21, 0.9));
+  }
 }
 
 @media (max-width: 560px) {
@@ -136,7 +228,7 @@ body,
   }
 
   .blocklyTreeLabel {
-    font-size: 0.74rem !important;
+    font-size: 0.75rem !important;
   }
 }
 
@@ -159,6 +251,9 @@ body,
   top: 12px;
   right: 12px;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
   gap: 6px;
   z-index: 4;
 }
@@ -166,34 +261,106 @@ body,
 .scene3d-cam-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 6px 10px;
+  gap: 5px;
+  padding: 6px 11px;
   border-radius: var(--radius-md);
-  border: 1.5px solid var(--color-border-warm);
-  background-color: rgba(255, 255, 255, 0.9);
+  border: 2px solid var(--color-border-warm);
+  background-color: rgba(255, 255, 255, 0.94);
   color: var(--color-text-main);
-  font-family: inherit;
+  font-family: var(--font-display);
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 3px 10px rgba(44, 42, 41, 0.12);
+  box-shadow:
+    0 var(--btn-depth, 3px) 0 var(--btn-shadow-warm, #d4c4ac),
+    0 6px 14px rgba(44, 42, 41, 0.14);
   backdrop-filter: blur(4px);
-  transition: transform 0.12s ease, background-color 0.15s ease;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
-.scene3d-cam-btn:hover {
+.scene3d-cam-btn:hover:not(:disabled) {
   background-color: var(--color-surface);
   transform: translateY(-1px);
+  box-shadow:
+    0 4px 0 var(--btn-shadow-warm, #d4c4ac),
+    0 8px 18px rgba(44, 42, 41, 0.16);
 }
 
-.scene3d-cam-btn:active {
-  transform: translateY(0);
+.scene3d-cam-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 var(--btn-depth-active, 1px) 0 var(--btn-shadow-warm, #d4c4ac);
 }
 
 .scene3d-cam-btn-active {
-  background-color: #eef5ff;
-  border-color: var(--color-sky-blue);
-  color: #1c5f94;
+  background-color: #dbeafe;
+  border-color: #3b82f6;
+  color: #1d4ed8;
+  box-shadow:
+    0 var(--btn-depth, 3px) 0 var(--btn-shadow-blue, #2563eb),
+    0 6px 14px rgba(37, 99, 235, 0.22);
+}
+
+.scene3d-cam-btn-active:hover:not(:disabled) {
+  background-color: #eff6ff;
+  box-shadow:
+    0 4px 0 var(--btn-shadow-blue, #2563eb),
+    0 8px 18px rgba(37, 99, 235, 0.25);
+}
+
+.scene3d-cam-btn-active:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 var(--btn-depth-active, 1px) 0 var(--btn-shadow-blue, #2563eb);
+}
+
+[data-theme='night'] .scene3d-cam-btn {
+  background-color: rgba(31, 45, 71, 0.92);
+  border-color: var(--color-border-warm);
+  color: var(--color-text-primary);
+  box-shadow:
+    0 var(--btn-depth, 3px) 0 #0e1626,
+    0 6px 16px rgba(5, 10, 22, 0.42);
+}
+
+[data-theme='night'] .scene3d-cam-btn:hover:not(:disabled) {
+  background-color: rgba(38, 54, 84, 0.96);
+  border-color: #5ce1e6;
+}
+
+[data-theme='night'] .scene3d-cam-btn-active {
+  background-color: rgba(20, 62, 92, 0.94);
+  border-color: #5ce1e6;
+  color: #e0fbff;
+  box-shadow:
+    0 var(--btn-depth, 3px) 0 #0e7490,
+    0 6px 16px rgba(92, 225, 230, 0.25);
+}
+
+.scene3d-camera-hint,
+.scene3d-drag-hint {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: rgba(30, 36, 48, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+  z-index: 3;
+  opacity: 0.85;
+  transition: opacity 0.25s ease;
 }
 
 @media (max-width: 600px) {
@@ -206,5 +373,13 @@ body,
   .scene3d-cam-btn {
     padding: 5px 8px;
     font-size: 0.76rem;
+  }
+
+  .scene3d-camera-hint,
+  .scene3d-drag-hint {
+    right: 8px;
+    bottom: 8px;
+    font-size: 0.68rem;
+    padding: 3px 8px;
   }
 }

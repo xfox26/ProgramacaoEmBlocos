@@ -66,4 +66,67 @@ describe('ParticleEffects (Etapa 10.5.1)', () => {
 
     effects.dispose();
   });
+
+  it('cria 2 anéis de onda concêntricos (RingGeometry) e gotículas em spawnWaterSplash', () => {
+    const scene = new THREE.Scene();
+    const effects = new ParticleEffects(scene);
+
+    effects.spawnWaterSplash(new THREE.Vector3(2, 0, 3));
+    // 2 anéis concêntricos + 12 gotículas em arco
+    expect(effects.getActiveCount()).toBe(14);
+
+    const group = scene.children[0] as THREE.Group;
+    const rings = group.children.filter(
+      (child) => child instanceof THREE.Mesh && child.geometry instanceof THREE.RingGeometry,
+    ) as THREE.Mesh[];
+    expect(rings).toHaveLength(2);
+
+    const initialScale0 = rings[0]!.scale.x;
+    const initialScale1 = rings[1]!.scale.x;
+
+    effects.update(0.2);
+    expect(rings[0]!.scale.x).toBeGreaterThan(initialScale0);
+    expect(rings[1]!.scale.x).toBeGreaterThan(initialScale1);
+
+    // Expira tudo sem erros
+    effects.update(1.0);
+    expect(effects.getActiveCount()).toBe(0);
+    effects.dispose();
+  });
+
+  it('cria raios radiais amarelos/brancos em spawnStartleBurst e aceita cor/contagem opcionais', () => {
+    const scene = new THREE.Scene();
+    const effects = new ParticleEffects(scene);
+
+    effects.spawnStartleBurst(new THREE.Vector3(0, 0, 0));
+    expect(effects.getActiveCount()).toBe(8);
+
+    const group = scene.children[0] as THREE.Group;
+    const firstRay = group.children[0] as THREE.Mesh;
+    const startDist = firstRay.position.distanceTo(new THREE.Vector3(0, 0.52, 0));
+
+    effects.update(0.15);
+    const laterDist = firstRay.position.distanceTo(new THREE.Vector3(0, 0.52, 0));
+    expect(laterDist).toBeGreaterThan(startDist);
+
+    effects.update(0.5);
+    expect(effects.getActiveCount()).toBe(0);
+
+    // Parâmetros opcionais de cor e contagem
+    effects.spawnCollectBurst(new THREE.Vector3(0, 0, 0), '#4da6e8');
+    expect(effects.getActiveCount()).toBe(10);
+    effects.spawnDustPuff(new THREE.Vector3(0, 0, 0), '#d9b382', 3);
+    expect(effects.getActiveCount()).toBe(13);
+
+    effects.clear();
+    effects.spawnVictoryConfetti(new THREE.Vector3(0, 0, 0));
+    expect(effects.getActiveCount()).toBe(24);
+    effects.update(0.3);
+    expect(effects.getActiveCount()).toBe(24);
+    effects.update(2.0);
+    expect(effects.getActiveCount()).toBe(0);
+
+    effects.dispose();
+  });
 });
+

@@ -5,8 +5,27 @@ import type {
   Free360ObstacleDefinition,
   LevelTheme,
 } from '../types';
-import { deterministicTileHash } from './LevelBuilder3D';
+import {
+  type FoliageInstanceSpec,
+  LevelAssetCache,
+  type PuddleRippleEffect,
+  type ShaderTimeUniform,
+  type WindCanopyTarget,
+  type WindFlagTarget,
+  buildInstancedFoliageMeshes,
+  createBiomeTreeVisual,
+  createGlowMushroomCluster,
+  createGoalCatBedVisual,
+  createOrganicPuddleVisual,
+  createSeashellCluster,
+  createWarmLanternVisual,
+  deterministicTileHash,
+  markObjectOccludable,
+} from './LevelBuilder3D';
 import { createCollectibleVisualGroup } from './itemMeshes';
+import { createSandTexture } from './proceduralTextures';
+import { type ThemeTerrainPalette, getSceneThemePreset } from './themePresets';
+import { createWindClockUniform } from './windShader';
 
 export interface BuiltFree360Level {
   root: THREE.Group;
@@ -14,41 +33,12 @@ export interface BuiltFree360Level {
   span: number;
   collectibles: Map<string, THREE.Group>;
   goalBeacon: THREE.Object3D;
+  occludables: THREE.Object3D[];
+  puddleRipples: PuddleRippleEffect[];
+  windCanopies: WindCanopyTarget[];
+  windFlags: WindFlagTarget[];
+  shaderTimeUniforms: ShaderTimeUniform[];
 }
-
-interface Free360Palette {
-  ground: string;
-  gridLine: string;
-  border: string;
-  fence: string;
-}
-
-const FREE360_PALETTES: Record<LevelTheme, Free360Palette> = {
-  meadow: {
-    ground: '#78d478',
-    gridLine: '#63be63',
-    border: '#9e7450',
-    fence: '#b07a49',
-  },
-  park: {
-    ground: '#82db80',
-    gridLine: '#6cc46a',
-    border: '#8e6b4f',
-    fence: '#9e6b3f',
-  },
-  beach: {
-    ground: '#f3dc9b',
-    gridLine: '#dfc47c',
-    border: '#cfa866',
-    fence: '#b8864c',
-  },
-  night: {
-    ground: '#4d8e7a',
-    gridLine: '#3d7765',
-    border: '#5e5057',
-    fence: '#7f6d73',
-  },
-};
 
 function createFloorRuler(
   width: number,
@@ -89,13 +79,23 @@ function createPerimeterFence(
   width: number,
   depth: number,
   fenceColor: string,
-): THREE.Group {
+  theme: LevelTheme,
+  cache: LevelAssetCache,
+): { group: THREE.Group; windFlags: WindFlagTarget[] } {
   const group = new THREE.Group();
+  const windFlags: WindFlagTarget[] = [];
   const halfW = width / 2;
   const halfD = depth / 2;
-  const postMat = new THREE.MeshStandardMaterial({ color: fenceColor, roughness: 0.84 });
-  const railMat = new THREE.MeshStandardMaterial({ color: fenceColor, roughness: 0.78 });
-  const postGeo = new THREE.BoxGeometry(0.14, 0.46, 0.14);
+  const woodTex = cache.getProceduralTexture('wood');
+  const postMat = cache.getStandardMaterial(fenceColor, 0.84, {
+    map: woodTex,
+    mapKey: 'wood',
+  });
+  const railMat = cache.getStandardMaterial(fenceColor, 0.78, {
+    map: woodTex,
+    mapKey: 'wood',
+  });
+  const postGeo = cache.getGeometry('free360-fence-post', () => new THREE.BoxGeometry(0.14, 0.46, 0.14));
 
   const railXGeo = new THREE.BoxGeometry(width, 0.08, 0.08);
   const railZGeo = new THREE.BoxGeometry(0.08, 0.08, depth);
@@ -130,48 +130,105 @@ function createPerimeterFence(
     }
   }
 
-  return group;
+  // Bandeirinhas festivas nos cantos traseiros da cerca articuladas ao vento
+  const flagColor =
+    theme === 'beach' ? '#ff758f' : theme === 'night' ? '#72efdd' : theme === 'park' ? '#ffd166' : '#ff922b';
+  const flagMat = cache.getStandardMaterial(flagColor, 0.52);
+  const poleGeo = cache.getGeometry('free360-flag-pole', () => new THREE.CylinderGeometry(0.022, 0.026, 0.56, 6));
+  const pennantGeo = cache.getGeometry('free360-flag-pennant', () => {
+    const g = new THREE.BoxGeometry(0.32, 0.18, 0.028);
+    g.translate(0.16, 0, 0);
+    return g;
+  });
+
+  const flagCorners: Array<[number, number, number]> = [
+    [-halfW, -halfD, 0.4],
+    [halfW, -halfD, 2.2],
+  ];
+  for (const [fx, fz, phase] of flagCorners) {
+    const pole = new THREE.Mesh(poleGeo, postMat);
+    pole.position.set(fx, 0.72, fz);
+    pole.castShadow = true;
+    group.add(pole);
+
+    const flag = new THREE.Mesh(pennantGeo, flagMat);
+    flag.position.set(fx, 0.91, fz);
+    flag.castShadow = true;
+    group.add(flag);
+    windFlags.push({ mesh: flag, phase });
+  }
+
+  return { group, windFlags };
 }
 
 function createFree360Obstacle(
   obs: Free360ObstacleDefinition,
   idx: number,
-): THREE.Group {
+  theme: LevelTheme,
+  palette: ThemeTerrainPalette,
+  cache: LevelAssetCache,
+): {
+  group: THREE.Group;
+  occludable: boolean;
+  ripples: PuddleRippleEffect[];
+  windCanopy?: WindCanopyTarget;
+} {
+  const r = Math.max(0.22, obs.radius);
+
+  if (obs.visual === 'tree') {
+    const radiusScale = Math.max(0.85, r / 0.52);
+    const builtTree = createBiomeTreeVisual(theme, obs.x, obs.z, radiusScale, palette, cache);
+    builtTree.group.name = `free360-obstacle-${obs.id}`;
+    builtTree.group.position.set(obs.x, 0, obs.z);
+    return {
+      group: builtTree.group,
+      occludable: true,
+      ripples: [],
+      windCanopy: {
+        object: builtTree.canopy,
+        phase: builtTree.phase,
+        strength: builtTree.swayStrength,
+      },
+    };
+  }
+
   const group = new THREE.Group();
   group.name = `free360-obstacle-${obs.id}`;
   group.position.set(obs.x, 0, obs.z);
 
   const h1 = deterministicTileHash(obs.x, obs.z, idx + 1);
+  const h3 = deterministicTileHash(obs.x, obs.z, idx + 3);
   const yaw = h1 * Math.PI * 2;
-  const r = Math.max(0.22, obs.radius);
 
   if (obs.visual === 'puddle') {
-    const puddle = new THREE.Mesh(
-      new THREE.CylinderGeometry(r * 0.96, r * 1.04, 0.05, 18),
-      new THREE.MeshStandardMaterial({ color: '#4fc3f7', roughness: 0.16, metalness: 0.12 }),
-    );
-    puddle.position.y = 0.03;
-    puddle.receiveShadow = true;
-    group.add(puddle);
-    return group;
+    const puddleScale = Math.max(0.75, r / 0.42);
+    const ripples = createOrganicPuddleVisual(group, obs.x, obs.z, puddleScale, palette, cache);
+    return { group, occludable: false, ripples };
   }
 
   if (obs.visual === 'log') {
     const log = new THREE.Mesh(
       new THREE.CylinderGeometry(0.16, 0.16, Math.max(0.9, r * 2), 10),
-      new THREE.MeshStandardMaterial({ color: '#8d5b36', roughness: 0.85, flatShading: true }),
+      cache.getStandardMaterial('#8d5b36', 0.85, {
+        flatShading: true,
+        map: cache.getProceduralTexture('wood'),
+        mapKey: 'wood',
+      }),
     );
     log.rotation.z = Math.PI / 2;
     log.position.y = 0.16;
     log.castShadow = true;
     group.add(log);
-    return group;
+    group.add(cache.createContactShadow(Math.max(0.85, r * 1.9), 0.014));
+    return { group, occludable: false, ripples: [] };
   }
 
   if (obs.visual === 'rock') {
+    const rockColor =
+      palette.rockColors[Math.floor(h3 * palette.rockColors.length)] ?? palette.rockColors[0];
     const rock = new THREE.Mesh(
       new THREE.DodecahedronGeometry(r * 0.92, 0),
-      new THREE.MeshStandardMaterial({ color: '#8a97ab', roughness: 0.84, flatShading: true }),
+      cache.getStandardMaterial(rockColor, 0.84, { flatShading: true }),
     );
     rock.position.y = r * 0.72;
     rock.rotation.set(h1 * 0.3, yaw, h1 * 0.2);
@@ -179,47 +236,52 @@ function createFree360Obstacle(
     rock.castShadow = true;
     rock.receiveShadow = true;
     group.add(rock);
-    return group;
+    group.add(cache.createContactShadow(r * 2.15, 0.014));
+
+    if (theme === 'beach') {
+      const shell = createSeashellCluster(obs.x, obs.z, cache);
+      shell.position.set(r * 0.8, 0.005, r * 0.55);
+      group.add(shell);
+    } else if (theme === 'night') {
+      const mushrooms = createGlowMushroomCluster(obs.x, obs.z, cache);
+      mushrooms.position.set(-r * 0.75, 0.004, r * 0.55);
+      group.add(mushrooms);
+    }
+
+    markObjectOccludable(group);
+    return { group, occludable: true, ripples: [] };
   }
 
-  if (obs.visual === 'bush') {
-    const bush = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(r * 0.9, 1),
-      new THREE.MeshStandardMaterial({ color: '#3ea85c', roughness: 0.78, flatShading: true }),
-    );
-    bush.position.y = r * 0.75;
-    bush.rotation.y = yaw;
-    bush.castShadow = true;
-    group.add(bush);
-    return group;
-  }
-
-  // Árvore estilizada proporcional ao raio do obstáculo
-  const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(r * 0.24, r * 0.34, 0.52, 7),
-    new THREE.MeshStandardMaterial({ color: '#8b5a2b', roughness: 0.9, flatShading: true }),
+  // Arbusto
+  const bushColor =
+    palette.bushColors[Math.floor(h3 * palette.bushColors.length)] ?? palette.bushColors[0];
+  const bush = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(r * 0.9, 1),
+    cache.getStandardMaterial(bushColor, 0.78, { flatShading: true }),
   );
-  trunk.position.y = 0.26;
-  trunk.castShadow = true;
-  group.add(trunk);
+  bush.position.y = r * 0.75;
+  bush.rotation.y = yaw;
+  bush.castShadow = true;
+  group.add(bush);
+  group.add(cache.createContactShadow(r * 2.1, 0.014));
 
-  const canopyMat = new THREE.MeshStandardMaterial({
-    color: '#399e5a',
-    roughness: 0.76,
-    flatShading: true,
-  });
-  const bottom = new THREE.Mesh(new THREE.ConeGeometry(r * 0.95, 0.72, 7), canopyMat);
-  bottom.position.y = 0.78;
-  bottom.castShadow = true;
-  group.add(bottom);
+  if (theme === 'night') {
+    const mushrooms = createGlowMushroomCluster(obs.x, obs.z, cache);
+    mushrooms.position.set(r * 0.7, 0.004, r * 0.5);
+    group.add(mushrooms);
+  }
 
-  const top = new THREE.Mesh(new THREE.ConeGeometry(r * 0.68, 0.56, 7), canopyMat);
-  top.position.y = 1.18;
-  top.castShadow = true;
-  group.add(top);
-
-  group.rotation.y = yaw;
-  return group;
+  markObjectOccludable(group);
+  return {
+    group,
+    occludable: true,
+    ripples: [],
+    windCanopy: {
+      object: bush,
+      phase: obs.x * 0.7 + obs.z * 0.5,
+      strength: 0.35,
+    },
+  };
 }
 
 function createFree360Collectible(item: Free360CollectibleDefinition): THREE.Group {
@@ -227,6 +289,7 @@ function createFree360Collectible(item: Free360CollectibleDefinition): THREE.Gro
   const baseY = (item.y ?? 0) + 0.34;
   wrapper.position.set(item.x, baseY, item.z);
   wrapper.userData.baseY = baseY;
+  wrapper.userData.floatPhase = deterministicTileHash(item.x, item.z, 23) * Math.PI * 2;
 
   const visual = createCollectibleVisualGroup(item.visual, item.color, 1.05);
   wrapper.add(visual);
@@ -254,9 +317,10 @@ function createFree360GoalPortal(
   gy: number,
   gz: number,
   radius: number,
+  cache: LevelAssetCache,
 ): { group: THREE.Group; beacon: THREE.Object3D } {
-  const group = new THREE.Group();
-  group.position.set(gx, gy, gz);
+  // Caminha objetivo unificada com o modo Grid (orelhinhas de gato + travesseiro fofo + estrela 5 pontas + contact shadow)
+  const { group, beacon } = createGoalCatBedVisual(gx, gy, gz, cache, 0.65);
 
   // Anel luminoso exatamente no raio de chegada da missão (ADR-018)
   const portalRing = new THREE.Mesh(
@@ -273,39 +337,95 @@ function createFree360GoalPortal(
   portalRing.position.y = 0.03;
   group.add(portalRing);
 
-  const rimMat = new THREE.MeshStandardMaterial({ color: '#ff8fab', roughness: 0.68 });
-  const cushionMat = new THREE.MeshStandardMaterial({ color: '#fff3d6', roughness: 0.85 });
+  return { group, beacon };
+}
 
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.095, 10, 24), rimMat);
-  rim.rotation.x = Math.PI / 2;
-  rim.position.y = 0.09;
-  rim.castShadow = true;
-  rim.receiveShadow = true;
-  group.add(rim);
+function populateFree360Foliage(
+  level: Free360LevelDefinition,
+  palette: ThemeTerrainPalette,
+  windTimeUniform: ShaderTimeUniform,
+  cache: LevelAssetCache,
+): THREE.InstancedMesh[] {
+  const { width, depth } = level.world.bounds;
+  const halfW = width / 2 - 0.75;
+  const halfD = depth / 2 - 0.75;
+  const grassSpecs: FoliageInstanceSpec[] = [];
+  const flowerSpecs: FoliageInstanceSpec[] = [];
 
-  const cushion = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.075, 18), cushionMat);
-  cushion.position.y = 0.055;
-  cushion.receiveShadow = true;
-  group.add(cushion);
+  const isClearSpot = (x: number, z: number): boolean => {
+    if (Math.hypot(x - level.world.goal.x, z - level.world.goal.z) < level.world.goal.radius + 0.4) {
+      return false;
+    }
+    if (Math.hypot(x - level.world.start.x, z - level.world.start.z) < 0.85) {
+      return false;
+    }
+    for (const obs of level.world.obstacles) {
+      if (Math.hypot(x - obs.x, z - obs.z) < obs.radius + 0.45) {
+        return false;
+      }
+    }
+    return true;
+  };
 
-  const beaconGroup = new THREE.Group();
-  const starMat = new THREE.MeshStandardMaterial({
-    color: '#ffd43b',
-    emissive: '#f59f00',
-    emissiveIntensity: 0.55,
-    roughness: 0.22,
-    metalness: 0.2,
-  });
-  const starA = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), starMat);
-  starA.scale.set(0.65, 1.25, 0.65);
-  const starB = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), starMat);
-  starB.scale.set(1.25, 0.65, 0.65);
-  beaconGroup.add(starA, starB);
-  beaconGroup.position.y = 0.65;
-  beaconGroup.userData.baseY = 0.65;
-  group.add(beaconGroup);
+  const flowerPalette =
+    level.theme === 'park'
+      ? ['#ffd166', '#ff99c8', '#fff5d6']
+      : level.theme === 'night'
+        ? ['#72efdd', '#c8b6ff', '#ffe699']
+        : level.theme === 'meadow'
+          ? ['#fff9db', '#ffd43b', '#ff8fab', '#c5a3ff']
+          : [];
 
-  return { group, beacon: beaconGroup };
+  for (let gz = Math.ceil(-halfD); gz <= Math.floor(halfD); gz += 1) {
+    for (let gx = Math.ceil(-halfW); gx <= Math.floor(halfW); gx += 1) {
+      const h = deterministicTileHash(gx, gz, 131);
+      const jitterX = (deterministicTileHash(gx, gz, 132) - 0.5) * 0.7;
+      const jitterZ = (deterministicTileHash(gx, gz, 133) - 0.5) * 0.7;
+      const wx = gx + jitterX;
+      const wz = gz + jitterZ;
+
+      if (!isClearSpot(wx, wz)) continue;
+
+      const grassChance = level.theme === 'beach' ? 0.16 : 0.52;
+      if (h < grassChance) {
+        const bladeColor = level.theme === 'beach' ? palette.tallGrassLight : palette.grassLight;
+        for (let b = 0; b < 3; b++) {
+          grassSpecs.push({
+            x: wx + (b - 1) * 0.036,
+            y: 0.008,
+            z: wz + (b % 2) * 0.025,
+            yaw: deterministicTileHash(gx, gz, 140 + b) * Math.PI * 2,
+            tiltX: (b % 2 === 0 ? 1 : -1) * 0.1,
+            tiltZ: (b - 1) * 0.18,
+            scaleX: 0.95,
+            scaleY: 0.9 + (b % 2) * 0.28,
+            scaleZ: 0.95,
+            colorHex: bladeColor,
+          });
+        }
+      }
+
+      if (flowerPalette.length > 0 && h > 0.74) {
+        const fc =
+          flowerPalette[Math.floor(deterministicTileHash(gx, gz, 150) * flowerPalette.length)] ??
+          flowerPalette[0]!;
+        flowerSpecs.push({
+          x: wx + 0.18,
+          y: 0.008,
+          z: wz - 0.14,
+          yaw: h * Math.PI * 2,
+          tiltX: 0.08,
+          tiltZ: -0.06,
+          scaleX: 1.0,
+          scaleY: 1.0,
+          scaleZ: 1.0,
+          colorHex: fc,
+        });
+      }
+    }
+  }
+
+  return buildInstancedFoliageMeshes(grassSpecs, [], flowerSpecs, windTimeUniform, cache);
 }
 
 /**
@@ -313,35 +433,102 @@ function createFree360GoalPortal(
  */
 export function buildFree360Level3D(level: Free360LevelDefinition): BuiltFree360Level {
   const { world } = level;
-  const palette = FREE360_PALETTES[level.theme] ?? FREE360_PALETTES.meadow;
+  const palette = getSceneThemePreset(level.theme).terrain;
+  const cache = new LevelAssetCache();
   const root = new THREE.Group();
   const collectibles = new Map<string, THREE.Group>();
+  const occludables: THREE.Object3D[] = [];
+  const puddleRipples: PuddleRippleEffect[] = [];
+  const windCanopies: WindCanopyTarget[] = [];
+  const windFlags: WindFlagTarget[] = [];
+  const shaderTimeUniforms: ShaderTimeUniform[] = [];
 
   const { width, depth } = world.bounds;
 
   // Plataforma contínua do campo aberto
   const baseBlock = new THREE.Mesh(
     new THREE.BoxGeometry(width + 0.5, 0.52, depth + 0.5),
-    new THREE.MeshStandardMaterial({ color: palette.border, roughness: 0.88 }),
+    cache.getStandardMaterial(palette.soil, 0.88),
   );
   baseBlock.position.set(0, -0.27, 0);
   baseBlock.receiveShadow = true;
   root.add(baseBlock);
 
-  const surface = new THREE.Mesh(
-    new THREE.BoxGeometry(width, 0.08, depth),
-    new THREE.MeshStandardMaterial({ color: palette.ground, roughness: 0.78 }),
-  );
+  const surfaceMat =
+    level.theme === 'beach'
+      ? (() => {
+          const sandTex = createSandTexture();
+          sandTex.repeat.set(Math.max(1, Math.round(width / 2)), Math.max(1, Math.round(depth / 2)));
+          return new THREE.MeshStandardMaterial({
+            color: palette.grassLight,
+            roughness: 0.82,
+            map: sandTex,
+          });
+        })()
+      : cache.getStandardMaterial(palette.grassLight, 0.78);
+
+  const surface = new THREE.Mesh(new THREE.BoxGeometry(width, 0.08, depth), surfaceMat);
   surface.position.set(0, -0.04, 0);
   surface.receiveShadow = true;
   root.add(surface);
 
-  root.add(createFloorRuler(width, depth, palette.gridLine));
-  root.add(createPerimeterFence(width, depth, palette.fence));
+  root.add(createFloorRuler(width, depth, palette.grassDark));
+
+  const builtFence = createPerimeterFence(width, depth, palette.fence, level.theme, cache);
+  windFlags.push(...builtFence.windFlags);
+  root.add(builtFence.group);
 
   world.obstacles.forEach((obs, idx) => {
-    root.add(createFree360Obstacle(obs, idx));
+    const builtObstacle = createFree360Obstacle(obs, idx, level.theme, palette, cache);
+    if (builtObstacle.occludable) {
+      occludables.push(builtObstacle.group);
+    }
+    if (builtObstacle.ripples.length > 0) {
+      puddleRipples.push(...builtObstacle.ripples);
+    }
+    if (builtObstacle.windCanopy) {
+      windCanopies.push(builtObstacle.windCanopy);
+    }
+    root.add(builtObstacle.group);
   });
+
+  // Grama & florzinhas instanciadas com shader de vento no campo aberto
+  const windTimeUniform = createWindClockUniform(0);
+  const foliageMeshes = populateFree360Foliage(level, palette, windTimeUniform, cache);
+  if (foliageMeshes.length > 0) {
+    shaderTimeUniforms.push(windTimeUniform);
+    for (const mesh of foliageMeshes) {
+      root.add(mesh);
+    }
+  }
+
+  // Decorações ambientais por bioma nas bordas do campo aberto
+  if (level.theme === 'beach') {
+    const halfW = width / 2 - 0.9;
+    const halfD = depth / 2 - 0.9;
+    const shellSpots: Array<[number, number]> = [
+      [-halfW, halfD],
+      [halfW, halfD],
+      [-halfW * 0.5, -halfD],
+    ];
+    for (const [sx, sz] of shellSpots) {
+      const shell = createSeashellCluster(sx, sz, cache);
+      shell.position.set(sx, 0.006, sz);
+      root.add(shell);
+    }
+  } else if (level.theme === 'night') {
+    const halfW = width / 2 - 0.55;
+    const halfD = depth / 2 - 0.55;
+    const lanternSpots: Array<[number, number]> = [
+      [-halfW, -halfD],
+      [halfW, -halfD],
+      [-halfW, halfD],
+      [halfW, halfD],
+    ];
+    for (const [lx, lz] of lanternSpots) {
+      root.add(createWarmLanternVisual(lx, 0, lz, cache));
+    }
+  }
 
   for (const item of world.collectibles) {
     const meshGroup = createFree360Collectible(item);
@@ -354,8 +541,15 @@ export function buildFree360Level3D(level: Free360LevelDefinition): BuiltFree360
     world.goal.y ?? 0,
     world.goal.z,
     world.goal.radius,
+    cache,
   );
   root.add(portal.group);
+
+  if (level.theme === 'night') {
+    root.add(
+      createWarmLanternVisual(world.goal.x - 0.68, world.goal.y ?? 0, world.goal.z - 0.52, cache),
+    );
+  }
 
   return {
     root,
@@ -363,5 +557,10 @@ export function buildFree360Level3D(level: Free360LevelDefinition): BuiltFree360
     span: Math.max(width, depth),
     collectibles,
     goalBeacon: portal.beacon,
+    occludables,
+    puddleRipples,
+    windCanopies,
+    windFlags,
+    shaderTimeUniforms,
   };
 }

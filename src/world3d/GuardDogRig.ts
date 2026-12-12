@@ -3,6 +3,9 @@ import type { GuardDogState, Pose3D } from '../types';
 import { yawDegToThreeRotationY } from './gridCoordinates';
 
 const MAX_VISION_QUADS = 10;
+const DOG_LEG_BASE_Y = 0.16;
+const DOG_HEAD_BASE_Z = -0.24;
+const DOG_HEAD_BASE_Y = 0.44;
 
 interface VisionCellVisual {
   group: THREE.Group;
@@ -12,7 +15,7 @@ interface VisionCellVisual {
 
 /**
  * Rig procedural low-poly de um Cão de Guarda + cone de visão legível sobre grama alta,
- * cor lilás na distração e indicador de próximo turno (V-04 / Etapa 10.5.4).
+ * marcha real das 4 patas, latido com anéis sonoros, cor lilás na distração e indicador de próximo turno.
  * Convenção ADR-008: a frente local aponta para -Z.
  */
 export class GuardDogRig {
@@ -22,9 +25,16 @@ export class GuardDogRig {
   public readonly headGroup: THREE.Group;
   public readonly tailGroup: THREE.Group;
   public readonly visionGroup: THREE.Group;
+  public readonly legs: [THREE.Mesh, THREE.Mesh, THREE.Mesh, THREE.Mesh];
+  public readonly leftEar: THREE.Mesh;
+  public readonly rightEar: THREE.Mesh;
+  public readonly leftBrow: THREE.Mesh;
+  public readonly rightBrow: THREE.Mesh;
+  public readonly barkRings: [THREE.Mesh, THREE.Mesh];
 
-  private readonly alertBadge: THREE.Group;
-  private readonly distractedBadge: THREE.Group;
+  public readonly alertBadge: THREE.Group;
+  public readonly distractedBadge: THREE.Group;
+
   private readonly visionCellsVisuals: VisionCellVisual[] = [];
   private readonly visionBeam: THREE.Mesh;
   private readonly nextTurnIndicator: THREE.Group;
@@ -35,6 +45,18 @@ export class GuardDogRig {
   private currentGridPose: { x: number; z: number; yawDeg: number } = { x: 0, z: 0, yawDeg: 0 };
   private isDistracted = false;
   private isSpotted = false;
+
+  // Estado de marcha procedural e temporizadores de alerta/distração (Onda 2)
+  private hasLastWorldPose = false;
+  private lastWorldX = 0;
+  private lastWorldZ = 0;
+  private lastWorldYaw = 0;
+  private walkPhase = 0;
+  private isWalking = false;
+  private walkDecayTimer = 0;
+  private lastIdleTime: number | null = null;
+  private spottedElapsed = 0;
+  private distractedElapsed = 0;
 
   constructor(id: string, tileSize = 1) {
     this.id = id;
@@ -74,23 +96,31 @@ export class GuardDogRig {
     tag.position.set(0, 0.28, -0.27);
     this.bodyGroup.add(tag);
 
-    // Quatro patas
+    // Quatro patas com pivô no topo (y = 0.16, geometria transladada em -0.08)
     const legGeo = new THREE.BoxGeometry(0.11, 0.16, 0.11);
-    const legOffsets: Array<[number, number]> = [
-      [-0.12, -0.15],
-      [0.12, -0.15],
-      [-0.12, 0.18],
-      [0.12, 0.18],
-    ];
-    for (const [lx, lz] of legOffsets) {
-      const leg = new THREE.Mesh(legGeo, muzzleMat);
-      leg.position.set(lx, 0.08, lz);
-      leg.castShadow = true;
-      this.bodyGroup.add(leg);
-    }
+    legGeo.translate(0, -0.08, 0);
+
+    const frontLeft = new THREE.Mesh(legGeo, muzzleMat);
+    frontLeft.position.set(-0.12, DOG_LEG_BASE_Y, -0.15);
+    frontLeft.castShadow = true;
+
+    const frontRight = new THREE.Mesh(legGeo, muzzleMat);
+    frontRight.position.set(0.12, DOG_LEG_BASE_Y, -0.15);
+    frontRight.castShadow = true;
+
+    const backLeft = new THREE.Mesh(legGeo, muzzleMat);
+    backLeft.position.set(-0.12, DOG_LEG_BASE_Y, 0.18);
+    backLeft.castShadow = true;
+
+    const backRight = new THREE.Mesh(legGeo, muzzleMat);
+    backRight.position.set(0.12, DOG_LEG_BASE_Y, 0.18);
+    backRight.castShadow = true;
+
+    this.legs = [frontLeft, frontRight, backLeft, backRight];
+    this.bodyGroup.add(frontLeft, frontRight, backLeft, backRight);
 
     // Cabeça apontando para -Z
-    this.headGroup.position.set(0, 0.44, -0.24);
+    this.headGroup.position.set(0, DOG_HEAD_BASE_Y, DOG_HEAD_BASE_Z);
     const cranium = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.26, 0.28), coatMat);
     cranium.castShadow = true;
     this.headGroup.add(cranium);
@@ -111,15 +141,55 @@ export class GuardDogRig {
     rightEye.position.set(0.08, 0.04, -0.14);
     this.headGroup.add(leftEye, rightEye);
 
-    // Orelhas caídas
+    // Sobrancelhas franzidas de alerta (visíveis quando isSpotted === true)
+    const browGeo = new THREE.BoxGeometry(0.075, 0.022, 0.026);
+    this.leftBrow = new THREE.Mesh(browGeo, earMat);
+    this.leftBrow.position.set(-0.08, 0.084, -0.148);
+    this.leftBrow.rotation.z = -0.35;
+    this.leftBrow.visible = false;
+
+    this.rightBrow = new THREE.Mesh(browGeo, earMat);
+    this.rightBrow.position.set(0.08, 0.084, -0.148);
+    this.rightBrow.rotation.z = 0.35;
+    this.rightBrow.visible = false;
+    this.headGroup.add(this.leftBrow, this.rightBrow);
+
+    // Orelhas articuladas com pivô no topo
     const earGeo = new THREE.BoxGeometry(0.08, 0.16, 0.1);
-    const leftEar = new THREE.Mesh(earGeo, earMat);
-    leftEar.position.set(-0.17, 0.02, -0.02);
-    leftEar.rotation.z = 0.22;
-    const rightEar = new THREE.Mesh(earGeo, earMat);
-    rightEar.position.set(0.17, 0.02, -0.02);
-    rightEar.rotation.z = -0.22;
-    this.headGroup.add(leftEar, rightEar);
+    earGeo.translate(0, -0.07, 0);
+    this.leftEar = new THREE.Mesh(earGeo, earMat);
+    this.leftEar.position.set(-0.17, 0.09, -0.02);
+    this.leftEar.rotation.z = 0.22;
+
+    this.rightEar = new THREE.Mesh(earGeo, earMat);
+    this.rightEar.position.set(0.17, 0.09, -0.02);
+    this.rightEar.rotation.z = -0.22;
+    this.headGroup.add(this.leftEar, this.rightEar);
+
+    // 2 anéis sonoros vermelhos/laranjas de latido saindo do focinho (Onda 2)
+    const barkRingGeo = new THREE.TorusGeometry(0.09, 0.016, 6, 18);
+    const barkMat1 = new THREE.MeshBasicMaterial({
+      color: '#ff4d4f',
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+    });
+    const barkMat2 = new THREE.MeshBasicMaterial({
+      color: '#ff922b',
+      transparent: true,
+      opacity: 0.88,
+      depthWrite: false,
+    });
+    const barkRing1 = new THREE.Mesh(barkRingGeo, barkMat1);
+    barkRing1.position.set(0, -0.02, -0.29);
+    barkRing1.visible = false;
+
+    const barkRing2 = new THREE.Mesh(barkRingGeo, barkMat2);
+    barkRing2.position.set(0, -0.02, -0.29);
+    barkRing2.visible = false;
+
+    this.barkRings = [barkRing1, barkRing2];
+    this.headGroup.add(barkRing1, barkRing2);
 
     // Emblema "!" vermelho (alerta)
     const alertMat = new THREE.MeshBasicMaterial({ color: '#ff4d4f' });
@@ -258,7 +328,69 @@ export class GuardDogRig {
     return this.currentGridPose;
   }
 
+  /**
+   * Controla a marcha das 4 patas + gingado de corpo e orelhas ao patrulhar (Onda 2).
+   */
+  public setWalkCycle(phase: number, moving: boolean): void {
+    this.walkPhase = phase;
+    this.isWalking = moving;
+
+    if (!moving) {
+      for (const leg of this.legs) {
+        leg.rotation.x = 0;
+      }
+      this.bodyGroup.rotation.z = 0;
+      this.bodyGroup.rotation.x = 0;
+      if (!this.isSpotted && !this.isDistracted) {
+        this.leftEar.rotation.set(0, 0, 0.22);
+        this.rightEar.rotation.set(0, 0, -0.22);
+      }
+      return;
+    }
+
+    const swing = Math.sin(phase) * 0.52;
+    this.legs[0].rotation.x = swing; // frontLeft
+    this.legs[3].rotation.x = swing; // backRight
+    this.legs[1].rotation.x = -swing; // frontRight
+    this.legs[2].rotation.x = -swing; // backLeft
+
+    this.bodyGroup.position.y = Math.abs(Math.sin(phase)) * 0.036;
+    this.bodyGroup.rotation.z = Math.sin(phase) * 0.065;
+
+    if (!this.isSpotted) {
+      const earBounce = Math.abs(Math.sin(phase)) * 0.16;
+      this.leftEar.rotation.z = 0.22 + earBounce;
+      this.rightEar.rotation.z = -0.22 - earBounce;
+      this.leftEar.rotation.x = Math.cos(phase) * 0.12;
+      this.rightEar.rotation.x = -Math.cos(phase) * 0.12;
+    }
+  }
+
   public setWorldPose(pose: Pose3D): void {
+    if (this.hasLastWorldPose) {
+      const dist = Math.hypot(pose.x - this.lastWorldX, pose.z - this.lastWorldZ);
+      const rawYawDiff = ((pose.yawDeg - this.lastWorldYaw + 540) % 360) - 180;
+      const yawDiff = Math.abs(rawYawDiff);
+
+      if (dist > 0.002 && dist < 1.5) {
+        this.walkPhase += dist * Math.PI * 3.2;
+        this.walkDecayTimer = 0.12;
+        this.setWalkCycle(this.walkPhase, true);
+      } else if (yawDiff > 0.2 && yawDiff < 90) {
+        this.walkPhase += ((yawDiff * Math.PI) / 180) * 4.0;
+        this.walkDecayTimer = 0.1;
+        this.setWalkCycle(this.walkPhase, true);
+      } else if (dist >= 1.5) {
+        this.walkDecayTimer = 0;
+        this.setWalkCycle(0, false);
+      }
+    }
+
+    this.hasLastWorldPose = true;
+    this.lastWorldX = pose.x;
+    this.lastWorldZ = pose.z;
+    this.lastWorldYaw = pose.yawDeg;
+
     this.root.position.set(pose.x, pose.y, pose.z);
     this.root.rotation.y = yawDegToThreeRotationY(pose.yawDeg);
   }
@@ -271,28 +403,53 @@ export class GuardDogRig {
     tileSize: number,
   ): void {
     this.currentGridPose = { x: gx, z: gz, yawDeg };
-    this.setWorldPose({
-      x: gx * tileSize,
-      y: heightY,
-      z: gz * tileSize,
-      yawDeg,
-    });
+    const wx = gx * tileSize;
+    const wz = gz * tileSize;
+    this.hasLastWorldPose = true;
+    this.lastWorldX = wx;
+    this.lastWorldZ = wz;
+    this.lastWorldYaw = yawDeg;
+    this.root.position.set(wx, heightY, wz);
+    this.root.rotation.y = yawDegToThreeRotationY(yawDeg);
+    this.walkDecayTimer = 0;
+    this.setWalkCycle(0, false);
   }
 
   public setDistracted(distracted: boolean): void {
+    if (distracted && !this.isDistracted) {
+      this.distractedElapsed = 0;
+    }
     this.isDistracted = distracted;
     this.distractedBadge.visible = distracted && !this.isSpotted;
+    if (!distracted && !this.isSpotted) {
+      this.headGroup.rotation.z = 0;
+      this.distractedBadge.scale.setScalar(1);
+      this.distractedBadge.rotation.y = 0;
+      if (!this.isWalking) {
+        this.leftEar.rotation.set(0, 0, 0.22);
+        this.rightEar.rotation.set(0, 0, -0.22);
+      }
+    }
     if (!this.isSpotted) {
       this.applyVisionColors();
     }
   }
 
   public setSpotted(spotted: boolean): void {
+    if (spotted && !this.isSpotted) {
+      this.spottedElapsed = 0;
+    }
     this.isSpotted = spotted;
     this.alertBadge.visible = spotted;
+    this.leftBrow.visible = spotted;
+    this.rightBrow.visible = spotted;
+
     if (spotted) {
       this.distractedBadge.visible = false;
       this.nextTurnIndicator.visible = false;
+      this.tailGroup.rotation.set(-0.38, 0, 0);
+      this.leftEar.rotation.set(-0.22, 0, 0.14);
+      this.rightEar.rotation.set(-0.22, 0, -0.14);
       this.visionMat.color.set('#ff4d4f');
       this.visionMat.opacity = 0.54;
       this.visionBorderMat.color.set('#ffc9c9');
@@ -300,6 +457,14 @@ export class GuardDogRig {
       this.visionBeamMat.color.set('#ff4d4f');
       this.visionBeamMat.opacity = 0.28;
     } else {
+      for (const ring of this.barkRings) {
+        ring.visible = false;
+        ring.scale.setScalar(1);
+      }
+      this.alertBadge.scale.setScalar(1);
+      this.headGroup.position.set(0, DOG_HEAD_BASE_Y, DOG_HEAD_BASE_Z);
+      this.headGroup.rotation.set(0, 0, 0);
+      this.tailGroup.rotation.set(0, 0, 0);
       this.distractedBadge.visible = this.isDistracted;
       this.applyVisionColors();
     }
@@ -372,17 +537,131 @@ export class GuardDogRig {
   }
 
   public updateIdle(elapsedSeconds: number): void {
-    this.bodyGroup.position.y = Math.sin(elapsedSeconds * 3.1 + this.currentGridPose.x) * 0.012;
-    this.tailGroup.rotation.z = Math.sin(elapsedSeconds * 5.0) * 0.25;
-    this.headGroup.rotation.z = this.isDistracted
-      ? Math.sin(elapsedSeconds * 4) * 0.12 + 0.14
-      : 0;
-    if (this.distractedBadge.visible) {
-      this.distractedBadge.position.y = Math.sin(elapsedSeconds * 4.5) * 0.03;
+    const dt =
+      this.lastIdleTime !== null
+        ? Math.max(0.001, Math.min(0.1, elapsedSeconds - this.lastIdleTime))
+        : 0.016;
+    this.lastIdleTime = elapsedSeconds;
+
+    if (this.isWalking && this.walkDecayTimer > 0) {
+      this.walkDecayTimer -= dt;
+      if (this.walkDecayTimer <= 0) {
+        this.setWalkCycle(this.walkPhase, false);
+      }
     }
-    if (this.alertBadge.visible) {
+
+    if (this.isSpotted) {
+      this.spottedElapsed += dt;
+
+      // Cauda rígida e ereta (para de abanar feliz!)
+      this.tailGroup.rotation.z = 0;
+      this.tailGroup.rotation.x = -0.38;
+
+      this.leftBrow.visible = true;
+      this.rightBrow.visible = true;
+      this.leftEar.rotation.set(-0.22, 0, 0.14);
+      this.rightEar.rotation.set(-0.22, 0, -0.14);
+
+      // Movimento de latido: recua e projeta 2x por ciclo
+      const cycle = this.spottedElapsed % 1.05;
+      let headZOffset = 0;
+      let headRotX = 0;
+      let barkP: number | null = null;
+      if (cycle < 0.28) {
+        barkP = cycle / 0.28;
+      } else if (cycle >= 0.32 && cycle < 0.6) {
+        barkP = (cycle - 0.32) / 0.28;
+      }
+
+      if (barkP !== null) {
+        if (barkP < 0.35) {
+          const rp = barkP / 0.35;
+          headZOffset = 0.045 * rp;
+          headRotX = -0.15 * rp;
+        } else if (barkP < 0.72) {
+          const fp = (barkP - 0.35) / 0.37;
+          headZOffset = 0.045 - 0.12 * fp;
+          headRotX = -0.15 + 0.33 * fp;
+        } else {
+          const sp = (barkP - 0.72) / 0.28;
+          headZOffset = -0.075 * (1 - sp);
+          headRotX = 0.18 * (1 - sp);
+        }
+      }
+
+      this.headGroup.position.set(0, DOG_HEAD_BASE_Y, DOG_HEAD_BASE_Z + headZOffset);
+      this.headGroup.rotation.set(headRotX, 0, 0);
+
+      // Pop-in elástico no emblema "!"
+      const popT = Math.min(1, this.spottedElapsed / 0.28);
+      const popScale =
+        popT < 1
+          ? 0.45 + 0.55 * popT + Math.sin(popT * Math.PI) * 0.38
+          : 1 + Math.sin(elapsedSeconds * 10) * 0.08;
+      this.alertBadge.scale.setScalar(popScale);
       this.alertBadge.position.y = Math.abs(Math.sin(elapsedSeconds * 8)) * 0.05;
+
+      // 2 anéis sonoros vermelhos/laranjas pulsando saindo do focinho
+      this.barkRings.forEach((ring, idx) => {
+        ring.visible = true;
+        const phase = (this.spottedElapsed * 2.2 + idx * 0.5) % 1;
+        ring.position.set(0, -0.02, -0.28 - phase * 0.38);
+        ring.scale.setScalar(0.55 + phase * 1.45);
+        const mat = ring.material as THREE.MeshBasicMaterial;
+        mat.opacity = Math.max(0, (1 - phase) * 0.92);
+      });
+
+      if (!this.isWalking) {
+        this.bodyGroup.position.y = Math.abs(Math.sin(elapsedSeconds * 6)) * 0.018;
+      }
+    } else if (this.isDistracted) {
+      this.distractedElapsed += dt;
+
+      for (const ring of this.barkRings) {
+        ring.visible = false;
+      }
+      this.leftBrow.visible = false;
+      this.rightBrow.visible = false;
+
+      // Cabeça tombada curiosa (0.22 rad) + orelha levantada
+      this.headGroup.position.set(0, DOG_HEAD_BASE_Y, DOG_HEAD_BASE_Z);
+      this.headGroup.rotation.set(0, 0, 0.22 + Math.sin(elapsedSeconds * 3.2) * 0.04);
+      if (!this.isWalking) {
+        this.leftEar.rotation.set(-0.24, 0, 0.56);
+        this.rightEar.rotation.set(0, 0, -0.22);
+        this.bodyGroup.position.y = Math.sin(elapsedSeconds * 3.1 + this.currentGridPose.x) * 0.012;
+      }
+
+      this.tailGroup.rotation.x = 0;
+      this.tailGroup.rotation.z = Math.sin(elapsedSeconds * 3.4) * 0.18;
+
+      // Emblema "?" gira suavemente com pop elástico
+      if (this.distractedBadge.visible) {
+        const popT = Math.min(1, this.distractedElapsed / 0.28);
+        const popScale =
+          popT < 1 ? 0.45 + 0.55 * popT + Math.sin(popT * Math.PI) * 0.34 : 1;
+        this.distractedBadge.scale.setScalar(popScale);
+        this.distractedBadge.rotation.y = elapsedSeconds * 2.2;
+        this.distractedBadge.position.y = Math.sin(elapsedSeconds * 4.5) * 0.03;
+      }
+    } else {
+      for (const ring of this.barkRings) {
+        ring.visible = false;
+      }
+      this.leftBrow.visible = false;
+      this.rightBrow.visible = false;
+      this.headGroup.position.set(0, DOG_HEAD_BASE_Y, DOG_HEAD_BASE_Z);
+      this.headGroup.rotation.set(0, 0, 0);
+      this.tailGroup.rotation.x = 0;
+      this.tailGroup.rotation.z = Math.sin(elapsedSeconds * 5.0) * 0.25;
+
+      if (!this.isWalking) {
+        this.bodyGroup.position.y = Math.sin(elapsedSeconds * 3.1 + this.currentGridPose.x) * 0.012;
+        this.leftEar.rotation.set(0, 0, 0.22);
+        this.rightEar.rotation.set(0, 0, -0.22);
+      }
     }
+
     if (this.nextTurnIndicator.visible) {
       const pulse = 0.94 + Math.sin(elapsedSeconds * 4.5) * 0.08;
       this.nextTurnIndicator.scale.set(pulse, 1, pulse);

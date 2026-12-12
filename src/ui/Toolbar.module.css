@@ -2,153 +2,429 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex-wrap: wrap;
+}
+
+.utilityGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   padding: 7px 14px;
   border-radius: var(--radius-md);
   border: 2px solid transparent;
-  font-family: inherit;
-  font-size: 0.92rem;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
   font-weight: 800;
   cursor: pointer;
-  transition: transform 0.12s ease, filter 0.15s ease, background-color 0.15s ease;
   white-space: nowrap;
+  user-select: none;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease,
+    filter 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  filter: brightness(0.97);
+  filter: brightness(1.03);
 }
 
 .btn:active:not(:disabled) {
-  transform: translateY(0);
+  transform: translateY(2px);
 }
 
 .btn:disabled {
-  opacity: 0.52;
+  opacity: 0.5;
   cursor: not-allowed;
+  transform: none;
 }
 
+/* Botão Executar — Protagonista Chunky 3D */
 .btnRun {
-  background-color: var(--color-meadow-green);
+  padding: 8px 20px;
+  font-family: var(--font-display);
+  font-size: 1.03rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background-color: #22c55e;
   color: #ffffff;
-  border-color: var(--color-meadow-green-dark);
+  border-color: #16a34a;
+  box-shadow: 0 var(--btn-depth, 3px) 0 var(--btn-shadow-green, #15803d);
+}
+
+.btnRun:hover:not(:disabled) {
+  background-color: #27d366;
+  box-shadow: 0 4px 0 var(--btn-shadow-green, #15803d);
+}
+
+.btnRun:active:not(:disabled) {
+  box-shadow: 0 var(--btn-depth-active, 1px) 0 var(--btn-shadow-green, #15803d);
+}
+
+.btnRunReady {
+  animation: runInvitePulse 2.1s ease-in-out infinite;
+}
+
+@keyframes runInvitePulse {
+  0%,
+  100% {
+    box-shadow:
+      0 var(--btn-depth, 3px) 0 var(--btn-shadow-green, #15803d),
+      0 0 0 0 rgba(34, 197, 94, 0.45);
+  }
+  50% {
+    box-shadow:
+      0 var(--btn-depth, 3px) 0 var(--btn-shadow-green, #15803d),
+      0 0 0 7px rgba(34, 197, 94, 0);
+  }
 }
 
 .btnStep {
-  background-color: var(--color-sky-blue);
+  background-color: #3b82f6;
   color: #ffffff;
-  border-color: #3488c9;
+  border-color: #2563eb;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.92rem;
+  box-shadow: 0 var(--btn-depth, 3px) 0 #1d4ed8;
+}
+
+.btnStep:hover:not(:disabled) {
+  background-color: #4f90f8;
+  box-shadow: 0 4px 0 #1d4ed8;
+}
+
+.btnStep:active:not(:disabled) {
+  box-shadow: 0 var(--btn-depth-active, 1px) 0 #1d4ed8;
 }
 
 .btnReset {
   background-color: #fff1ec;
   color: #c2411c;
-  border-color: #f3b59f;
+  border-color: #f3a68c;
+  box-shadow: 0 var(--btn-depth, 3px) 0 #e08264;
+}
+
+.btnReset:hover:not(:disabled) {
+  background-color: #ffe7de;
+  box-shadow: 0 4px 0 #e08264;
+}
+
+.btnReset:active:not(:disabled) {
+  box-shadow: 0 var(--btn-depth-active, 1px) 0 #e08264;
+}
+
+.btnStop {
+  background-color: #ef4444;
+  color: #ffffff;
+  border-color: #dc2626;
+  font-family: var(--font-display);
+  font-weight: 600;
+  box-shadow: 0 var(--btn-depth, 3px) 0 #b91c1c;
+}
+
+.btnStop:hover:not(:disabled) {
+  background-color: #f45656;
+  box-shadow: 0 4px 0 #b91c1c;
+}
+
+.btnStop:active:not(:disabled) {
+  box-shadow: 0 var(--btn-depth-active, 1px) 0 #b91c1c;
 }
 
 .btnSecondary {
   background-color: var(--color-surface-soft);
   color: var(--color-text-main);
   border-color: var(--color-border-warm);
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   padding: 6px 11px;
+  box-shadow: 0 var(--btn-depth, 3px) 0 var(--btn-shadow-warm, #d4c4ac);
+}
+
+.btnSecondary:hover:not(:disabled) {
+  background-color: #efe6d8;
+  box-shadow: 0 4px 0 var(--btn-shadow-warm, #d4c4ac);
+}
+
+.btnSecondary:active:not(:disabled) {
+  box-shadow: 0 var(--btn-depth-active, 1px) 0 var(--btn-shadow-warm, #d4c4ac);
+}
+
+.btnCompact {
+  padding: 6px 10px;
+  font-size: 0.81rem;
+  gap: 5px;
 }
 
 .btnActive {
-  background-color: #e6f2fc;
-  color: #1c5f94;
-  border-color: var(--color-sky-blue);
+  background-color: #e0f2fe;
+  color: #0369a1;
+  border-color: #38bdf8;
+  box-shadow: 0 var(--btn-depth, 3px) 0 #0284c7;
 }
 
+.btnActive:hover:not(:disabled) {
+  background-color: #ecf8ff;
+  box-shadow: 0 4px 0 #0284c7;
+}
+
+.btnActive:active:not(:disabled) {
+  box-shadow: 0 var(--btn-depth-active, 1px) 0 #0284c7;
+}
+
+/* Controles independentes de Áudio & Performance */
+.btnAudioOn {
+  background-color: #ecfdf5;
+  color: #047857;
+  border-color: #34d399;
+  box-shadow: 0 var(--btn-depth, 3px) 0 #059669;
+}
+
+.btnAudioOn:hover:not(:disabled) {
+  background-color: #d1fae5;
+  box-shadow: 0 4px 0 #059669;
+}
+
+.btnAudioOn:active:not(:disabled) {
+  box-shadow: 0 var(--btn-depth-active, 1px) 0 #059669;
+}
+
+.btnMusicOn {
+  background-color: #f5f3ff;
+  color: #6d28d9;
+  border-color: #a78bfa;
+  box-shadow: 0 var(--btn-depth, 3px) 0 #7c3aed;
+}
+
+.btnMusicOn:hover:not(:disabled) {
+  background-color: #ede9fe;
+  box-shadow: 0 4px 0 #7c3aed;
+}
+
+.btnMusicOn:active:not(:disabled) {
+  box-shadow: 0 var(--btn-depth-active, 1px) 0 #7c3aed;
+}
+
+.btnToggleOff {
+  background-color: #f3efe8;
+  color: #7c746b;
+  border-color: #d7ccbc;
+  box-shadow: 0 var(--btn-depth, 3px) 0 #c1b4a0;
+}
+
+.btnToggleOff:hover:not(:disabled) {
+  background-color: #ebe4d9;
+  color: var(--color-text-main);
+  box-shadow: 0 4px 0 #c1b4a0;
+}
+
+.btnToggleOff:active:not(:disabled) {
+  box-shadow: 0 var(--btn-depth-active, 1px) 0 #c1b4a0;
+}
+
+.iconMuted {
+  position: relative;
+  display: inline-block;
+  opacity: 0.65;
+}
+
+.iconMuted::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 50%;
+  height: 2px;
+  background-color: #dc2626;
+  border-radius: 2px;
+  transform: rotate(-32deg);
+}
+
+.btnQualityHigh {
+  background-color: #fffbeb;
+  color: #b45309;
+  border-color: #fbbf24;
+  box-shadow: 0 var(--btn-depth, 3px) 0 #d97706;
+}
+
+.btnQualityHigh:hover:not(:disabled) {
+  background-color: #fef3c7;
+  box-shadow: 0 4px 0 #d97706;
+}
+
+.btnQualityHigh:active:not(:disabled) {
+  box-shadow: 0 var(--btn-depth-active, 1px) 0 #d97706;
+}
+
+.btnQualityLow {
+  background-color: #f0fdf4;
+  color: #15803d;
+  border-color: #86efac;
+  box-shadow: 0 var(--btn-depth, 3px) 0 #16a34a;
+}
+
+.btnQualityLow:hover:not(:disabled) {
+  background-color: #dcfce7;
+  box-shadow: 0 4px 0 #16a34a;
+}
+
+.btnQualityLow:active:not(:disabled) {
+  box-shadow: 0 var(--btn-depth-active, 1px) 0 #16a34a;
+}
+
+/* Velocidades gamificadas */
 .speedGroup {
   display: inline-flex;
   align-items: center;
   background-color: var(--color-surface-soft);
-  border: 1.5px solid var(--color-border-warm);
+  border: 2px solid var(--color-border-warm);
   border-radius: var(--radius-md);
   padding: 2px;
   gap: 2px;
+  box-shadow: inset 0 1px 2px rgba(44, 42, 41, 0.08);
 }
 
-.speedLabel {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--color-text-muted);
-  padding: 0 6px 0 8px;
+:global([data-theme='night']) .speedGroup {
+  background-color: #162034;
+  border-color: #364a72;
+}
+
+:global([data-theme='night']) .speedBtn:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+:global([data-theme='night']) .speedBtnActive {
+  background-color: #283a5c;
+  border-color: #ffd43b;
+  color: #ffd43b;
+  box-shadow: 0 2px 0 #b45309;
+}
+
+:global([data-theme='night']) .btnSecondary:disabled {
+  opacity: 0.62;
+  color: #93a7cc;
 }
 
 .speedBtn {
-  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 1.5px solid transparent;
   background: transparent;
   color: var(--color-text-muted);
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 700;
-  padding: 4px 9px;
+  font-family: var(--font-display);
+  font-size: 0.81rem;
+  font-weight: 600;
+  padding: 4px 8px;
   border-radius: 10px;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease,
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
 }
 
 .speedBtn:hover:not(:disabled) {
   color: var(--color-text-main);
+  background-color: rgba(255, 255, 255, 0.55);
 }
 
 .speedBtnActive {
   background-color: var(--color-surface);
+  border-color: var(--color-cat-orange);
   color: var(--color-cat-orange-dark);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 0 var(--color-cat-orange);
+  transform: translateY(-1px);
+}
+
+.speedBtnActive:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--color-cat-orange);
 }
 
 .loopBadge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 11px;
+  padding: 5px 12px;
   border-radius: 999px;
-  background-color: #fff6dc;
-  border: 1.5px solid var(--color-star-gold);
-  color: #7d5300;
+  background-color: #fef3c7;
+  border: 2px solid #f59e0b;
+  color: #92400e;
+  font-family: var(--font-display);
   font-size: 0.84rem;
-  font-weight: 800;
-}
-
-.labelCompact {
-  display: none;
+  font-weight: 600;
+  box-shadow: 0 2px 0 #d97706;
 }
 
 .btnHardcore {
   background: linear-gradient(135deg, #2b2d42, #1e2430);
   color: #ffd166;
-  border: 1.5px solid #ff922b;
-  padding: 6px 11px;
+  border: 2px solid #f97316;
+  padding: 6px 12px;
+  font-family: var(--font-display);
   font-size: 0.84rem;
+  font-weight: 600;
+  box-shadow: 0 var(--btn-depth, 3px) 0 #c2410c;
 }
 
 .btnHardcore:hover:not(:disabled) {
   background: linear-gradient(135deg, #353852, #252d3d);
+  box-shadow: 0 4px 0 #c2410c;
+}
+
+.btnHardcore:active:not(:disabled) {
+  box-shadow: 0 var(--btn-depth-active, 1px) 0 #c2410c;
 }
 
 .btnHardcoreActive {
   background: linear-gradient(135deg, #ff6b35, #f59f00);
   color: #ffffff;
-  border: 1.5px solid #e8590c;
-  padding: 6px 11px;
+  border: 2px solid #ea580c;
+  padding: 6px 12px;
+  font-family: var(--font-display);
   font-size: 0.84rem;
+  font-weight: 600;
+  box-shadow: 0 var(--btn-depth, 3px) 0 #c2410c;
+}
+
+.btnHardcoreActive:hover:not(:disabled) {
+  box-shadow: 0 4px 0 #c2410c;
+}
+
+.btnHardcoreActive:active:not(:disabled) {
+  box-shadow: 0 var(--btn-depth-active, 1px) 0 #c2410c;
+}
+
+@media (max-width: 1120px) {
+  .btnCompact {
+    padding: 5px 8px;
+    font-size: 0.78rem;
+  }
+
+  .speedBtn {
+    padding: 4px 6px;
+    font-size: 0.78rem;
+  }
 }
 
 @media (max-width: 900px) {
@@ -160,32 +436,30 @@
     gap: 5px;
   }
 
+  .utilityGroup {
+    gap: 4px;
+  }
+
   .btn {
     padding: 5px 10px;
     font-size: 0.82rem;
     gap: 4px;
   }
 
-  .btnSecondary {
+  .btnRun {
+    padding: 6px 14px;
+    font-size: 0.92rem;
+  }
+
+  .btnSecondary,
+  .btnCompact {
     padding: 5px 8px;
-    font-size: 0.8rem;
-  }
-
-  .speedLabel {
-    display: none;
-  }
-
-  .labelDesktop {
-    display: none;
-  }
-
-  .labelCompact {
-    display: inline;
+    font-size: 0.78rem;
   }
 
   .speedBtn {
-    padding: 4px 7px;
-    font-size: 0.78rem;
+    padding: 3px 6px;
+    font-size: 0.75rem;
   }
 
   .desktopOnly {
@@ -193,7 +467,7 @@
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 620px) {
   .hideSmall {
     display: none;
   }

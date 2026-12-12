@@ -1,4 +1,4 @@
-import type { CodingMode, StarRating } from '../types';
+import type { CodingMode, GraphicsQuality, StarRating } from '../types';
 
 export const PROGRESS_STORAGE_KEY = 'gatinho_aventureiro_progress_v1';
 
@@ -16,6 +16,9 @@ export interface StoredProgress {
   codingMode: CodingMode;
   toolboxGrouped: boolean;
   muted: boolean;
+  sfxEnabled: boolean;
+  musicEnabled: boolean;
+  graphicsQuality: GraphicsQuality;
   lastLevelId?: string;
 }
 
@@ -48,6 +51,9 @@ function createEmptyProgress(): StoredProgress {
     codingMode: 'blocks',
     toolboxGrouped: false,
     muted: false,
+    sfxEnabled: true,
+    musicEnabled: true,
+    graphicsQuality: 'high',
   };
 }
 
@@ -69,6 +75,11 @@ export class ProgressStore {
       const raw = this.storage.getItem(this.key);
       if (!raw) return createEmptyProgress();
       const parsed = JSON.parse(raw) as Partial<StoredProgress>;
+      const legacyMuted = Boolean(parsed.muted);
+      const sfxEnabled =
+        typeof parsed.sfxEnabled === 'boolean' ? parsed.sfxEnabled : !legacyMuted;
+      const musicEnabled =
+        typeof parsed.musicEnabled === 'boolean' ? parsed.musicEnabled : !legacyMuted;
       return {
         starsByLevel: parsed.starsByLevel ?? {},
         hardcoreStarsByLevel: parsed.hardcoreStarsByLevel ?? {},
@@ -76,7 +87,10 @@ export class ProgressStore {
         pythonCodeByLevel: parsed.pythonCodeByLevel ?? {},
         codingMode: parsed.codingMode === 'python_hardcore' ? 'python_hardcore' : 'blocks',
         toolboxGrouped: Boolean(parsed.toolboxGrouped),
-        muted: Boolean(parsed.muted),
+        muted: !sfxEnabled && !musicEnabled,
+        sfxEnabled,
+        musicEnabled,
+        graphicsQuality: parsed.graphicsQuality === 'low' ? 'low' : 'high',
         lastLevelId: typeof parsed.lastLevelId === 'string' ? parsed.lastLevelId : undefined,
       };
     } catch {
@@ -135,6 +149,28 @@ export class ProgressStore {
   public saveMuted(muted: boolean): void {
     const current = this.load();
     current.muted = muted;
+    current.sfxEnabled = !muted;
+    current.musicEnabled = !muted;
+    this.persist(current);
+  }
+
+  public saveSfxEnabled(enabled: boolean): void {
+    const current = this.load();
+    current.sfxEnabled = enabled;
+    current.muted = !current.sfxEnabled && !current.musicEnabled;
+    this.persist(current);
+  }
+
+  public saveMusicEnabled(enabled: boolean): void {
+    const current = this.load();
+    current.musicEnabled = enabled;
+    current.muted = !current.sfxEnabled && !current.musicEnabled;
+    this.persist(current);
+  }
+
+  public saveGraphicsQuality(quality: GraphicsQuality): void {
+    const current = this.load();
+    current.graphicsQuality = quality;
     this.persist(current);
   }
 

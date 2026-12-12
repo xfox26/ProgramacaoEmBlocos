@@ -1,21 +1,32 @@
 :root {
-  /* Paleta acolhedora — Universo Gatinho Aventureiro */
-  --color-bg-cream: #fffaf2;
+  /* Paleta acolhedora padrão (Meadow) — Universo Gatinho Aventureiro */
+  --color-bg-cream: #fffaf0;
   --color-surface: #ffffff;
   --color-surface-soft: #f5efe4;
-  --color-border-warm: #e6dac8;
+  --color-border-warm: #e8d8be;
 
   /* Cores temáticas */
   --color-cat-orange: #f28c38;
   --color-cat-orange-dark: #d9721f;
-  --color-meadow-green: #4fb477;
-  --color-meadow-green-dark: #388e5b;
+  --color-meadow-green: #22c55e;
+  --color-meadow-green-dark: #16a34a;
   --color-sky-blue: #4da6e8;
   --color-star-gold: #f5b700;
 
-  /* Texto e contraste */
-  --color-text-main: #2c2a29;
-  --color-text-muted: #6c655d;
+  /* Acentos dinâmicos de bioma */
+  --color-theme-accent: #22c55e;
+  --color-theme-accent-2: #4fb477;
+  --color-workspace-bg: #fdf9f1;
+  --color-workspace-dot: rgba(180, 160, 128, 0.34);
+  --color-toggle-track: #ebe2d3;
+  --color-divider-hover: #ebd9be;
+  --color-divider-grip: #c9b79c;
+
+  /* Texto e contraste (aliases primary/secondary + retrocompatibilidade main/muted) */
+  --color-text-primary: #2c2a29;
+  --color-text-secondary: #6c655d;
+  --color-text-main: var(--color-text-primary);
+  --color-text-muted: var(--color-text-secondary);
 
   /* Painel de código Python */
   --color-code-bg: #1e2430;
@@ -24,13 +35,127 @@
   --color-code-highlight: rgba(245, 183, 0, 0.24);
   --color-code-highlight-border: #f5b700;
 
+  /* Tokens unificados de syntax highlighting Python (alinhados às cores Blockly) */
+  --py-keyword: #fbbf24;
+  --py-function: #60a5fa;
+  --py-number: #a3e635;
+  --py-operator: #fb7185;
+  --py-string: #34d399;
+  --py-comment: #94a3b8;
+  --py-punctuation: #cbd5e1;
+  --py-ident: #f8fafc;
+
   /* Tipografia */
+  --font-display: 'Fredoka', 'Nunito', sans-serif;
   --font-ui: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Botões táteis "Chunky 3D" */
+  --btn-depth: 3px;
+  --btn-depth-active: 1px;
+  --btn-shadow-warm: #d4c4ac;
+  --btn-shadow-orange: #c76214;
+  --btn-shadow-green: #15803d;
+  --btn-shadow-blue: #2563eb;
+  --btn-shadow-coral: #e11d48;
+  --btn-shadow-gold: #ca8a04;
+  --btn-shadow-purple: #7e22ce;
 
   /* Raios e sombras suaves */
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
   --shadow-soft: 0 8px 24px rgba(44, 42, 41, 0.08);
+}
+
+/* Bioma 1: Pradaria Solar (Meadow) */
+[data-theme='meadow'] {
+  --color-bg-cream: #fffaf0;
+  --color-surface: #ffffff;
+  --color-surface-soft: #f5efe4;
+  --color-border-warm: #e8d8be;
+  --color-text-primary: #2c2a29;
+  --color-text-secondary: #6c655d;
+  --color-text-main: var(--color-text-primary);
+  --color-text-muted: var(--color-text-secondary);
+  --color-theme-accent: #22c55e;
+  --color-theme-accent-2: #4fb477;
+  --color-meadow-green: #22c55e;
+  --color-meadow-green-dark: #16a34a;
+  --color-workspace-bg: #fdf9f1;
+  --color-workspace-dot: rgba(180, 160, 128, 0.34);
+  --color-toggle-track: #ebe2d3;
+  --color-divider-hover: #ebd9be;
+  --color-divider-grip: #c9b79c;
+  --btn-shadow-warm: #d4c4ac;
+}
+
+/* Bioma 2: Parque Golden Hour (Park) */
+[data-theme='park'] {
+  --color-bg-cream: #fff8ee;
+  --color-surface: #fffdf9;
+  --color-surface-soft: #f9efe0;
+  --color-border-warm: #ebd3b0;
+  --color-text-primary: #2f261d;
+  --color-text-secondary: #746251;
+  --color-text-main: var(--color-text-primary);
+  --color-text-muted: var(--color-text-secondary);
+  --color-theme-accent: #f59e0b;
+  --color-theme-accent-2: #10b981;
+  --color-meadow-green: #10b981;
+  --color-meadow-green-dark: #059669;
+  --color-workspace-bg: #fef7ec;
+  --color-workspace-dot: rgba(208, 162, 100, 0.32);
+  --color-toggle-track: #f0dfc8;
+  --color-divider-hover: #efd6b2;
+  --color-divider-grip: #cfa97c;
+  --btn-shadow-warm: #d9bd96;
+}
+
+/* Bioma 3: Praia Luminosa (Beach) */
+[data-theme='beach'] {
+  --color-bg-cream: #fff9eb;
+  --color-surface: #fffdf8;
+  --color-surface-soft: #f5efe0;
+  --color-border-warm: #e8d8b5;
+  --color-text-primary: #262c36;
+  --color-text-secondary: #5d6978;
+  --color-text-main: var(--color-text-primary);
+  --color-text-muted: var(--color-text-secondary);
+  --color-theme-accent: #0ea5e9;
+  --color-theme-accent-2: #ff6b6b;
+  --color-sky-blue: #0ea5e9;
+  --color-cat-orange: #ff6b6b;
+  --color-cat-orange-dark: #e14b4b;
+  --color-workspace-bg: #fdf8ec;
+  --color-workspace-dot: rgba(14, 165, 233, 0.22);
+  --color-toggle-track: #e9e2d0;
+  --color-divider-hover: #e5d7b7;
+  --color-divider-grip: #c4b28a;
+  --btn-shadow-warm: #d4c4a0;
+}
+
+/* Bioma 4: Modo Noturno Aventureiro (Night) — Alto contraste sem ofuscamento */
+[data-theme='night'] {
+  --color-bg-cream: #172136;
+  --color-surface: #1f2d47;
+  --color-surface-soft: #263654;
+  --color-border-warm: #364a72;
+  --color-text-primary: #f1f5ff;
+  --color-text-secondary: #a8badc;
+  --color-text-main: var(--color-text-primary);
+  --color-text-muted: var(--color-text-secondary);
+  --color-theme-accent: #ffd43b;
+  --color-theme-accent-2: #5ce1e6;
+  --color-cat-orange: #ffd43b;
+  --color-cat-orange-dark: #ffd43b;
+  --color-sky-blue: #5ce1e6;
+  --color-star-gold: #ffd43b;
+  --color-workspace-bg: #182238;
+  --color-workspace-dot: rgba(92, 225, 230, 0.16);
+  --color-toggle-track: #141d30;
+  --color-divider-hover: #33486e;
+  --color-divider-grip: #6882b5;
+  --btn-shadow-warm: #0e1626;
+  --shadow-soft: 0 8px 24px rgba(5, 10, 22, 0.42);
 }

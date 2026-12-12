@@ -1,73 +1,287 @@
 .backdrop {
   position: absolute;
   inset: 0;
-  background-color: rgba(30, 36, 48, 0.28);
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(255, 250, 240, 0.08) 0%,
+    rgba(24, 31, 46, 0.22) 58%,
+    rgba(16, 22, 36, 0.44) 100%
+  );
   backdrop-filter: blur(2px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
   z-index: 20;
-  animation: fadeIn 0.2s ease-out;
+  animation: fadeIn 0.22s ease-out;
 }
 
 .victoryCard {
+  position: relative;
+  overflow: hidden;
   width: 100%;
-  max-width: 390px;
-  background-color: rgba(255, 255, 255, 0.96);
+  max-width: 416px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 251, 242, 0.98) 100%);
   border: 3px solid var(--color-star-gold);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 18px 40px rgba(30, 36, 48, 0.22);
-  padding: 22px 24px;
+  border-radius: 24px;
+  box-shadow:
+    0 6px 0 rgba(217, 119, 6, 0.38),
+    0 22px 48px rgba(30, 36, 48, 0.28);
+  padding: 22px 24px 24px;
   text-align: center;
-  animation: popIn 0.22s ease-out;
+  animation: popIn 0.26s cubic-bezier(0.22, 1.28, 0.36, 1);
+}
+
+.victoryCardPerfect {
+  border-color: #f5b700;
+  box-shadow:
+    0 6px 0 #d97706,
+    0 0 0 4px rgba(245, 183, 0, 0.22),
+    0 24px 54px rgba(30, 36, 48, 0.3);
+}
+
+.victoryCardHardcore {
+  border-color: #ff922b;
+  box-shadow:
+    0 6px 0 #c2410c,
+    0 0 0 4px rgba(255, 146, 43, 0.22),
+    0 24px 54px rgba(30, 36, 48, 0.34);
+}
+
+/* Celebratory Hero Stage (Sunburst Rays + Seal + Stars) */
+.heroStage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 4px;
+  margin-bottom: 10px;
+}
+
+.sunburstWrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 280px;
+  height: 280px;
+  transform: translate(-50%, -52%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.sunburstRays {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 212, 59, 0.38) 0deg 14deg,
+    rgba(255, 212, 59, 0) 14deg 30deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 16%, rgba(0, 0, 0, 0) 68%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 16%, rgba(0, 0, 0, 0) 68%);
+  animation: spinRays 16s linear infinite;
+}
+
+.sunburstHalo {
+  position: absolute;
+  inset: 42px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 230, 102, 0.45) 0%,
+    rgba(245, 183, 0, 0.14) 52%,
+    rgba(245, 183, 0, 0) 74%
+  );
+}
+
+.sealWrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.celebrationSeal {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #ffffff;
+  animation: sealBounce 0.5s cubic-bezier(0.2, 1.38, 0.36, 1) both;
+}
+
+.sealPerfect {
+  background: linear-gradient(145deg, #ffe066 0%, #f59f00 100%);
+  box-shadow:
+    0 4px 0 #b45309,
+    0 8px 20px rgba(245, 159, 0, 0.44);
+}
+
+.sealStandard {
+  background: linear-gradient(145deg, #4ade80 0%, #16a34a 100%);
+  box-shadow:
+    0 4px 0 #15803d,
+    0 8px 18px rgba(22, 163, 74, 0.34);
+}
+
+.sealHardcore {
+  background: linear-gradient(145deg, #ff7b1c 0%, #dc2626 100%);
+  box-shadow:
+    0 4px 0 #991b1b,
+    0 8px 20px rgba(220, 38, 38, 0.42);
+}
+
+.sealEmoji {
+  font-size: 1.75rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.18));
+}
+
+.sealSubBadge {
+  position: absolute;
+  bottom: -4px;
+  right: -6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fde047, #f59e0b);
+  border: 2px solid #ffffff;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+.sealRibbon {
+  display: inline-block;
+  padding: 2px 11px;
+  border-radius: 999px;
+  background-color: #ecfdf5;
+  border: 1.5px solid #86efac;
+  color: #166534;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.sealRibbonGold {
+  background-color: #fff6dc;
+  border-color: #f5b700;
+  color: #8a5a00;
+}
+
+.sealRibbonHardcore {
+  background-color: #2b2d42;
+  border-color: #ff922b;
+  color: #ffd166;
 }
 
 .starsRow {
+  position: relative;
+  z-index: 1;
   display: flex;
   justify-content: center;
+  align-items: flex-end;
   gap: 10px;
-  margin-bottom: 12px;
-  font-size: 2.3rem;
+  font-size: 2.55rem;
   line-height: 1;
 }
 
+.starCenter {
+  font-size: 2.95rem;
+  transform: translateY(-4px);
+}
+
 .starFilled {
+  display: inline-block;
   color: var(--color-star-gold);
-  text-shadow: 0 2px 6px rgba(245, 183, 0, 0.4);
+  text-shadow:
+    0 3px 0 #d97706,
+    0 6px 14px rgba(245, 183, 0, 0.55);
+  animation: starBurst 0.54s cubic-bezier(0.2, 1.35, 0.36, 1) both;
 }
 
 .starEmpty {
+  display: inline-block;
   color: #dcd3c4;
+  text-shadow: 0 2px 0 rgba(176, 164, 146, 0.45);
+  animation: starEmptyFade 0.35s ease-out both;
 }
 
 .victoryTitle {
+  position: relative;
+  z-index: 1;
   margin: 0 0 8px;
-  font-size: 1.45rem;
-  font-weight: 800;
-  color: var(--color-meadow-green-dark);
+  font-family: var(--font-display);
+  font-size: 1.52rem;
+  font-weight: 700;
+  color: #15803d;
+  letter-spacing: 0.01em;
 }
 
 .victoryText {
-  margin: 0 0 14px;
-  font-size: 0.96rem;
-  color: var(--color-text-main);
-  line-height: 1.45;
+  position: relative;
+  z-index: 1;
+  margin: 0 0 12px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #2c2a29;
+  line-height: 1.44;
+}
+
+.challengeCallout {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 0 0 13px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 2px solid #f59e0b;
+  color: #92400e;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.challengeIcon {
+  font-size: 1.05rem;
+  flex: 0 0 auto;
 }
 
 .statsPill {
+  position: relative;
+  z-index: 1;
   display: inline-block;
-  padding: 5px 14px;
+  padding: 5px 15px;
   border-radius: 999px;
   background-color: var(--color-surface-soft);
-  border: 1px solid var(--color-border-warm);
-  font-size: 0.86rem;
-  font-weight: 800;
+  border: 2px solid var(--color-border-warm);
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 600;
   color: var(--color-text-muted);
   margin-bottom: 18px;
 }
 
 .victoryActions {
+  position: relative;
+  z-index: 1;
   display: flex;
   justify-content: center;
   gap: 10px;
@@ -75,37 +289,92 @@
 }
 
 .btnPrimary {
-  padding: 10px 18px;
+  position: relative;
+  overflow: hidden;
+  padding: 10px 22px;
   border-radius: var(--radius-md);
-  border: 2px solid var(--color-meadow-green-dark);
-  background-color: var(--color-meadow-green);
+  border: 2px solid #16a34a;
+  background: linear-gradient(180deg, #27d366 0%, #22c55e 100%);
   color: #ffffff;
-  font-family: inherit;
-  font-size: 0.96rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   cursor: pointer;
+  box-shadow:
+    0 4px 0 var(--btn-shadow-green, #15803d),
+    0 8px 18px rgba(21, 128, 61, 0.28);
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease,
+    filter 0.15s ease;
+}
+
+.btnPrimary::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -65%;
+  width: 48%;
+  height: 140%;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.52) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: btnShimmer 2.4s ease-in-out infinite;
+}
+
+.btnPrimaryLabel {
+  position: relative;
+  z-index: 1;
 }
 
 .btnPrimary:hover {
-  filter: brightness(0.96);
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+  box-shadow:
+    0 5px 0 var(--btn-shadow-green, #15803d),
+    0 10px 20px rgba(21, 128, 61, 0.34);
+}
+
+.btnPrimary:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--btn-shadow-green, #15803d);
 }
 
 .btnSecondary {
-  padding: 10px 16px;
+  padding: 10px 18px;
   border-radius: var(--radius-md);
   border: 2px solid var(--color-border-warm);
   background-color: var(--color-surface-soft);
   color: var(--color-text-main);
-  font-family: inherit;
-  font-size: 0.92rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
   cursor: pointer;
+  box-shadow: 0 4px 0 var(--btn-shadow-warm, #d4c4ac);
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease,
+    background-color 0.15s ease;
 }
 
 .btnSecondary:hover {
-  background-color: #ebe2d3;
+  background-color: #efe5d6;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--btn-shadow-warm, #d4c4ac);
 }
 
+.btnSecondary:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--btn-shadow-warm, #d4c4ac);
+}
+
+/* Failure & Hint Toasts */
 .toast {
   position: absolute;
   left: 14px;
@@ -117,15 +386,20 @@
   gap: 12px;
   padding: 12px 16px;
   border-radius: var(--radius-md);
-  background-color: rgba(255, 255, 255, 0.96);
-  border: 2px solid var(--color-cat-orange);
-  box-shadow: var(--shadow-soft);
+  background-color: rgba(255, 255, 255, 0.97);
+  border: 2.5px solid var(--color-cat-orange);
+  box-shadow:
+    0 4px 0 rgba(217, 114, 31, 0.25),
+    0 10px 24px rgba(44, 42, 41, 0.16);
   z-index: 15;
-  animation: slideUp 0.18s ease-out;
+  animation: slideUp 0.2s cubic-bezier(0.22, 1.25, 0.36, 1);
 }
 
 .toastHint {
-  border-color: var(--color-sky-blue);
+  border-color: #3b82f6;
+  box-shadow:
+    0 4px 0 rgba(37, 99, 235, 0.22),
+    0 10px 24px rgba(44, 42, 41, 0.16);
 }
 
 .toastContent {
@@ -136,37 +410,266 @@
 }
 
 .toastIcon {
-  font-size: 1.35rem;
+  font-size: 1.45rem;
   flex: 0 0 auto;
 }
 
 .toastText {
   margin: 0;
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: var(--color-text-main);
-  line-height: 1.35;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: #2c2a29;
+  line-height: 1.38;
+}
+
+.toastActions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .toastBtn {
   flex: 0 0 auto;
-  padding: 6px 12px;
-  border-radius: 10px;
-  border: 1.5px solid var(--color-cat-orange);
+  padding: 7px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--color-cat-orange);
   background-color: #fff3e4;
   color: var(--color-cat-orange-dark);
-  font-family: inherit;
-  font-size: 0.84rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 var(--btn-depth, 3px) 0 var(--btn-shadow-orange, #c76214);
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease,
+    background-color 0.15s ease;
+}
+
+.toastBtn:hover {
+  background-color: #ffe7ca;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--btn-shadow-orange, #c76214);
+}
+
+.toastBtn:active {
+  transform: translateY(2px);
+  box-shadow: 0 var(--btn-depth-active, 1px) 0 var(--btn-shadow-orange, #c76214);
+}
+
+.toastHintBtn {
+  flex: 0 0 auto;
+  padding: 7px 13px;
+  border-radius: 12px;
+  border: 2px solid #3b82f6;
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 var(--btn-depth, 3px) 0 var(--btn-shadow-blue, #2563eb);
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease,
+    background-color 0.15s ease;
+}
+
+.toastHintBtn:hover {
+  background-color: #dbeafe;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--btn-shadow-blue, #2563eb);
+}
+
+.toastHintBtn:active {
+  transform: translateY(2px);
+  box-shadow: 0 var(--btn-depth-active, 1px) 0 var(--btn-shadow-blue, #2563eb);
 }
 
 .toastHint .toastBtn {
-  border-color: var(--color-sky-blue);
-  background-color: #e8f4fd;
-  color: #1c5f94;
+  border-color: #3b82f6;
+  background-color: #dbeafe;
+  color: #1d4ed8;
+  box-shadow: 0 var(--btn-depth, 3px) 0 var(--btn-shadow-blue, #2563eb);
 }
 
+.toastHint .toastBtn:hover {
+  background-color: #eff6ff;
+  box-shadow: 0 4px 0 var(--btn-shadow-blue, #2563eb);
+}
+
+.toastHint .toastBtn:active {
+  box-shadow: 0 var(--btn-depth-active, 1px) 0 var(--btn-shadow-blue, #2563eb);
+}
+
+/* ============================================================================
+   Night Theme — 100% Crisp High-Contrast Indigo Surfaces (never white on light)
+   ============================================================================ */
+:global([data-theme='night']) .backdrop {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(30, 44, 72, 0.25) 0%,
+    rgba(10, 16, 30, 0.56) 62%,
+    rgba(5, 9, 20, 0.74) 100%
+  );
+}
+
+:global([data-theme='night']) .victoryCard {
+  background: linear-gradient(180deg, #1e2c48 0%, #16223a 100%);
+  border-color: #ffd43b;
+  color: #f1f5ff;
+  box-shadow:
+    0 6px 0 #0a1020,
+    0 0 0 3px rgba(255, 212, 59, 0.22),
+    0 24px 56px rgba(4, 8, 20, 0.72);
+}
+
+:global([data-theme='night']) .victoryCardHardcore {
+  border-color: #ff922b;
+  box-shadow:
+    0 6px 0 #0a1020,
+    0 0 0 3px rgba(255, 146, 43, 0.28),
+    0 24px 56px rgba(4, 8, 20, 0.72);
+}
+
+:global([data-theme='night']) .sunburstRays {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 212, 59, 0.28) 0deg 14deg,
+    rgba(255, 212, 59, 0) 14deg 30deg
+  );
+}
+
+:global([data-theme='night']) .sunburstHalo {
+  background: radial-gradient(
+    circle,
+    rgba(255, 212, 59, 0.3) 0%,
+    rgba(92, 225, 230, 0.08) 54%,
+    rgba(92, 225, 230, 0) 74%
+  );
+}
+
+:global([data-theme='night']) .sealRibbon {
+  background-color: rgba(16, 185, 129, 0.2);
+  border-color: #34d399;
+  color: #a7f3d0;
+}
+
+:global([data-theme='night']) .sealRibbonGold {
+  background-color: rgba(255, 212, 59, 0.18);
+  border-color: #ffd43b;
+  color: #fde68a;
+}
+
+:global([data-theme='night']) .sealRibbonHardcore {
+  background-color: rgba(255, 146, 43, 0.2);
+  border-color: #ff922b;
+  color: #ffd166;
+}
+
+:global([data-theme='night']) .starEmpty {
+  color: #3b4f78;
+  text-shadow: 0 2px 0 #0e1626;
+}
+
+:global([data-theme='night']) .victoryTitle {
+  color: #6ee7b7;
+}
+
+:global([data-theme='night']) .victoryCardPerfect .victoryTitle {
+  color: #ffd43b;
+}
+
+:global([data-theme='night']) .victoryText {
+  color: #f1f5ff;
+}
+
+:global([data-theme='night']) .challengeCallout {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(180, 83, 9, 0.22) 100%);
+  border-color: #fbbf24;
+  color: #fef3c7;
+}
+
+:global([data-theme='night']) .statsPill {
+  background-color: #263654;
+  border-color: #3e5785;
+  color: #dce7ff;
+}
+
+:global([data-theme='night']) .btnSecondary {
+  background-color: #27395c;
+  border-color: #466296;
+  color: #f1f5ff;
+  box-shadow: 0 4px 0 #0e1626;
+}
+
+:global([data-theme='night']) .btnSecondary:hover {
+  background-color: #314772;
+  box-shadow: 0 5px 0 #0e1626;
+}
+
+:global([data-theme='night']) .toast {
+  background-color: #1e2c48;
+  border-color: #fb923c;
+  color: #f1f5ff;
+  box-shadow:
+    0 4px 0 #0c1424,
+    0 12px 30px rgba(4, 8, 20, 0.62);
+}
+
+:global([data-theme='night']) .toastHint {
+  border-color: #38bdf8;
+  box-shadow:
+    0 4px 0 #0c1424,
+    0 12px 30px rgba(4, 8, 20, 0.62);
+}
+
+:global([data-theme='night']) .toastText {
+  color: #f1f5ff;
+}
+
+:global([data-theme='night']) .toastBtn {
+  background-color: rgba(251, 146, 60, 0.2);
+  border-color: #fb923c;
+  color: #ffedd5;
+  box-shadow: 0 var(--btn-depth, 3px) 0 #9a3412;
+}
+
+:global([data-theme='night']) .toastBtn:hover {
+  background-color: rgba(251, 146, 60, 0.32);
+  box-shadow: 0 4px 0 #9a3412;
+}
+
+:global([data-theme='night']) .toastHintBtn {
+  background-color: rgba(56, 189, 248, 0.18);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+  box-shadow: 0 var(--btn-depth, 3px) 0 #0369a1;
+}
+
+:global([data-theme='night']) .toastHintBtn:hover {
+  background-color: rgba(56, 189, 248, 0.3);
+  box-shadow: 0 4px 0 #0369a1;
+}
+
+:global([data-theme='night']) .toastHint .toastBtn {
+  background-color: rgba(56, 189, 248, 0.2);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+  box-shadow: 0 var(--btn-depth, 3px) 0 #0369a1;
+}
+
+:global([data-theme='night']) .toastHint .toastBtn:hover {
+  background-color: rgba(56, 189, 248, 0.32);
+  box-shadow: 0 4px 0 #0369a1;
+}
+
+/* Keyframes */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -179,11 +682,75 @@
 @keyframes popIn {
   from {
     opacity: 0;
-    transform: scale(0.92);
+    transform: scale(0.9) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes spinRays {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sealBounce {
+  0% {
+    opacity: 0;
+    transform: scale(0.45) rotate(-14deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.14) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes starBurst {
+  0% {
+    opacity: 0;
+    transform: scale(0) rotate(-18deg);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.32) rotate(-8deg);
+  }
+  84% {
+    opacity: 1;
+    transform: scale(0.95) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes starEmptyFade {
+  from {
+    opacity: 0;
+    transform: scale(0.65);
   }
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+@keyframes btnShimmer {
+  0% {
+    left: -65%;
+  }
+  42%,
+  100% {
+    left: 135%;
   }
 }
 
@@ -195,5 +762,32 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .victoryCard {
+    padding: 18px 16px 20px;
+  }
+
+  .toast {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 11px 13px;
+  }
+
+  .toastActions {
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sunburstRays,
+  .btnPrimary::after,
+  .celebrationSeal,
+  .starFilled,
+  .starEmpty {
+    animation: none;
   }
 }

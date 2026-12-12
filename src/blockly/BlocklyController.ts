@@ -1,6 +1,6 @@
 import * as Blockly from 'blockly';
 import * as ptBr from 'blockly/msg/pt-br';
-import type { BlockTypeId, PythonProjection } from '../types';
+import type { BlockTypeId, LevelTheme, PythonProjection } from '../types';
 import { START_BLOCK_TYPE, registerMvpBlocks } from './blocks';
 import {
   generateExecutableJsFromWorkspace,
@@ -44,10 +44,74 @@ const DEFAULT_ALLOWED_BLOCKS: BlockTypeId[] = [
   'retornar_valor',
 ];
 
-let localeConfigured = false;
-let catTheme: Blockly.Theme | null = null;
+interface BlocklyBiomeVisualSpec {
+  themeName: string;
+  workspaceBackgroundColour: string;
+  toolboxBackgroundColour: string;
+  toolboxForegroundColour: string;
+  flyoutBackgroundColour: string;
+  flyoutForegroundColour: string;
+  scrollbarColour: string;
+  gridColour: string;
+  insertionMarkerColour: string;
+  selectedGlowColour: string;
+}
 
-function ensureBlocklySetup(): Blockly.Theme {
+const BLOCKLY_BIOME_SPECS: Record<LevelTheme, BlocklyBiomeVisualSpec> = {
+  meadow: {
+    themeName: 'gatinho_zelos_meadow',
+    workspaceBackgroundColour: '#fdf9f1',
+    toolboxBackgroundColour: '#f5efe4',
+    toolboxForegroundColour: '#2c2a29',
+    flyoutBackgroundColour: '#f5efe4',
+    flyoutForegroundColour: '#2c2a29',
+    scrollbarColour: '#d5c7b2',
+    gridColour: '#dfd2bc',
+    insertionMarkerColour: '#0ea5e9',
+    selectedGlowColour: '#0ea5e9',
+  },
+  park: {
+    themeName: 'gatinho_zelos_park',
+    workspaceBackgroundColour: '#fef7ec',
+    toolboxBackgroundColour: '#f9efe0',
+    toolboxForegroundColour: '#2f261d',
+    flyoutBackgroundColour: '#f9efe0',
+    flyoutForegroundColour: '#2f261d',
+    scrollbarColour: '#d8be98',
+    gridColour: '#e5cda9',
+    insertionMarkerColour: '#f59e0b',
+    selectedGlowColour: '#f59e0b',
+  },
+  beach: {
+    themeName: 'gatinho_zelos_beach',
+    workspaceBackgroundColour: '#fdf8ec',
+    toolboxBackgroundColour: '#f4edd9',
+    toolboxForegroundColour: '#262c36',
+    flyoutBackgroundColour: '#f4edd9',
+    flyoutForegroundColour: '#262c36',
+    scrollbarColour: '#cbb994',
+    gridColour: '#d9ccb0',
+    insertionMarkerColour: '#0ea5e9',
+    selectedGlowColour: '#0ea5e9',
+  },
+  night: {
+    themeName: 'gatinho_zelos_night',
+    workspaceBackgroundColour: '#182238',
+    toolboxBackgroundColour: '#1f2d47',
+    toolboxForegroundColour: '#eef4ff',
+    flyoutBackgroundColour: '#223250',
+    flyoutForegroundColour: '#eef4ff',
+    scrollbarColour: '#4b6491',
+    gridColour: '#2b3d60',
+    insertionMarkerColour: '#5ce1e6',
+    selectedGlowColour: '#ffd43b',
+  },
+};
+
+let localeConfigured = false;
+const cachedThemes = new Map<LevelTheme, Blockly.Theme>();
+
+function ensureBlocklySetup(theme: LevelTheme = 'meadow'): Blockly.Theme {
   if (!localeConfigured) {
     Blockly.setLocale(ptBr as unknown as Record<string, string>);
     localeConfigured = true;
@@ -55,30 +119,37 @@ function ensureBlocklySetup(): Blockly.Theme {
 
   registerMvpBlocks();
 
-  if (!catTheme) {
-    catTheme = Blockly.Theme.defineTheme('gatinho_zelos', {
-      name: 'gatinho_zelos',
-      base: Blockly.Themes.Zelos,
-      componentStyles: {
-        workspaceBackgroundColour: '#fdf8f0',
-        toolboxBackgroundColour: '#f5efe4',
-        toolboxForegroundColour: '#2c2a29',
-        flyoutBackgroundColour: '#f5efe4',
-        flyoutForegroundColour: '#2c2a29',
-        flyoutOpacity: 0.96,
-        scrollbarColour: '#d5c7b2',
-        insertionMarkerColour: '#f28c38',
-        insertionMarkerOpacity: 0.35,
-      },
-      fontStyle: {
-        family: 'Nunito, system-ui, sans-serif',
-        weight: '700',
-        size: 12,
-      },
-    });
+  const existing = cachedThemes.get(theme);
+  if (existing) {
+    return existing;
   }
 
-  return catTheme;
+  const spec = BLOCKLY_BIOME_SPECS[theme];
+  const created = Blockly.Theme.defineTheme(spec.themeName, {
+    name: spec.themeName,
+    base: Blockly.Themes.Zelos,
+    componentStyles: {
+      workspaceBackgroundColour: spec.workspaceBackgroundColour,
+      toolboxBackgroundColour: spec.toolboxBackgroundColour,
+      toolboxForegroundColour: spec.toolboxForegroundColour,
+      flyoutBackgroundColour: spec.flyoutBackgroundColour,
+      flyoutForegroundColour: spec.flyoutForegroundColour,
+      flyoutOpacity: 0.96,
+      scrollbarColour: spec.scrollbarColour,
+      insertionMarkerColour: spec.insertionMarkerColour,
+      insertionMarkerOpacity: 0.45,
+      selectedGlowColour: spec.selectedGlowColour,
+      selectedGlowOpacity: 0.9,
+    },
+    fontStyle: {
+      family: 'Nunito, system-ui, sans-serif',
+      weight: '700',
+      size: 12,
+    },
+  });
+
+  cachedThemes.set(theme, created);
+  return created;
 }
 
 export interface WorkspaceChangeMeta {
@@ -88,7 +159,9 @@ export interface WorkspaceChangeMeta {
 export interface BlocklyControllerOptions {
   allowedBlocks?: BlockTypeId[];
   toolboxGrouped?: boolean;
+  initialTheme?: LevelTheme;
   onWorkspaceChange?: (meta: WorkspaceChangeMeta) => void;
+  onBlockHover?: (blockId: string | null) => void;
 }
 
 /**
@@ -100,16 +173,23 @@ export class BlocklyController {
   private allowedBlocks: BlockTypeId[];
   private toolboxGrouped: boolean;
   private toolboxKind: 'flyoutToolbox' | 'categoryToolbox';
+  private currentTheme: LevelTheme;
   private readonly resizeObserver: ResizeObserver;
   private readonly changeListeners = new Set<(meta: WorkspaceChangeMeta) => void>();
+  private readonly onBlockHover?: (blockId: string | null) => void;
+  private detachHoverListeners: (() => void) | null = null;
+  private hoveredBlockId: string | null = null;
   private isLocked = false;
   private isDisposed = false;
+  private highlightedBlockId: string | null = null;
 
   constructor(container: HTMLElement, options: BlocklyControllerOptions = {}) {
     this.container = container;
-    ensureBlocklySetup();
+    this.currentTheme = options.initialTheme ?? 'meadow';
+    ensureBlocklySetup(this.currentTheme);
     this.allowedBlocks = [...(options.allowedBlocks ?? DEFAULT_ALLOWED_BLOCKS)];
     this.toolboxGrouped = Boolean(options.toolboxGrouped);
+    this.onBlockHover = options.onBlockHover;
 
     if (options.onWorkspaceChange) {
       this.changeListeners.add(options.onWorkspaceChange);
@@ -129,7 +209,8 @@ export class BlocklyController {
   }
 
   private createWorkspace(toolbox: Blockly.utils.toolbox.ToolboxInfo): Blockly.WorkspaceSvg {
-    const theme = ensureBlocklySetup();
+    const theme = ensureBlocklySetup(this.currentTheme);
+    const gridColour = BLOCKLY_BIOME_SPECS[this.currentTheme].gridColour;
     const isNarrow = this.container.clientWidth > 0 && this.container.clientWidth < 500;
     const ws = Blockly.inject(this.container, {
       renderer: 'zelos',
@@ -138,9 +219,9 @@ export class BlocklyController {
       trashcan: true,
       sounds: false,
       grid: {
-        spacing: 24,
-        length: 3,
-        colour: '#e9dfd0',
+        spacing: 22,
+        length: 2,
+        colour: gridColour,
         snap: true,
       },
       zoom: {
@@ -160,6 +241,7 @@ export class BlocklyController {
 
     this.workspace = ws;
     this.ensureStartBlock();
+    this.attachHoverListeners(ws);
 
     ws.addChangeListener((event) => {
       if (this.isDisposed || this.workspace !== ws) return;
@@ -194,6 +276,77 @@ export class BlocklyController {
     return ws;
   }
 
+  private attachHoverListeners(ws: Blockly.WorkspaceSvg): void {
+    this.detachHoverListeners?.();
+    this.detachHoverListeners = null;
+
+    if (!this.onBlockHover) return;
+
+    const svg = ws.getParentSvg();
+    if (!svg) return;
+
+    const resolveBlockId = (target: EventTarget | null): string | null => {
+      if (!(target instanceof Element)) return null;
+      const blockEl = target.closest('[data-id]');
+      if (!blockEl) return null;
+      const candidateId = blockEl.getAttribute('data-id');
+      if (!candidateId) return null;
+      const block = ws.getBlockById(candidateId);
+      if (!block || block.type === START_BLOCK_TYPE) return null;
+      return candidateId;
+    };
+
+    const emitHover = (nextId: string | null) => {
+      if (this.isDisposed || this.workspace !== ws) return;
+      if (nextId === this.hoveredBlockId) return;
+      this.hoveredBlockId = nextId;
+      this.onBlockHover?.(nextId);
+    };
+
+    const handleMouseOver = (event: MouseEvent) => {
+      emitHover(resolveBlockId(event.target));
+    };
+
+    const handleMouseOut = (event: MouseEvent) => {
+      emitHover(resolveBlockId(event.relatedTarget));
+    };
+
+    const handleMouseLeave = () => {
+      emitHover(null);
+    };
+
+    svg.addEventListener('mouseover', handleMouseOver);
+    svg.addEventListener('mouseout', handleMouseOut);
+    svg.addEventListener('mouseleave', handleMouseLeave);
+
+    this.detachHoverListeners = () => {
+      svg.removeEventListener('mouseover', handleMouseOver);
+      svg.removeEventListener('mouseout', handleMouseOut);
+      svg.removeEventListener('mouseleave', handleMouseLeave);
+    };
+  }
+
+  private updateGridColour(colour: string): void {
+    const svg = this.workspace.getParentSvg();
+    if (!svg) return;
+    const gridLines = svg.querySelectorAll('pattern[id^="blocklyGridPattern"] line');
+    for (const line of gridLines) {
+      line.setAttribute('stroke', colour);
+    }
+  }
+
+  /**
+   * Atualiza dinamicamente o tema visual do workspace Blockly conforme o bioma da fase
+   * (incluindo o Modo Noturno Aventureiro em fases `night`).
+   */
+  public setThemeMode(theme: LevelTheme): void {
+    if (this.isDisposed) return;
+    this.currentTheme = theme;
+    const nextTheme = ensureBlocklySetup(theme);
+    this.workspace.setTheme(nextTheme);
+    this.updateGridColour(BLOCKLY_BIOME_SPECS[theme].gridColour);
+  }
+
   /**
    * Atualiza a toolbox dinâmica conforme os blocos permitidos na fase.
    */
@@ -226,6 +379,13 @@ export class BlocklyController {
     }
 
     const saved = Blockly.serialization.workspaces.save(this.workspace);
+    this.highlightedBlockId = null;
+    this.detachHoverListeners?.();
+    this.detachHoverListeners = null;
+    if (this.hoveredBlockId !== null) {
+      this.hoveredBlockId = null;
+      this.onBlockHover?.(null);
+    }
     this.workspace.dispose();
     this.toolboxKind = nextKind;
     this.createWorkspace(nextToolbox);
@@ -263,7 +423,19 @@ export class BlocklyController {
    */
   public highlightBlock(blockId: string | null): void {
     if (this.isDisposed) return;
+
+    if (this.highlightedBlockId) {
+      const prevBlock = this.workspace.getBlockById(this.highlightedBlockId);
+      prevBlock?.getSvgRoot()?.classList.remove('blockly-exec-highlight');
+    }
+
     this.workspace.highlightBlock(blockId);
+    this.highlightedBlockId = blockId;
+
+    if (blockId) {
+      const nextBlock = this.workspace.getBlockById(blockId);
+      nextBlock?.getSvgRoot()?.classList.add('blockly-exec-highlight');
+    }
   }
 
   /**
@@ -359,6 +531,7 @@ export class BlocklyController {
 
   public loadStateJson(state: Record<string, unknown>): void {
     if (this.isDisposed) return;
+    this.highlightedBlockId = null;
     Blockly.Events.disable();
     try {
       Blockly.serialization.workspaces.load(state, this.workspace);
@@ -371,6 +544,11 @@ export class BlocklyController {
 
   public resetToStartBlock(): void {
     if (this.isDisposed) return;
+    this.highlightedBlockId = null;
+    if (this.hoveredBlockId !== null) {
+      this.hoveredBlockId = null;
+      this.onBlockHover?.(null);
+    }
     Blockly.Events.disable();
     try {
       this.workspace.clear();
@@ -395,6 +573,13 @@ export class BlocklyController {
   public dispose(): void {
     if (this.isDisposed) return;
     this.isDisposed = true;
+    this.highlightedBlockId = null;
+    this.detachHoverListeners?.();
+    this.detachHoverListeners = null;
+    if (this.hoveredBlockId !== null) {
+      this.hoveredBlockId = null;
+      this.onBlockHover?.(null);
+    }
     this.container.classList.remove('blockly-locked');
     this.resizeObserver.disconnect();
     this.changeListeners.clear();
