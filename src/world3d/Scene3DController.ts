@@ -274,7 +274,7 @@ export class Scene3DController implements IAnimationPlayer {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 0.95;
     this.renderer.domElement.style.display = 'block';
     this.renderer.domElement.style.width = '100%';
     this.renderer.domElement.style.height = '100%';
@@ -1177,17 +1177,19 @@ export class Scene3DController implements IAnimationPlayer {
   }
 
   private rebuildEnvironmentMap(theme: LevelTheme): void {
+    const preset = getSceneThemePreset(theme);
     if (this.envRenderTarget) {
       this.envRenderTarget.dispose();
       this.envRenderTarget = null;
     }
     if (this.quality !== 'high' || !this.pmremGenerator) {
       this.scene.environment = null;
+      this.scene.environmentIntensity = 0;
+      this.hemiLight.intensity = preset.hemiIntensity;
       return;
     }
 
     try {
-      const preset = getSceneThemePreset(theme);
       const envScene = new THREE.Scene();
       const envSky = createSkyDomeMesh();
       envSky.uniforms.uTopColor.value.set(preset.skyTopColor);
@@ -1198,9 +1200,14 @@ export class Scene3DController implements IAnimationPlayer {
       const rt = this.pmremGenerator.fromScene(envScene, 0.04);
       this.envRenderTarget = rt;
       this.scene.environment = rt.texture;
+      this.scene.environmentIntensity = preset.envIntensity;
+      const highHemiScale = theme === 'night' ? 0.85 : 0.72;
+      this.hemiLight.intensity = preset.hemiIntensity * highHemiScale;
       disposeObjectTree(envScene);
     } catch {
       this.scene.environment = null;
+      this.scene.environmentIntensity = 0;
+      this.hemiLight.intensity = preset.hemiIntensity;
     }
   }
 
