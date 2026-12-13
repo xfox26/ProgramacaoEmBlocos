@@ -1613,7 +1613,7 @@ export class Scene3DController implements IAnimationPlayer {
 
       if (this.characterRig) {
         if (this.animator.isAnimating()) {
-          if (this.currentSpeedMultiplier >= 1.8) {
+          if (this.currentSpeedMultiplier >= 0.95) {
             this.turboSparkCooldown -= dt;
             if (this.turboSparkCooldown <= 0) {
               this.turboSparkCooldown = 0.06;
@@ -1645,12 +1645,12 @@ export class Scene3DController implements IAnimationPlayer {
           u.value = t;
         }
         for (const canopy of this.builtFree360Level.windCanopies) {
-          canopy.object.rotation.z = Math.sin(t * 1.65 + canopy.phase) * canopy.strength;
-          canopy.object.rotation.x = Math.cos(t * 1.25 + canopy.phase) * canopy.strength * 0.55;
+          canopy.object.rotation.z = Math.sin(t * 0.95 + canopy.phase) * canopy.strength;
+          canopy.object.rotation.x = Math.cos(t * 0.72 + canopy.phase) * canopy.strength * 0.55;
         }
         for (const flag of this.builtFree360Level.windFlags) {
-          flag.mesh.rotation.y = Math.sin(t * 4.2 + flag.phase) * 0.24;
-          flag.mesh.rotation.z = Math.cos(t * 3.1 + flag.phase) * 0.08;
+          flag.mesh.rotation.y = Math.sin(t * 3.4 + flag.phase) * 0.18;
+          flag.mesh.rotation.z = Math.cos(t * 2.5 + flag.phase) * 0.06;
         }
         for (const item of this.builtFree360Level.collectibles.values()) {
           if (!item.visible) continue;
@@ -1673,12 +1673,12 @@ export class Scene3DController implements IAnimationPlayer {
           u.value = t;
         }
         for (const canopy of this.builtLevel.windCanopies) {
-          canopy.object.rotation.z = Math.sin(t * 1.65 + canopy.phase) * canopy.strength;
-          canopy.object.rotation.x = Math.cos(t * 1.25 + canopy.phase) * canopy.strength * 0.55;
+          canopy.object.rotation.z = Math.sin(t * 0.95 + canopy.phase) * canopy.strength;
+          canopy.object.rotation.x = Math.cos(t * 0.72 + canopy.phase) * canopy.strength * 0.55;
         }
         for (const flag of this.builtLevel.windFlags) {
-          flag.mesh.rotation.y = Math.sin(t * 4.2 + flag.phase) * 0.24;
-          flag.mesh.rotation.z = Math.cos(t * 3.1 + flag.phase) * 0.08;
+          flag.mesh.rotation.y = Math.sin(t * 3.4 + flag.phase) * 0.18;
+          flag.mesh.rotation.z = Math.cos(t * 2.5 + flag.phase) * 0.06;
         }
         for (let i = 0; i < this.builtLevel.conduitMaterials.length; i++) {
           const mat = this.builtLevel.conduitMaterials[i];

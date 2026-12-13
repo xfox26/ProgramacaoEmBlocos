@@ -93,9 +93,9 @@ export type ExecutionSpeed = 'slow' | 'normal' | 'fast';
  * Multiplicadores de velocidade aplicados às animações 3D.
  */
 export const SPEED_MULTIPLIERS: Record<ExecutionSpeed, number> = {
-  slow: 0.5,
-  normal: 1,
-  fast: 2,
+  slow: 0.25,
+  normal: 0.5,
+  fast: 1,
 };
 
 /**

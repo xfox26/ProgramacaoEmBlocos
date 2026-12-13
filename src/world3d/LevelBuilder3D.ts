@@ -1216,7 +1216,7 @@ export function createBiomeTreeVisual(
     group.rotation.y = yaw;
     group.scale.set(scale, scale * (0.94 + h1 * 0.16), scale);
     markObjectOccludable(group);
-    return { group, canopy: canopyGroup, swayStrength: 1.05, phase };
+    return { group, canopy: canopyGroup, swayStrength: 0.042, phase };
   }
 
   if (theme === 'park') {
@@ -1265,7 +1265,7 @@ export function createBiomeTreeVisual(
     group.rotation.y = yaw;
     group.scale.set(scale, scale * (0.94 + h1 * 0.18), scale);
     markObjectOccludable(group);
-    return { group, canopy: canopyGroup, swayStrength: 0.85, phase };
+    return { group, canopy: canopyGroup, swayStrength: 0.032, phase };
   }
 
   // Pinheiro estilizado (`meadow` clássico e `night` azul-petróleo)
@@ -1318,7 +1318,7 @@ export function createBiomeTreeVisual(
   group.rotation.y = yaw;
   group.scale.set(scale, scale * (0.92 + h1 * 0.2), scale);
   markObjectOccludable(group);
-  return { group, canopy: canopyGroup, swayStrength: 0.74, phase };
+  return { group, canopy: canopyGroup, swayStrength: 0.028, phase };
 }
 
 function createLowObstacleVisual(
@@ -1442,7 +1442,7 @@ function createHighObstacleVisual(
     windCanopy: {
       object: main,
       phase: gx * 0.8 + gz * 0.6,
-      strength: 0.35,
+      strength: 0.022,
     },
   };
 }

@@ -6,9 +6,9 @@ export interface AudioBusOptions {
 type AudioContextConstructor = new () => AudioContext;
 
 const MASTER_GAIN_DEFAULT = 0.95;
-const SFX_GAIN_DEFAULT = 0.92;
-const MUSIC_GAIN_DEFAULT = 0.78;
-const AMBIENCE_GAIN_DEFAULT = 0.35;
+const SFX_GAIN_DEFAULT = 1.1;
+const MUSIC_GAIN_DEFAULT = 0.44;
+const AMBIENCE_GAIN_DEFAULT = 0.22;
 const DUCK_LINEAR_GAIN = 0.5012; // ~ -6 dB
 
 /**
@@ -31,7 +31,7 @@ export class AudioBus {
 
   private sfxEnabled: boolean;
   private musicEnabled: boolean;
-  private musicMixLevel = 0.55;
+  private musicMixLevel = 0.5;
   private musicFilterCutoffHz = 2100;
   private ambienceLevel = AMBIENCE_GAIN_DEFAULT;
   private unlocked = false;
@@ -59,12 +59,12 @@ export class AudioBus {
     if (ctx && this.masterGain) {
       const now = ctx.currentTime;
       if (isHidden) {
-        this.rampParam(this.masterGain.gain, 0.0001, now, 0.12);
+        this.rampParam(this.masterGain.gain, 0.0001, now, 0.08);
       } else {
         if (ctx.state === 'suspended' && (this.sfxEnabled || this.musicEnabled)) {
           void ctx.resume().catch(() => undefined);
         }
-        this.rampParam(this.masterGain.gain, MASTER_GAIN_DEFAULT, now, 0.18);
+        this.rampParam(this.masterGain.gain, MASTER_GAIN_DEFAULT, now, 0.14);
       }
     }
 
@@ -104,7 +104,7 @@ export class AudioBus {
     return this.disposed;
   }
 
-  public setSfxEnabled(enabled: boolean, fadeSec = 0.04): void {
+  public setSfxEnabled(enabled: boolean, fadeSec = 0.015): void {
     this.sfxEnabled = enabled;
     if (!this.ctx || !this.sfxGain) return;
     this.rampParam(
@@ -115,7 +115,7 @@ export class AudioBus {
     );
   }
 
-  public setMusicEnabled(enabled: boolean, fadeSec = 0.12): void {
+  public setMusicEnabled(enabled: boolean, fadeSec = 0.025): void {
     this.musicEnabled = enabled;
     if (!this.ctx || !this.musicGain) return;
     this.rampParam(

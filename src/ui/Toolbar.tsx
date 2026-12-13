@@ -38,9 +38,9 @@ const SPEED_OPTIONS: Array<{
   label: string;
   title: string;
 }> = [
-  { value: 'slow', icon: '🐢', label: '0.5×', title: 'Velocidade Lenta (0.5×)' },
-  { value: 'normal', icon: '🐱', label: '1×', title: 'Velocidade Normal (1×)' },
-  { value: 'fast', icon: '⚡', label: '2×', title: 'Velocidade Turbo (2×)' },
+  { value: 'slow', icon: '🐢', label: '0.25×', title: 'Velocidade Bem Calma (0.25×)' },
+  { value: 'normal', icon: '🐱', label: '0.5×', title: 'Velocidade Padrão (0.5×)' },
+  { value: 'fast', icon: '⚡', label: '1×', title: 'Velocidade Turbo (1×)' },
 ];
 
 export function Toolbar({
@@ -78,7 +78,6 @@ export function Toolbar({
   const isLowQuality = graphicsQuality === 'low';
 
   const handleToggleSfx = () => {
-    onUiClick?.();
     if (onToggleSfx) {
       onToggleSfx();
     } else {
@@ -87,7 +86,6 @@ export function Toolbar({
   };
 
   const handleToggleMusic = () => {
-    onUiClick?.();
     if (onToggleMusic) {
       onToggleMusic();
     } else {

@@ -58,6 +58,7 @@ export interface GameSessionOptions {
   initialCodingMode?: CodingMode;
   initialToolboxGrouped?: boolean;
   initialGraphicsQuality?: GraphicsQuality;
+  initialSpeed?: ExecutionSpeed;
   initialWorkspaceState?: Record<string, unknown>;
   initialPythonSource?: string;
   onStateChange: (state: GameSessionState) => void;
@@ -136,6 +137,7 @@ export class GameSession {
 
     const initialToolboxGrouped = Boolean(options.initialToolboxGrouped);
     const initialGraphicsQuality: GraphicsQuality = options.initialGraphicsQuality ?? 'high';
+    const initialSpeed: ExecutionSpeed = options.initialSpeed ?? 'normal';
 
     this.scene = new Scene3DController(options.sceneContainer, {
       initialQuality: initialGraphicsQuality,
@@ -173,7 +175,7 @@ export class GameSession {
       pythonSource: initialPythonSource,
       pythonErrorLine: null,
       status: 'IDLE',
-      speed: 'normal',
+      speed: initialSpeed,
       blocksUsed:
         initialCodingMode === 'python_hardcore'
           ? countExecutableSourceLines(initialPythonSource)

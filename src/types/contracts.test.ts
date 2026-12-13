@@ -12,9 +12,9 @@ import {
 describe('Contratos base e carregamento de dependências (Etapa 0)', () => {
   it('define multiplicadores de velocidade corretos', () => {
     expect(SPEED_MULTIPLIERS).toEqual({
-      slow: 0.5,
-      normal: 1,
-      fast: 2,
+      slow: 0.25,
+      normal: 0.5,
+      fast: 1,
     });
   });
 

@@ -279,7 +279,7 @@ function createFree360Obstacle(
     windCanopy: {
       object: bush,
       phase: obs.x * 0.7 + obs.z * 0.5,
-      strength: 0.35,
+      strength: 0.022,
     },
   };
 }

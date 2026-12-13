@@ -60,11 +60,13 @@ describe('ProgressStore (Etapa 4.3 / M6 / 12.2)', () => {
     store.saveSfxEnabled(true);
     store.saveMusicEnabled(false);
     store.saveGraphicsQuality('low');
+    store.saveExecutionSpeed('fast');
     const updated = store.load();
     expect(updated.sfxEnabled).toBe(true);
     expect(updated.musicEnabled).toBe(false);
     expect(updated.muted).toBe(false);
     expect(updated.graphicsQuality).toBe('low');
+    expect(updated.executionSpeed).toBe('fast');
   });
 
   it('recupera graciosamente caso o JSON salvo esteja corrompido', () => {
@@ -83,6 +85,7 @@ describe('ProgressStore (Etapa 4.3 / M6 / 12.2)', () => {
       sfxEnabled: true,
       musicEnabled: true,
       graphicsQuality: 'high',
+      executionSpeed: 'normal',
     });
   });
 });

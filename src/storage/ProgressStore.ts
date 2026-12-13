@@ -1,4 +1,4 @@
-import type { CodingMode, GraphicsQuality, StarRating } from '../types';
+import type { CodingMode, ExecutionSpeed, GraphicsQuality, StarRating } from '../types';
 
 export const PROGRESS_STORAGE_KEY = 'gatinho_aventureiro_progress_v1';
 
@@ -19,6 +19,7 @@ export interface StoredProgress {
   sfxEnabled: boolean;
   musicEnabled: boolean;
   graphicsQuality: GraphicsQuality;
+  executionSpeed: ExecutionSpeed;
   lastLevelId?: string;
 }
 
@@ -54,6 +55,7 @@ function createEmptyProgress(): StoredProgress {
     sfxEnabled: true,
     musicEnabled: true,
     graphicsQuality: 'high',
+    executionSpeed: 'normal',
   };
 }
 
@@ -80,6 +82,10 @@ export class ProgressStore {
         typeof parsed.sfxEnabled === 'boolean' ? parsed.sfxEnabled : !legacyMuted;
       const musicEnabled =
         typeof parsed.musicEnabled === 'boolean' ? parsed.musicEnabled : !legacyMuted;
+      const executionSpeed: ExecutionSpeed =
+        parsed.executionSpeed === 'slow' || parsed.executionSpeed === 'fast'
+          ? parsed.executionSpeed
+          : 'normal';
       return {
         starsByLevel: parsed.starsByLevel ?? {},
         hardcoreStarsByLevel: parsed.hardcoreStarsByLevel ?? {},
@@ -91,6 +97,7 @@ export class ProgressStore {
         sfxEnabled,
         musicEnabled,
         graphicsQuality: parsed.graphicsQuality === 'low' ? 'low' : 'high',
+        executionSpeed,
         lastLevelId: typeof parsed.lastLevelId === 'string' ? parsed.lastLevelId : undefined,
       };
     } catch {
@@ -171,6 +178,12 @@ export class ProgressStore {
   public saveGraphicsQuality(quality: GraphicsQuality): void {
     const current = this.load();
     current.graphicsQuality = quality;
+    this.persist(current);
+  }
+
+  public saveExecutionSpeed(speed: ExecutionSpeed): void {
+    const current = this.load();
+    current.executionSpeed = speed;
     this.persist(current);
   }
 

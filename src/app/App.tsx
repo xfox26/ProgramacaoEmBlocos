@@ -47,21 +47,7 @@ export function App() {
     [initialProgress.lastLevelId],
   );
 
-  const soundManager = useMemo(
-    () =>
-      new SoundManager({
-        sfxEnabled: initialProgress.sfxEnabled,
-        musicEnabled: initialProgress.musicEnabled,
-        autoUnlock: true,
-      }),
-    [initialProgress.sfxEnabled, initialProgress.musicEnabled],
-  );
-
-  useEffect(() => {
-    return () => {
-      soundManager.dispose();
-    };
-  }, [soundManager]);
+  const soundManagerRef = useRef<SoundManager | null>(null);
 
   const [sfxEnabled, setSfxEnabled] = useState(initialProgress.sfxEnabled);
   const [musicEnabled, setMusicEnabled] = useState(initialProgress.musicEnabled);
@@ -87,7 +73,7 @@ export function App() {
     pythonSource: initialProgress.pythonCodeByLevel[initialLevel.id] ?? '',
     pythonErrorLine: null,
     status: 'IDLE',
-    speed: 'normal',
+    speed: initialProgress.executionSpeed,
     blocksUsed: 0,
     pythonProjection: { lines: [], blockToLines: new Map() },
     activeLines: [],
@@ -119,17 +105,27 @@ export function App() {
 
   // Sincroniza bioma e estado de execução com o motor de música/áudio adaptativo
   useEffect(() => {
-    soundManager.setTheme(sessionState.level.theme);
-  }, [soundManager, sessionState.level.theme]);
+    soundManagerRef.current?.setTheme(sessionState.level.theme);
+  }, [sessionState.level.theme]);
 
   useEffect(() => {
-    soundManager.setExecutionState(sessionState.status, sessionState.speed);
-  }, [soundManager, sessionState.status, sessionState.speed]);
+    soundManagerRef.current?.setExecutionState(sessionState.status, sessionState.speed);
+  }, [sessionState.status, sessionState.speed]);
 
   useEffect(() => {
     const blocklyEl = blocklyContainerRef.current;
     const sceneEl = sceneContainerRef.current;
     if (!blocklyEl || !sceneEl) return;
+
+    const latestStored = progressStore.load();
+    const soundManager = new SoundManager({
+      sfxEnabled: latestStored.sfxEnabled,
+      musicEnabled: latestStored.musicEnabled,
+      autoUnlock: true,
+    });
+    soundManager.setTheme(initialLevel.theme);
+    soundManager.setExecutionState('IDLE', latestStored.executionSpeed);
+    soundManagerRef.current = soundManager;
 
     const handleSceneAudioEvent = (event: SceneAudioEvent) => {
       switch (event.type) {
@@ -211,9 +207,10 @@ export function App() {
       blocklyContainer: blocklyEl,
       sceneContainer: sceneEl,
       initialLevel,
-      initialCodingMode: initialProgress.codingMode,
-      initialToolboxGrouped: initialProgress.toolboxGrouped,
-      initialGraphicsQuality: initialProgress.graphicsQuality,
+      initialCodingMode: latestStored.codingMode,
+      initialToolboxGrouped: latestStored.toolboxGrouped,
+      initialGraphicsQuality: latestStored.graphicsQuality,
+      initialSpeed: latestStored.executionSpeed,
       initialWorkspaceState: savedWorkspace,
       initialPythonSource: savedPython,
       onOutcome: handleOutcomeSound,
@@ -257,23 +254,20 @@ export function App() {
     return () => {
       session.dispose();
       sessionRef.current = null;
+      soundManager.dispose();
+      if (soundManagerRef.current === soundManager) {
+        soundManagerRef.current = null;
+      }
     };
-  }, [
-    initialLevel,
-    initialProgress.codingMode,
-    initialProgress.toolboxGrouped,
-    initialProgress.graphicsQuality,
-    progressStore,
-    soundManager,
-  ]);
+  }, [initialLevel, progressStore]);
 
   // Se ocorrer erro de sintaxe Python no mobile, mantém foco no editor para corrigir a linha
   useEffect(() => {
     if (sessionState.codingMode === 'python_hardcore' && sessionState.pythonErrorLine !== null) {
-      soundManager.playSoftFail();
+      soundManagerRef.current?.playSoftFail();
       setMobileTab('blocks');
     }
-  }, [sessionState.codingMode, sessionState.pythonErrorLine, soundManager]);
+  }, [sessionState.codingMode, sessionState.pythonErrorLine]);
 
   // Redimensiona Blockly ao voltar do Modo Hardcore para o Modo Blocos
   useEffect(() => {
@@ -287,29 +281,29 @@ export function App() {
   }, []);
 
   const handleRun = useCallback(() => {
-    soundManager.playUiClick('run');
-    soundManager.resetCombo();
+    soundManagerRef.current?.playUiClick('run');
+    soundManagerRef.current?.resetCombo();
     setActiveHint(null);
     setMobileTab('stage');
     void sessionRef.current?.run();
-  }, [soundManager]);
+  }, []);
 
   const handleStep = useCallback(() => {
-    soundManager.playUiClick('default');
+    soundManagerRef.current?.playUiClick('default');
     if (sessionRef.current?.getState().status !== 'STEP_PAUSED') {
-      soundManager.resetCombo();
+      soundManagerRef.current?.resetCombo();
     }
     setActiveHint(null);
     setMobileTab('stage');
     void sessionRef.current?.step();
-  }, [soundManager]);
+  }, []);
 
   const handleReset = useCallback(() => {
-    soundManager.playUiClick('reset');
-    soundManager.resetCombo();
+    soundManagerRef.current?.playUiClick('reset');
+    soundManagerRef.current?.resetCombo();
     setActiveHint(null);
     sessionRef.current?.reset();
-  }, [soundManager]);
+  }, []);
 
   // Atalhos de teclado globais: Ctrl/Cmd+Enter executa, Esc reseta (L-07)
   useEffect(() => {
@@ -328,8 +322,8 @@ export function App() {
   }, [isLevelSelectOpen, sessionState.status, handleRun, handleReset]);
 
   const handleSelectLevel = (level: LevelDefinition) => {
-    soundManager.playUiClick('tab');
-    soundManager.resetCombo();
+    soundManagerRef.current?.playUiClick('tab');
+    soundManagerRef.current?.resetCombo();
     setActiveHint(null);
     setMobileTab('blocks');
     progressStore.saveLastLevelId(level.id);
@@ -339,7 +333,7 @@ export function App() {
   };
 
   const handleToggleCodingMode = () => {
-    soundManager.playUiClick('hardcore');
+    soundManagerRef.current?.playUiClick('hardcore');
     const nextMode: CodingMode =
       sessionState.codingMode === 'python_hardcore' ? 'blocks' : 'python_hardcore';
     setActiveHint(null);
@@ -350,13 +344,13 @@ export function App() {
   };
 
   const handleSetToolboxGrouped = (grouped: boolean) => {
-    soundManager.playUiClick('tab');
+    soundManagerRef.current?.playUiClick('tab');
     progressStore.saveToolboxGrouped(grouped);
     sessionRef.current?.setToolboxGrouped(grouped);
   };
 
   const handleRequestHint = () => {
-    soundManager.playUiClick('hint');
+    soundManagerRef.current?.playUiClick('hint');
     const level = sessionState.level;
     const step = hintStepByLevel[level.id] ?? 0;
     setActiveHint(getProgressiveHint(level, step));
@@ -365,33 +359,31 @@ export function App() {
   };
 
   const handleToggleSfx = () => {
-    setSfxEnabled((prev) => {
-      const next = !prev;
-      soundManager.setSfxEnabled(next);
-      progressStore.saveSfxEnabled(next);
-      if (next) soundManager.playUiClick('default');
-      return next;
-    });
+    const next = !sfxEnabled;
+    soundManagerRef.current?.setSfxEnabled(next);
+    progressStore.saveSfxEnabled(next);
+    setSfxEnabled(next);
+    if (next) {
+      soundManagerRef.current?.playUiClick('default');
+    }
   };
 
   const handleToggleMusic = () => {
-    setMusicEnabled((prev) => {
-      const next = !prev;
-      soundManager.setMusicEnabled(next);
-      progressStore.saveMusicEnabled(next);
-      soundManager.playUiClick('default');
-      return next;
-    });
+    const next = !musicEnabled;
+    soundManagerRef.current?.setMusicEnabled(next);
+    progressStore.saveMusicEnabled(next);
+    setMusicEnabled(next);
+    if (sfxEnabled) {
+      soundManagerRef.current?.playUiClick('default');
+    }
   };
 
   const handleToggleQuality = () => {
-    soundManager.playUiClick('default');
-    setGraphicsQuality((prev) => {
-      const next: GraphicsQuality = prev === 'high' ? 'low' : 'high';
-      progressStore.saveGraphicsQuality(next);
-      sessionRef.current?.setGraphicsQuality(next);
-      return next;
-    });
+    soundManagerRef.current?.playUiClick('default');
+    const next: GraphicsQuality = graphicsQuality === 'high' ? 'low' : 'high';
+    progressStore.saveGraphicsQuality(next);
+    sessionRef.current?.setGraphicsQuality(next);
+    setGraphicsQuality(next);
   };
 
   const currentIndex = ALL_LEVELS.findIndex((l) => l.id === sessionState.level.id);
@@ -415,7 +407,7 @@ export function App() {
         isPythonOpen={isPythonOpen}
         mobileTab={mobileTab}
         onMobileTabChange={(tab) => {
-          soundManager.playUiClick('tab');
+          soundManagerRef.current?.playUiClick('tab');
           setMobileTab(tab);
         }}
         leftTabLabel={isHardcore ? 'Código' : 'Blocos'}
@@ -430,11 +422,11 @@ export function App() {
             blocksUsed={sessionState.blocksUsed}
             idealBlockCount={sessionState.level.pedagogy.idealBlockCount}
             onOpenLevelSelect={() => {
-              soundManager.playUiClick('tab');
+              soundManagerRef.current?.playUiClick('tab');
               setIsLevelSelectOpen(true);
             }}
             onRequestHint={handleRequestHint}
-            onUiClick={() => soundManager.playUiClick('default')}
+            onUiClick={() => soundManagerRef.current?.playUiClick('default')}
           />
         }
         toolbar={
@@ -453,12 +445,13 @@ export function App() {
             onStep={handleStep}
             onReset={handleReset}
             onClearBlocks={() => {
-              soundManager.playBlockEvent('delete');
+              soundManagerRef.current?.playBlockEvent('delete');
               setActiveHint(null);
               sessionRef.current?.clearWorkspace();
             }}
             onSpeedChange={(nextSpeed) => {
-              soundManager.playUiClick('default');
+              soundManagerRef.current?.playUiClick('default');
+              progressStore.saveExecutionSpeed(nextSpeed);
               sessionRef.current?.setSpeed(nextSpeed);
             }}
             onToggleMute={handleToggleSfx}
@@ -466,11 +459,11 @@ export function App() {
             onToggleMusic={handleToggleMusic}
             onToggleQuality={handleToggleQuality}
             onTogglePython={() => {
-              soundManager.playUiClick('default');
+              soundManagerRef.current?.playUiClick('default');
               setIsPythonOpen((prev) => !prev);
             }}
             onToggleCodingMode={handleToggleCodingMode}
-            onUiClick={() => soundManager.playUiClick('default')}
+            onUiClick={() => soundManagerRef.current?.playUiClick('default')}
           />
         }
         leftPane={
@@ -555,7 +548,7 @@ export function App() {
                     sessionState.cameraViewMode === 'top_down' ? 'scene3d-cam-btn-active' : ''
                   }`}
                   onClick={() => {
-                    soundManager.playUiClick('camera');
+                    soundManagerRef.current?.playUiClick('camera');
                     sessionRef.current?.toggleCameraViewMode();
                   }}
                   title={
@@ -575,7 +568,7 @@ export function App() {
                     type="button"
                     className="scene3d-cam-btn"
                     onClick={() => {
-                      soundManager.playUiClick('camera');
+                      soundManagerRef.current?.playUiClick('camera');
                       sessionRef.current?.rotateCameraLeft();
                     }}
                     title="Girar câmera 90° para a esquerda"
@@ -589,7 +582,7 @@ export function App() {
                       sessionState.cameraElevation !== 'normal' ? 'scene3d-cam-btn-active' : ''
                     }`}
                     onClick={() => {
-                      soundManager.playUiClick('camera');
+                      soundManagerRef.current?.playUiClick('camera');
                       sessionRef.current?.cycleCameraElevation();
                     }}
                     title="Mudar altura da câmera (Normal / Alto / Topo) para ver por cima das árvores"
@@ -601,7 +594,7 @@ export function App() {
                     type="button"
                     className="scene3d-cam-btn"
                     onClick={() => {
-                      soundManager.playUiClick('camera');
+                      soundManagerRef.current?.playUiClick('camera');
                       sessionRef.current?.resetCameraOrbit();
                     }}
                     title="Voltar câmera para o ângulo e altura iniciais (ou arraste no 3D para girar livremente!)"
@@ -614,7 +607,7 @@ export function App() {
                     type="button"
                     className="scene3d-cam-btn"
                     onClick={() => {
-                      soundManager.playUiClick('camera');
+                      soundManagerRef.current?.playUiClick('camera');
                       sessionRef.current?.rotateCameraRight();
                     }}
                     title="Girar câmera 90° para a direita"
@@ -658,7 +651,7 @@ export function App() {
                     : 'cheer'
               }
               onClickMascot={() => {
-                soundManager.playMeow('call');
+                soundManagerRef.current?.playMeow('call');
                 if (!activeHint) {
                   handleRequestHint();
                 } else {
@@ -675,12 +668,12 @@ export function App() {
               hasNextLevel={nextLevel !== null}
               onStarReveal={(starIndex) => {
                 if (starIndex === 1 || starIndex === 2 || starIndex === 3) {
-                  soundManager.playStarReveal(starIndex);
+                  soundManagerRef.current?.playStarReveal(starIndex);
                 }
               }}
               onRequestHint={handleRequestHint}
               onRetry={() => {
-                soundManager.playUiClick('reset');
+                soundManagerRef.current?.playUiClick('reset');
                 sessionRef.current?.reset();
               }}
               onNextLevel={() => {
@@ -716,7 +709,7 @@ export function App() {
         hardcoreStarsByLevel={hardcoreStarsByLevel}
         onSelectLevel={handleSelectLevel}
         onToggleCodingMode={handleToggleCodingMode}
-        onUiClick={() => soundManager.playUiClick('tab')}
+        onUiClick={() => soundManagerRef.current?.playUiClick('tab')}
         onClose={() => setIsLevelSelectOpen(false)}
       />
     </>

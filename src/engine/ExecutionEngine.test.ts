@@ -150,7 +150,7 @@ describe('ExecutionEngine (Etapa 3.2)', () => {
 
     expect(engine.getStatus()).toBe('COMPLETED');
     expect(player.victoryPlayed).toBe(true);
-    expect(player.lastSpeedMultiplier).toBe(2);
+    expect(player.lastSpeedMultiplier).toBe(1);
     expect(player.playedOutcomes).toHaveLength(3);
     expect(finalResult).toMatchObject({
       passed: true,

@@ -25,7 +25,7 @@ export const COLLECT_PENTATONIC_HZ = [
 
 const MUSIC_LOOKAHEAD_MS = 120;
 const MUSIC_SCHEDULE_AHEAD_SEC = 0.28;
-const MUSIC_FADE_SEC = 0.12;
+const MUSIC_FADE_SEC = 0.025;
 const PITCH_VARIATION_RATIO = 0.07; // ±7% micro-variação orgânica
 
 // Frequências musicais de referência (Hz)
@@ -1317,8 +1317,18 @@ export class SoundManager {
 
   private applyExecutionMusicMix(): void {
     const isRunning = this.executionStatus === 'RUNNING';
-    this.bus.setMusicMixLevel(isRunning ? 0.84 : 0.56, 0.32);
-    this.bus.setMusicFilterCutoff(isRunning ? 5200 : 1950, 0.35);
+    this.bus.setMusicMixLevel(isRunning ? 0.66 : 0.48, 0.32);
+    this.bus.setMusicFilterCutoff(isRunning ? 4800 : 1900, 0.35);
+  }
+
+  private readonly activeMusicSources = new Set<{ stop: () => void; disconnect: () => void }>();
+
+  private trackMusicSource(src: { stop: () => void; disconnect: () => void }): void {
+    this.activeMusicSources.add(src);
+    if (this.activeMusicSources.size > 48) {
+      const oldest = this.activeMusicSources.values().next().value;
+      if (oldest) this.activeMusicSources.delete(oldest);
+    }
   }
 
   private startMusicLoop(): void {
@@ -1338,6 +1348,19 @@ export class SoundManager {
       clearInterval(this.musicTimerId);
       this.musicTimerId = null;
     }
+    for (const src of this.activeMusicSources) {
+      try {
+        src.stop();
+      } catch {
+        // Ignora caso já encerrado
+      }
+      try {
+        src.disconnect();
+      } catch {
+        // Ignora
+      }
+    }
+    this.activeMusicSources.clear();
   }
 
   private getMusicStepDurationSec(bpm: number): number {
@@ -1391,22 +1414,22 @@ export class SoundManager {
     const sparkleHz = score.sparkle[stepIdx] ?? 0;
 
     if (melodyHz > 0) {
-      this.playMusicVoice(ctx, out, score.melodyVoice, melodyHz, when, stepSec * 1.45, 0.085);
+      this.playMusicVoice(ctx, out, score.melodyVoice, melodyHz, when, stepSec * 1.45, 0.068);
     }
 
     if (bassHz > 0) {
       const bassDur = score.bassVoice === 'pizzicato' ? stepSec * 0.72 : stepSec * 1.85;
-      const bassVol = isRunning ? 0.07 : 0.052;
+      const bassVol = isRunning ? 0.055 : 0.042;
       this.playMusicBass(ctx, out, score.bassVoice, bassHz, when, bassDur, bassVol);
     }
 
     if (sparkleHz > 0) {
-      this.playMusicVoice(ctx, out, 'celesta', sparkleHz, when, stepSec * 1.9, 0.042);
+      this.playMusicVoice(ctx, out, 'celesta', sparkleHz, when, stepSec * 1.9, 0.034);
     }
 
     // Pulso rítmico sutil ativado durante RUNNING
     if (isRunning && stepIdx % 2 === 1) {
-      this.scheduleMusicPulse(ctx, out, when, stepIdx % 4 === 3 ? 0.022 : 0.014);
+      this.scheduleMusicPulse(ctx, out, when, stepIdx % 4 === 3 ? 0.018 : 0.011);
     }
   }
 
@@ -1455,6 +1478,7 @@ export class SoundManager {
       overtoneGain.connect(out);
       overtone.start(when);
       overtone.stop(when + Math.min(durationSec * 0.65, 0.28) + 0.02);
+      this.trackMusicSource(overtone);
     }
 
     osc.frequency.setValueAtTime(freq, when);
@@ -1462,6 +1486,7 @@ export class SoundManager {
     gain.connect(out);
     osc.start(when);
     osc.stop(when + durationSec + 0.03);
+    this.trackMusicSource(osc);
   }
 
   private playMusicBass(
@@ -1486,6 +1511,7 @@ export class SoundManager {
     gain.connect(out);
     osc.start(when);
     osc.stop(when + durationSec + 0.03);
+    this.trackMusicSource(osc);
   }
 
   private scheduleMusicPulse(ctx: AudioContext, out: AudioNode, when: number, volume: number): void {
@@ -1722,8 +1748,9 @@ export class SoundManager {
       osc.frequency.exponentialRampToValueAtTime(Math.max(40, params.endFreq), now + dur);
     }
 
+    const sfxVolume = Math.min(0.48, Math.max(0.0002, params.volume * 1.85));
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(Math.max(0.0002, params.volume), now + attack);
+    gain.gain.linearRampToValueAtTime(sfxVolume, now + attack);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
     osc.connect(gain);
@@ -1772,9 +1799,10 @@ export class SoundManager {
     const src = ctx.createBufferSource();
     src.buffer = buffer;
 
+    const sfxVolume = Math.min(0.48, Math.max(0.0002, params.volume * 1.9));
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(Math.max(0.0002, params.volume), now + attack);
+    gain.gain.linearRampToValueAtTime(sfxVolume, now + attack);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
     if (typeof ctx.createBiquadFilter === 'function') {
